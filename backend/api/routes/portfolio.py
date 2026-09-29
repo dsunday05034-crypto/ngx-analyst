@@ -1,0 +1,223 @@
+from fastapi import APIRouter, HTTPException, Body, Request
+from typing import Dict, Any, List, Optional
+from pydantic import BaseModel, Field
+from datetime import datetime
+import json
+import logging
+from ...models.supabase_db import supabase_db
+from ...services.ngx_data import NGXDataService
+from ...services.ai_analyst import AIAnalyst
+from ...config import settings
+from ..auth import get_current_user_optional
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+data_service = NGXDataService(api_key=settings.NGN_MARKET_API_KEY, use_mock_data=settings.USE_MOCK_DATA)
+ai_analyst = AIAnalyst()
+
+class PortfolioItemCreate(BaseModel):
+    ticker: str = Field(..., example="MTN")
+    shares: float = Field(..., gt=0, example=500)
+    buy_price: float = Field(..., gt=0, example=820.0)
+    buy_date: Optional[str] = Field(default=None, example="2026-08-15")
+    notes: Optional[str] = Field(default="", example="Long-term dividend hold via Bamboo")
+
+def _extract_token(request: Request) -> Optional[str]:
+    auth = request.headers.get("Authorization")
+    if auth and auth.startswith("Bearer "):
+        return auth[7:].strip()
+    return request.cookies.get("sb-access-token")
+
+@router.get("")
+@router.get("/")
+async def get_portfolio(request: Request) -> Dict[str, Any]:
+    user = await get_current_user_optional(request)
+    user_id = user["id"] if user else None
+    token = _extract_token(request)
+
+    raw_items = await supabase_db.get_portfolio_items(user_id=user_id, user_token=token)
+    enriched = []
+    
+    total_cost = 0.0
+    total_value = 0.0
+
+    for item in raw_items:
+        ticker = item["ticker"]
+        shares = float(item["shares"])
+        buy_price = float(item["buy_price"])
+        cost = shares * buy_price
+        total_cost += cost
+
+        # Fetch live price
+        live_info = await data_service.get_stock_price(ticker)
+        current_price = float(live_info["price"]) if live_info and live_info.get("price") else buy_price
+        day_change = float(live_info.get("change", 0.0)) if live_info else 0.0
+
+        val = shares * current_price
+        total_value += val
+
+        pnl = val - cost
+        pnl_pct = (pnl / cost * 100.0) if cost > 0 else 0.0
+
+        enriched.append({
+            "id": str(item["id"]),
+            "ticker": ticker,
+            "name": item.get("name") or (live_info.get("name") if live_info else ticker),
+            "sector": live_info.get("sector", "Unknown") if live_info else "Unknown",
+            "shares": shares,
+            "buy_price": buy_price,
+            "current_price": current_price,
+            "day_change": day_change,
+            "cost_basis": cost,
+            "current_value": val,
+            "pnl": pnl,
+            "pnl_percent": pnl_pct,
+            "buy_date": item.get("buy_date"),
+            "notes": item.get("notes") or ""
+        })
+
+    total_pnl = total_value - total_cost
+    total_pnl_pct = (total_pnl / total_cost * 100.0) if total_cost > 0 else 0.0
+
+    summary = {
+        "total_value": total_value,
+        "total_cost": total_cost,
+        "total_pnl": total_pnl,
+        "total_pnl_percent": total_pnl_pct,
+        "holdings_count": len(enriched),
+        "is_authenticated": user is not None,
+        "user_email": user["email"] if user else None
+    }
+
+    return {
+        "summary": summary,
+        "holdings": enriched
+    }
+
+@router.post("")
+@router.post("/")
+async def add_holding(request: Request, payload: PortfolioItemCreate) -> Dict[str, Any]:
+    user = await get_current_user_optional(request)
+    user_id = user["id"] if user else None
+    token = _extract_token(request)
+
+    ticker_clean = payload.ticker.strip().upper()
+    buy_date = payload.buy_date or datetime.now().strftime("%Y-%m-%d")
+    
+    # Try resolving name
+    company_info = await data_service.get_company_info(ticker_clean)
+    name = company_info.get("name", ticker_clean) if company_info else ticker_clean
+    ticker_resolved = company_info.get("ticker", ticker_clean) if company_info else ticker_clean
+
+    res = await supabase_db.add_portfolio_item(
+        user_id=user_id,
+        ticker=ticker_resolved,
+        name=name,
+        shares=payload.shares,
+        buy_price=payload.buy_price,
+        buy_date=buy_date,
+        notes=payload.notes or "",
+        user_token=token
+    )
+
+    return {"success": True, "id": str(res.get("id", "")), "ticker": ticker_resolved, "name": name}
+
+@router.delete("/{item_id}")
+async def remove_holding(request: Request, item_id: str) -> Dict[str, Any]:
+    user = await get_current_user_optional(request)
+    user_id = user["id"] if user else None
+    token = _extract_token(request)
+
+    success = await supabase_db.delete_portfolio_item(item_id=item_id, user_id=user_id, user_token=token)
+    if not success:
+        raise HTTPException(status_code=404, detail="Holding not found")
+    return {"success": True, "deleted_id": item_id}
+
+@router.get("/ai-brief")
+async def get_portfolio_ai_brief(request: Request) -> Dict[str, Any]:
+    port_data = await get_portfolio(request)
+    holdings = port_data.get("holdings", [])
+    summary = port_data.get("summary", {})
+
+    if not holdings:
+        return {
+            "risk_profile": "No Holdings",
+            "diversification_score": 0,
+            "executive_summary": "Your portfolio is currently empty. Add your Nigerian stock positions above to generate an automated Gemini AI portfolio diagnosis.",
+            "top_recommendations": ["Log your current stock holdings to get customized advice."],
+            "sector_allocation": {}
+        }
+
+    # Aggregate sector allocations
+    sector_alloc = {}
+    tot_val = summary.get("total_value", 1.0) or 1.0
+    for h in holdings:
+        sec = h.get("sector", "Other")
+        sector_alloc[sec] = sector_alloc.get(sec, 0.0) + h.get("current_value", 0.0)
+
+    for sec in sector_alloc:
+        sector_alloc[sec] = round((sector_alloc[sec] / tot_val) * 100, 1)
+
+    # Use Gemini if model is configured
+    if ai_analyst.model:
+        try:
+            holdings_summary_str = "\n".join([
+                f"- {h['ticker']} ({h['name']}): {h['shares']} shares @ avg ₦{h['buy_price']}, current price ₦{h['current_price']}, Value: ₦{h['current_value']:,.2f}, P/L: {h['pnl_percent']:.2f}%"
+                for h in holdings
+            ])
+
+            prompt = f"""
+You are a senior investment strategist and portfolio manager advising a retail investor on the Nigerian Stock Exchange (NGX).
+Evaluate the following portfolio snapshot:
+
+Portfolio Total Value: ₦{summary['total_value']:,.2f}
+Total Cost Basis: ₦{summary['total_cost']:,.2f}
+Total Unrealized Profit/Loss: ₦{summary['total_pnl']:,.2f} ({summary['total_pnl_percent']:.2f}%)
+Sector Allocation Breakdown (%): {json.dumps(sector_alloc)}
+
+Holdings List:
+{holdings_summary_str}
+
+Respond ONLY with a valid JSON object matching this schema:
+{{
+  "risk_profile": "Conservative" | "Moderate" | "Aggressive" | "High Concentration",
+  "diversification_score": <integer from 1 to 100>,
+  "executive_summary": "<2-3 paragraph sharp portfolio evaluation in Nigerian macroeconomic context, addressing sector concentrations and P/L dynamics>",
+  "top_recommendations": [
+    "<actionable suggestion 1 regarding rebalancing or taking profit>",
+    "<actionable suggestion 2 regarding risk hedge or dividend capture>",
+    "<actionable suggestion 3 regarding sector opportunities on NGX>"
+  ]
+}}
+Do not include markdown fences or text outside the JSON.
+"""
+            import asyncio
+            res = await asyncio.wait_for(ai_analyst.model.generate_content_async(prompt), timeout=8.0)
+            raw = res.text.strip()
+            if raw.startswith("```"):
+                import re
+                raw = re.sub(r"^```(?:json)?\s*", "", raw)
+                raw = re.sub(r"\s*```$", "", raw)
+            parsed = json.loads(raw)
+            parsed["sector_allocation"] = sector_alloc
+            return parsed
+        except Exception as e:
+            logger.warning(f"Portfolio AI brief failed: {e}")
+
+    # Fallback AI Brief
+    pnl_pct = summary.get("total_pnl_percent", 0.0)
+    risk = "Moderate" if len(holdings) >= 3 else "High Concentration"
+    div_score = min(90, len(holdings) * 22)
+
+    return {
+        "risk_profile": risk,
+        "diversification_score": div_score,
+        "executive_summary": f"Your NGX portfolio comprises {len(holdings)} position(s) with an aggregate value of ₦{summary['total_value']:,.2f} and an overall return of {pnl_pct:+.2f}%. {'You have good spread across market sectors.' if len(holdings) >= 3 else 'Your exposure is concentrated in few tickers, increasing specific company risk.'} Maintain strict risk management and watch quarterly earnings filings on NGX.",
+        "top_recommendations": [
+            "Consider rebalancing if any single holding accounts for more than 40% of total portfolio value.",
+            "Utilize market pullbacks on dividend aristocrats (e.g., Tier-1 banks, MTNN) to dollar-cost average.",
+            "Set price targets on speculative positions to lock in gains into market strength."
+        ],
+        "sector_allocation": sector_alloc
+    }

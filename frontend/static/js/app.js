@@ -1,0 +1,1559 @@
+let priceChartInstance = null;
+let rawChartData = null;
+
+// ==========================================
+// SUPABASE CLIENT & AUTH STATE
+// ==========================================
+let supabaseClient = null;
+window.currentUser = null;
+window.currentUserToken = null;
+
+if (typeof window.supabase !== "undefined" && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+    try {
+        supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    } catch (e) {
+        console.warn("Supabase initialization error:", e);
+    }
+}
+
+function getAuthHeaders() {
+    const headers = { "Content-Type": "application/json" };
+    if (window.currentUserToken) {
+        headers["Authorization"] = `Bearer ${window.currentUserToken}`;
+    }
+    return headers;
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    // 0. Initialize Supabase Auth
+    initSupabaseAuth();
+
+    // 1. Show/hide search results dropdowns on HTMX load
+    document.body.addEventListener("htmx:afterSwap", function(evt) {
+        const target = evt.detail.target;
+        if (target.id === "search-results" || target.id === "hero-search-results") {
+            const hasContent = target.innerHTML.trim().length > 0;
+            target.classList.toggle("hidden", !hasContent);
+        }
+    });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener("click", function(e) {
+        const dropdowns = ["search-results", "hero-search-results"];
+        dropdowns.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.contains(e.target) && !e.target.closest(`[hx-target="#${id}"]`)) {
+                el.classList.add("hidden");
+            }
+        });
+    });
+
+    // 2. Check if we are on the Home Page (Market Pulse & Opportunity Radar)
+    if (document.getElementById("market-pulse-section")) {
+        fetchMarketPulse();
+    }
+    if (document.getElementById("opportunity-radar-section")) {
+        initOpportunityRadar();
+    }
+
+    // 3. Check if we are on the Analysis Page
+    if (typeof currentTicker !== 'undefined') {
+        fetchAnalysisData(currentTicker);
+        setupWatchlistButton(currentTicker);
+    }
+
+    // 4. Check if we are on the Compare Page
+    if (document.getElementById("compare-table-body")) {
+        initComparePage();
+    }
+
+    // 5. Check if we are on the Portfolio Page
+    if (document.getElementById("portfolio-table-body")) {
+        initPortfolioPage();
+    }
+
+    // 6. Check if we are on the Watchlist Page
+    if (document.getElementById("watchlist-table-body")) {
+        initWatchlistPage();
+    }
+
+    // 7. Initialize Global Email Alerts Modal
+    initEmailAlertsModal();
+});
+
+// ==========================================
+// HOME PAGE: NGX LIVE MARKET PULSE
+// ==========================================
+async function fetchMarketPulse() {
+    try {
+        const res = await fetch("/api/stocks/market/overview");
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        const snap = data.snapshot || {};
+        
+        // Populate ASI
+        const asiVal = document.getElementById("asi-val");
+        const asiChange = document.getElementById("asi-change");
+        if (asiVal && snap.asi) {
+            asiVal.textContent = Number(snap.asi).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const change = snap.asi_change_percent || 0;
+            asiChange.textContent = `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
+            asiChange.className = `text-sm font-semibold px-2 py-0.5 rounded ${change >= 0 ? 'bg-emerald-900/60 text-emerald-400' : 'bg-red-900/60 text-red-400'}`;
+        }
+
+        // Populate Market Cap
+        const mcapVal = document.getElementById("mcap-val");
+        if (mcapVal && snap.market_cap) {
+            const trill = (Number(snap.market_cap) / 1e12).toFixed(1);
+            mcapVal.textContent = `₦${trill}T`;
+        }
+
+        // Populate Activity
+        const dealsVal = document.getElementById("deals-val");
+        const volVal = document.getElementById("vol-val");
+        if (dealsVal && snap.deals) {
+            dealsVal.textContent = Number(snap.deals).toLocaleString();
+            if (volVal && snap.volume) {
+                const volM = (Number(snap.volume) / 1e6).toFixed(1);
+                volVal.textContent = `${volM}M shares`;
+            }
+        }
+
+        // Populate Breadth
+        const advVal = document.getElementById("adv-val");
+        const decVal = document.getElementById("dec-val");
+        if (advVal && snap.advancers !== undefined) {
+            advVal.textContent = `↑ ${snap.advancers} Advancers`;
+            decVal.textContent = `↓ ${snap.decliners} Decliners`;
+        }
+
+        // Populate Top Gainers
+        const gainersList = document.getElementById("top-gainers-list");
+        if (gainersList && data.top_gainers && data.top_gainers.length) {
+            gainersList.innerHTML = data.top_gainers.map(g => `
+                <a href="/stock/${g.ticker}" class="p-3.5 flex items-center justify-between hover:bg-slate-700/50 transition-colors block group">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white group-hover:text-blue-400 transition-colors">${g.ticker}</span>
+                            <span class="text-xs text-gray-400 hidden sm:inline">${g.sector || ''}</span>
+                        </div>
+                        <p class="text-xs text-gray-400 truncate max-w-[180px]">${g.name || ''}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-mono text-sm font-semibold text-white block">₦${Number(g.price).toFixed(2)}</span>
+                        <span class="text-xs font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                            +${Number(g.change).toFixed(2)}%
+                        </span>
+                    </div>
+                </a>
+            `).join("");
+        }
+
+        // Populate Top Losers
+        const losersList = document.getElementById("top-losers-list");
+        if (losersList && data.top_losers && data.top_losers.length) {
+            losersList.innerHTML = data.top_losers.map(l => `
+                <a href="/stock/${l.ticker}" class="p-3.5 flex items-center justify-between hover:bg-slate-700/50 transition-colors block group">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white group-hover:text-blue-400 transition-colors">${l.ticker}</span>
+                            <span class="text-xs text-gray-400 hidden sm:inline">${l.sector || ''}</span>
+                        </div>
+                        <p class="text-xs text-gray-400 truncate max-w-[180px]">${l.name || ''}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-mono text-sm font-semibold text-white block">₦${Number(l.price).toFixed(2)}</span>
+                        <span class="text-xs font-bold text-red-400 bg-red-950/60 px-2 py-0.5 rounded border border-red-800">
+                            ${Number(l.change).toFixed(2)}%
+                        </span>
+                    </div>
+                </a>
+            `).join("");
+        }
+
+    } catch (e) {
+        console.warn("Failed to load market pulse:", e);
+    }
+}
+
+// ==========================================
+// ANALYSIS PAGE: STOCK DEEP-DIVE
+// ==========================================
+async function fetchAnalysisData(ticker) {
+    try {
+        const response = await fetch(`/api/analyze/${ticker}`);
+        if (!response.ok) {
+            throw new Error(`Error: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        populateUI(data);
+
+        // Render Chart.js
+        if (data.chart_data && document.getElementById("priceChart")) {
+            rawChartData = data.chart_data;
+            renderChart(rawChartData, 200);
+            setupChartControls();
+        }
+        
+        // Hide loading, show content
+        document.getElementById('loading-container').classList.add('hidden');
+        document.getElementById('analysis-content').classList.remove('hidden');
+        
+    } catch (error) {
+        console.error("Failed to fetch analysis data", error);
+        document.getElementById('loading-container').innerHTML = `
+            <div class="text-red-500 mb-4">
+                <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">Analysis Temporarily Unavailable</h2>
+            <p class="text-gray-400 mb-6">Could not retrieve market data for ${ticker}.</p>
+            <a href="/" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition-colors">Return to Dashboard</a>
+        `;
+    }
+}
+
+function formatNaira(num) {
+    return `₦${Number(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function formatTrillion(num) {
+    if (!num) return "N/A";
+    const n = Number(num);
+    if (n >= 1e12) return `₦${(n / 1e12).toFixed(2)} Trillion`;
+    if (n >= 1e9) return `₦${(n / 1e9).toFixed(2)} Billion`;
+    return formatNaira(n);
+}
+
+function getSignalColorClass(signal, isVerdict = false) {
+    const s = String(signal).toLowerCase();
+    if (s.includes('bullish') || s === 'buy' || s.includes('undervalued') || s.includes('positive') || s.includes('high yield')) {
+        return 'bg-emerald-900/50 text-emerald-400 border border-emerald-800';
+    }
+    if (s.includes('bearish') || s === 'sell' || s.includes('overvalued') || s.includes('negative') || s.includes('overbought')) {
+        return 'bg-red-900/50 text-red-400 border border-red-800';
+    }
+    if (s.includes('oversold')) {
+        return 'bg-emerald-900/50 text-emerald-400 border border-emerald-800';
+    }
+    return 'bg-amber-900/50 text-amber-400 border border-amber-800';
+}
+
+function getScoreColorClass(score) {
+    if (score >= 68) return 'bg-emerald-500';
+    if (score <= 42) return 'bg-red-500';
+    return 'bg-amber-500';
+}
+
+function populateUI(data) {
+    // Header
+    document.getElementById('stock-name').textContent = data.company_info.name;
+    document.getElementById('stock-sector').textContent = data.company_info.sector;
+    document.getElementById('stock-price').textContent = formatNaira(data.price_info.price);
+    
+    if (document.getElementById('stock-52-high')) {
+        document.getElementById('stock-52-high').textContent = formatNaira(data.company_info["52_week_high"] || data.price_info.price * 1.25);
+        document.getElementById('stock-52-low').textContent = formatNaira(data.company_info["52_week_low"] || data.price_info.price * 0.75);
+    }
+
+    if (document.getElementById('compare-btn')) {
+        const alt = data.ticker.toUpperCase() === 'MTNN' || data.ticker.toUpperCase() === 'MTN' ? 'DANGCEM' : 'MTN';
+        document.getElementById('compare-btn').href = `/compare?tickers=${data.ticker},${alt}`;
+    }
+
+    const changeEl = document.getElementById('stock-change');
+    const change = data.price_info.change || 0;
+    changeEl.textContent = `${change > 0 ? '+' : ''}${change.toFixed(2)}%`;
+    changeEl.className = `text-sm font-bold px-2 py-0.5 rounded ${change >= 0 ? 'bg-emerald-900/60 text-emerald-400' : 'bg-red-900/60 text-red-400'}`;
+    
+    // AI Verdict
+    const ai = data.ai_recommendation;
+    const verdictBadge = document.getElementById('ai-verdict-badge');
+    verdictBadge.textContent = ai.verdict;
+    verdictBadge.className = `px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider ${getSignalColorClass(ai.verdict, true)}`;
+    
+    document.getElementById('ai-confidence-val').textContent = `${ai.confidence}%`;
+    const confBar = document.getElementById('ai-confidence-bar');
+    confBar.style.width = `${ai.confidence}%`;
+    confBar.className = `h-2.5 rounded-full transition-all duration-1000 ${getScoreColorClass(ai.confidence)}`;
+    
+    document.getElementById('ai-reasoning').textContent = ai.reasoning;
+    
+    const keyPointsUl = document.getElementById('ai-key-points');
+    keyPointsUl.innerHTML = '';
+    (ai.key_points || []).forEach(pt => {
+        keyPointsUl.innerHTML += `<li class="flex items-start"><svg class="w-4 h-4 text-emerald-400 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>${pt}</span></li>`;
+    });
+    
+    const risksUl = document.getElementById('ai-risks');
+    risksUl.innerHTML = '';
+    (ai.risks || []).forEach(pt => {
+        risksUl.innerHTML += `<li class="flex items-start"><svg class="w-4 h-4 text-amber-400 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><span>${pt}</span></li>`;
+    });
+    
+    // Fundamentals
+    const fund = data.fundamental_analysis;
+    const fScore = document.getElementById('fund-score-badge');
+    fScore.textContent = Math.round(fund.score);
+    fScore.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-lg ${getScoreColorClass(fund.score)}`;
+    
+    document.getElementById('fund-pe').textContent = fund.pe_assessment;
+    document.getElementById('fund-pe').className = `font-semibold px-2 py-1 rounded text-xs uppercase ${getSignalColorClass(fund.pe_assessment)}`;
+    if (document.getElementById('fund-pe-val')) {
+        document.getElementById('fund-pe-val').textContent = `Ratio: ${Number(data.company_info.pe_ratio || 0).toFixed(1)}`;
+    }
+
+    document.getElementById('fund-eps').textContent = fund.eps_trend;
+    document.getElementById('fund-eps').className = `font-semibold px-2 py-1 rounded text-xs uppercase ${getSignalColorClass(fund.eps_trend)}`;
+    if (document.getElementById('fund-eps-val')) {
+        document.getElementById('fund-eps-val').textContent = `EPS: ₦${Number(data.company_info.eps || 0).toFixed(2)}`;
+    }
+
+    document.getElementById('fund-div').textContent = fund.dividend_analysis;
+    document.getElementById('fund-div').className = `font-semibold px-2 py-1 rounded text-xs uppercase ${getSignalColorClass(fund.dividend_analysis)}`;
+    if (document.getElementById('fund-div-val')) {
+        document.getElementById('fund-div-val').textContent = `Yield: ${Number(data.company_info.dividend_yield || 0).toFixed(1)}%`;
+    }
+
+    document.getElementById('fund-cap').textContent = fund.market_cap_category;
+    if (document.getElementById('fund-cap-naira')) {
+        document.getElementById('fund-cap-naira').textContent = formatTrillion(data.company_info.market_cap);
+    }
+    
+    // Technicals
+    const tech = data.technical_analysis;
+    const tScore = document.getElementById('tech-score-badge');
+    tScore.textContent = Math.round(tech.score);
+    tScore.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-lg ${getScoreColorClass(tech.score)}`;
+    
+    // RSI
+    if (tech.rsi && tech.rsi.value !== null) {
+        document.getElementById('tech-rsi-val').textContent = Number(tech.rsi.value).toFixed(2);
+        const rsiSig = document.getElementById('tech-rsi-signal');
+        rsiSig.textContent = tech.rsi.signal;
+        rsiSig.className = `inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${getSignalColorClass(tech.rsi.signal)}`;
+    }
+    
+    // MACD
+    if (tech.macd && tech.macd.macd_line !== null) {
+        document.getElementById('tech-macd-line').textContent = Number(tech.macd.macd_line).toFixed(2);
+        document.getElementById('tech-macd-hist').textContent = Number(tech.macd.histogram).toFixed(2);
+        const macdSig = document.getElementById('tech-macd-signal');
+        macdSig.textContent = tech.macd.signal;
+        macdSig.className = `inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${getSignalColorClass(tech.macd.signal)}`;
+    }
+    
+    // MA
+    if (tech.moving_averages && tech.moving_averages.sma20 !== null) {
+        document.getElementById('tech-ma-20').textContent = formatNaira(tech.moving_averages.sma20);
+        document.getElementById('tech-ma-50').textContent = formatNaira(tech.moving_averages.sma50);
+        const maSig = document.getElementById('tech-ma-signal');
+        maSig.textContent = tech.moving_averages.signal;
+        maSig.className = `inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${getSignalColorClass(tech.moving_averages.signal)}`;
+    }
+    
+    // BB
+    if (tech.bollinger_bands && tech.bollinger_bands.upper !== null) {
+        document.getElementById('tech-bb-upper').textContent = formatNaira(tech.bollinger_bands.upper);
+        document.getElementById('tech-bb-lower').textContent = formatNaira(tech.bollinger_bands.lower);
+        const bbSig = document.getElementById('tech-bb-signal');
+        bbSig.textContent = tech.bollinger_bands.signal;
+        bbSig.className = `inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${getSignalColorClass(tech.bollinger_bands.signal)}`;
+    }
+}
+
+// ==========================================
+// CHART.JS: INTERACTIVE PRICE & MOVING AVERAGES
+// ==========================================
+function renderChart(chartData, days = 200) {
+    const canvas = document.getElementById("priceChart");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (priceChartInstance) {
+        priceChartInstance.destroy();
+    }
+
+    const totalLen = chartData.dates.length;
+    const startIdx = Math.max(0, totalLen - days);
+
+    const dates = chartData.dates.slice(startIdx);
+    const prices = chartData.prices.slice(startIdx);
+    const sma20 = chartData.sma20.slice(startIdx);
+    const sma50 = chartData.sma50.slice(startIdx);
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.35)');
+    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.00)');
+
+    priceChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [
+                {
+                    label: 'Price',
+                    data: prices,
+                    borderColor: '#3b82f6',
+                    backgroundColor: gradient,
+                    borderWidth: 2.2,
+                    fill: true,
+                    tension: 0.2,
+                    pointRadius: 0,
+                    pointHoverRadius: 5
+                },
+                {
+                    label: 'SMA 20',
+                    data: sma20,
+                    borderColor: '#06b6d4',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    fill: false,
+                    pointRadius: 0,
+                    pointHoverRadius: 3
+                },
+                {
+                    label: 'SMA 50',
+                    data: sma50,
+                    borderColor: '#f59e0b',
+                    borderWidth: 1.5,
+                    borderDash: [5, 5],
+                    fill: false,
+                    pointRadius: 0,
+                    pointHoverRadius: 3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#94a3b8',
+                    bodyColor: '#ffffff',
+                    borderColor: '#334155',
+                    borderWidth: 1,
+                    padding: 10,
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) label += ': ';
+                            if (context.parsed.y !== null) {
+                                label += `₦${Number(context.parsed.y).toFixed(2)}`;
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(51, 65, 85, 0.25)' },
+                    ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 11 } }
+                },
+                y: {
+                    position: 'right',
+                    grid: { color: 'rgba(51, 65, 85, 0.25)' },
+                    ticks: {
+                        color: '#64748b',
+                        font: { size: 11 },
+                        callback: function(value) { return '₦' + Number(value).toFixed(0); }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function setupChartControls() {
+    // Range buttons
+    document.querySelectorAll(".range-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            document.querySelectorAll(".range-btn").forEach(b => {
+                b.classList.remove("bg-blue-600", "text-white", "font-bold");
+                b.classList.add("text-gray-400");
+            });
+            this.classList.add("bg-blue-600", "text-white", "font-bold");
+            this.classList.remove("text-gray-400");
+
+            const days = parseInt(this.getAttribute("data-days"), 10);
+            if (rawChartData) {
+                renderChart(rawChartData, days);
+                applyMAToggles();
+            }
+        });
+    });
+
+    // MA checkboxes
+    document.getElementById("toggle-sma20")?.addEventListener("change", applyMAToggles);
+    document.getElementById("toggle-sma50")?.addEventListener("change", applyMAToggles);
+}
+
+function applyMAToggles() {
+    if (!priceChartInstance) return;
+    const showSma20 = document.getElementById("toggle-sma20")?.checked ?? true;
+    const showSma50 = document.getElementById("toggle-sma50")?.checked ?? true;
+
+    priceChartInstance.setDatasetVisibility(1, showSma20);
+    priceChartInstance.setDatasetVisibility(2, showSma50);
+    priceChartInstance.update();
+}
+
+// ==========================================
+// COMPARE PAGE: SIDE-BY-SIDE EVALUATION
+// ==========================================
+function initComparePage() {
+    const input = document.getElementById("compare-input");
+    const runBtn = document.getElementById("run-compare-btn");
+
+    if (runBtn) {
+        runBtn.addEventListener("click", () => {
+            const val = input.value.trim();
+            if (val) loadComparison(val);
+        });
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            const tickers = this.getAttribute("data-tickers");
+            if (input) input.value = tickers;
+            loadComparison(tickers);
+        });
+    });
+
+    const initVal = typeof initialTickers !== 'undefined' && initialTickers ? initialTickers : "MTN,DANGCEM";
+    loadComparison(initVal);
+}
+
+async function loadComparison(tickersStr) {
+    const loading = document.getElementById("compare-loading");
+    const content = document.getElementById("compare-content");
+    const thead = document.querySelector("#compare-content table thead tr");
+    const tbody = document.getElementById("compare-table-body");
+
+    if (loading) loading.classList.remove("hidden");
+    if (content) content.classList.add("hidden");
+
+    try {
+        const res = await fetch(`/api/stocks/compare/data?tickers=${encodeURIComponent(tickersStr)}`);
+        if (!res.ok) throw new Error("Failed to load comparison data");
+        const json = await res.json();
+        const list = json.comparison || [];
+
+        if (!list.length) {
+            loading.innerHTML = `<p class="text-red-400">No stock data found for ${tickersStr}. Please check tickers.</p>`;
+            return;
+        }
+
+        // Render table headers
+        thead.innerHTML = `<th class="py-4 px-6 w-1/4">Metric</th>` + list.map(s => `
+            <th class="py-4 px-6 text-center">
+                <a href="/stock/${s.ticker}" class="text-white hover:text-blue-400 font-bold text-base block group">
+                    ${s.ticker}
+                </a>
+                <span class="text-xs text-gray-400 block font-normal truncate max-w-[160px] mx-auto">${s.name}</span>
+            </th>
+        `).join("");
+
+        // Define rows to compare
+        const rows = [
+            { label: "Current Price", render: s => `<span class="font-mono font-bold text-white">₦${Number(s.price).toFixed(2)}</span>` },
+            { label: "24h Price Change", render: s => `<span class="font-bold ${s.change >= 0 ? 'text-emerald-400' : 'text-red-400'}">${s.change >= 0 ? '+' : ''}${Number(s.change).toFixed(2)}%</span>` },
+            { label: "Gemini AI Verdict", render: s => `<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase ${getSignalColorClass(s.verdict, true)}">${s.verdict} (${s.confidence}%)</span>` },
+            { label: "Technical Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.tech_score)}">${Math.round(s.tech_score)}</span>` },
+            { label: "RSI (14)", render: s => `<span class="font-mono text-gray-200">${Number(s.rsi).toFixed(1)}</span>` },
+            { label: "Fundamental Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.fund_score)}">${Math.round(s.fund_score)}</span>` },
+            { label: "P/E Ratio", render: s => `<span class="font-mono text-gray-200">${Number(s.pe_ratio).toFixed(1)}</span>` },
+            { label: "Dividend Yield", render: s => `<span class="font-mono text-emerald-400">${Number(s.dividend_yield).toFixed(1)}%</span>` },
+            { label: "Market Cap", render: s => `<span class="text-xs text-gray-300 font-mono">${formatTrillion(s.market_cap)}</span>` },
+            { label: "Sector", render: s => `<span class="text-xs text-gray-400">${s.sector}</span>` },
+            { label: "Action", render: s => `<a href="/stock/${s.ticker}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold underline">Full Deep Dive →</a>` }
+        ];
+
+        tbody.innerHTML = rows.map(r => `
+            <tr class="hover:bg-slate-750 transition-colors">
+                <td class="py-3.5 px-6 font-semibold text-gray-300 bg-slate-900/40">${r.label}</td>
+                ${list.map(s => `<td class="py-3.5 px-6 text-center">${r.render(s)}</td>`).join("")}
+            </tr>
+        `).join("");
+
+        if (loading) loading.classList.add("hidden");
+        if (content) content.classList.remove("hidden");
+
+    } catch (e) {
+        console.error("Comparison load error:", e);
+        if (loading) {
+            loading.innerHTML = `<p class="text-red-400">Error loading comparison. Please verify your stock symbols.</p>`;
+        }
+    }
+}
+
+// ==========================================
+// WATCHLIST STAR TOGGLE ON ANALYSIS PAGE
+// ==========================================
+async function setupWatchlistButton(ticker) {
+    const btn = document.getElementById("toggle-watch-btn");
+    const star = document.getElementById("watch-star");
+    const text = document.getElementById("watch-btn-text");
+    if (!btn) return;
+
+    let isWatched = false;
+
+    // Check status
+    try {
+        const res = await fetch(`/api/watchlist/status/${ticker}`, { headers: getAuthHeaders() });
+        if (res.ok) {
+            const data = await res.json();
+            isWatched = !!data.watched;
+            updateWatchlistBtnUI(isWatched);
+        }
+    } catch (e) {
+        console.warn("Could not check watchlist status:", e);
+    }
+
+    btn.addEventListener("click", async () => {
+        try {
+            if (isWatched) {
+                const delRes = await fetch(`/api/watchlist/${ticker}`, { method: "DELETE", headers: getAuthHeaders() });
+                if (delRes.ok) {
+                    isWatched = false;
+                    updateWatchlistBtnUI(false);
+                }
+            } else {
+                const postRes = await fetch("/api/watchlist/", {
+                    method: "POST",
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ ticker: ticker })
+                });
+                if (postRes.ok) {
+                    isWatched = true;
+                    updateWatchlistBtnUI(true);
+                }
+            }
+        } catch (e) {
+            console.error("Failed to toggle watchlist:", e);
+        }
+    });
+
+    function updateWatchlistBtnUI(watched) {
+        if (watched) {
+            btn.className = "text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-500/70 bg-amber-950/40 text-amber-400 transition-colors flex items-center gap-1.5 shadow-sm";
+            star.textContent = "★";
+            text.textContent = "Watching";
+        } else {
+            btn.className = "text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60 text-gray-300 hover:text-amber-400 hover:border-amber-500/50 transition-colors flex items-center gap-1.5";
+            star.textContent = "☆";
+            text.textContent = "Add to Watchlist";
+        }
+    }
+}
+
+// ==========================================
+// PORTFOLIO PAGE HANDLER
+// ==========================================
+function initPortfolioPage() {
+    loadPortfolio();
+
+    // Modal controls
+    const modal = document.getElementById("add-modal");
+    const openBtn = document.getElementById("open-add-modal-btn");
+    const closeBtn = document.getElementById("close-modal-btn");
+    const cancelBtn = document.getElementById("cancel-modal-btn");
+    const form = document.getElementById("add-holding-form");
+    const runAiBtn = document.getElementById("run-ai-brief-btn");
+
+    if (openBtn && modal) {
+        openBtn.addEventListener("click", () => {
+            modal.classList.remove("hidden");
+            const suggestions = document.getElementById("hold-ticker-suggestions");
+            if (suggestions) suggestions.classList.add("hidden");
+            document.getElementById("hold-ticker")?.focus();
+        });
+    }
+    if (closeBtn && modal) {
+        closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+    }
+    if (cancelBtn && modal) {
+        cancelBtn.addEventListener("click", () => modal.classList.add("hidden"));
+    }
+
+    // Live Ticker Autocomplete in Portfolio Modal
+    setupTickerAutocomplete("hold-ticker", "hold-ticker-suggestions", (stock) => {
+        if (stock.price && document.getElementById("hold-price")) {
+            document.getElementById("hold-price").value = Number(stock.price).toFixed(2);
+        }
+    });
+
+    // Add holding submit
+    if (form) {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const ticker = document.getElementById("hold-ticker").value.trim();
+            const shares = parseFloat(document.getElementById("hold-shares").value);
+            const price = parseFloat(document.getElementById("hold-price").value);
+            const date = document.getElementById("hold-date").value || undefined;
+            const notes = document.getElementById("hold-notes").value.trim() || undefined;
+
+            try {
+                const res = await fetch("/api/portfolio/", {
+                    method: "POST",
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ ticker, shares, buy_price: price, buy_date: date, notes })
+                });
+                if (res.ok) {
+                    form.reset();
+                    modal.classList.add("hidden");
+                    loadPortfolio();
+                } else {
+                    alert("Failed to save position. Please verify ticker.");
+                }
+            } catch (err) {
+                alert("Network error saving position.");
+            }
+        });
+    }
+
+    // Run AI Portfolio Diagnosis
+    if (runAiBtn) {
+        runAiBtn.addEventListener("click", runPortfolioAIDiagnosis);
+    }
+}
+
+async function loadPortfolio() {
+    const tbody = document.getElementById("portfolio-table-body");
+    try {
+        const res = await fetch("/api/portfolio/", { headers: getAuthHeaders() });
+        if (!res.ok) throw new Error("Failed to load portfolio");
+        const data = await res.json();
+
+        const s = data.summary || {};
+        document.getElementById("port-total-val").textContent = formatNaira(s.total_value || 0);
+        document.getElementById("port-cost-val").textContent = formatNaira(s.total_cost || 0);
+        
+        const pnlEl = document.getElementById("port-pnl-val");
+        const pnlPctEl = document.getElementById("port-pnl-pct");
+        const pnl = s.total_pnl || 0;
+        const pnlPct = s.total_pnl_percent || 0;
+
+        pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${formatNaira(pnl)}`;
+        pnlEl.className = `text-2xl font-extrabold font-mono ${pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+        pnlPctEl.textContent = `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`;
+        pnlPctEl.className = `text-xs font-bold px-2 py-0.5 rounded ${pnl >= 0 ? 'bg-emerald-950/70 text-emerald-400 border border-emerald-800' : 'bg-red-950/70 text-red-400 border border-red-800'}`;
+
+        document.getElementById("port-holdings-count").textContent = s.holdings_count || 0;
+
+        const holdings = data.holdings || [];
+        if (!holdings.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="py-12 text-center text-gray-400">
+                        <p class="text-base font-semibold text-gray-300 mb-1">No stock positions logged yet</p>
+                        <p class="text-xs text-gray-500 mb-4">Click "Log New Position" above to add stocks like MTN, Dangote Cement, or GTCO.</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = holdings.map(h => `
+            <tr class="hover:bg-slate-750 transition-colors">
+                <td class="py-3.5 px-6">
+                    <a href="/stock/${h.ticker}" class="font-bold text-white hover:text-blue-400 text-sm block">
+                        ${h.ticker}
+                    </a>
+                    <span class="text-xs text-gray-400 truncate max-w-[200px] block">${h.name}</span>
+                </td>
+                <td class="py-3.5 px-4 text-right font-mono text-gray-200">${Number(h.shares).toLocaleString()}</td>
+                <td class="py-3.5 px-4 text-right font-mono text-gray-300">₦${Number(h.buy_price).toFixed(2)}</td>
+                <td class="py-3.5 px-4 text-right">
+                    <span class="font-mono text-white font-semibold block">₦${Number(h.current_price).toFixed(2)}</span>
+                    <span class="text-xs font-semibold ${h.day_change >= 0 ? 'text-emerald-400' : 'text-red-400'}">${h.day_change >= 0 ? '+' : ''}${Number(h.day_change).toFixed(2)}%</span>
+                </td>
+                <td class="py-3.5 px-4 text-right font-mono font-bold text-white">${formatNaira(h.current_value)}</td>
+                <td class="py-3.5 px-4 text-right">
+                    <span class="font-mono font-bold text-sm block ${h.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+                        ${h.pnl >= 0 ? '+' : ''}${formatNaira(h.pnl)}
+                    </span>
+                    <span class="text-xs font-bold px-1.5 py-0.2 rounded inline-block ${h.pnl >= 0 ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800' : 'bg-red-950/60 text-red-400 border border-red-800'}">
+                        ${h.pnl >= 0 ? '+' : ''}${Number(h.pnl_percent).toFixed(2)}%
+                    </span>
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                    <button class="delete-holding-btn text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 px-2 py-1 rounded transition-colors" data-id="${h.id}">
+                        ✕ Delete
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+
+        // Attach delete events
+        document.querySelectorAll(".delete-holding-btn").forEach(b => {
+            b.addEventListener("click", async function() {
+                const id = this.getAttribute("data-id");
+                if (confirm("Remove this position from your portfolio?")) {
+                    await fetch(`/api/portfolio/${id}`, { method: "DELETE", headers: getAuthHeaders() });
+                    loadPortfolio();
+                }
+            });
+        });
+
+    } catch (e) {
+        console.error("Failed to load portfolio:", e);
+    }
+}
+
+async function runPortfolioAIDiagnosis() {
+    const container = document.getElementById("ai-brief-container");
+    const btn = document.getElementById("run-ai-brief-btn");
+    if (!container) return;
+
+    btn.disabled = true;
+    btn.innerHTML = `<span class="animate-spin inline-block">⏳</span> Analyzing...`;
+    container.innerHTML = `
+        <div class="flex items-center gap-3 py-6 justify-center text-gray-400 text-sm">
+            <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-purple-500"></div>
+            <span>Evaluating sector concentration and macroeconomic risks with Gemini AI...</span>
+        </div>
+    `;
+
+    try {
+        const res = await fetch("/api/portfolio/ai-brief");
+        if (!res.ok) throw new Error("Diagnosis failed");
+        const brief = await res.json();
+
+        const riskBadgeColor = brief.risk_profile === "Conservative" ? "bg-emerald-900/60 text-emerald-400 border-emerald-800" :
+                              brief.risk_profile === "Moderate" ? "bg-blue-900/60 text-blue-400 border-blue-800" :
+                              "bg-amber-900/60 text-amber-400 border-amber-800";
+
+        container.innerHTML = `
+            <div class="space-y-6">
+                <!-- Badges Row -->
+                <div class="flex flex-wrap items-center gap-4 pb-4 border-b border-slate-700/60">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-gray-400 uppercase font-semibold">Risk Classification:</span>
+                        <span class="text-xs font-bold uppercase px-3 py-1 rounded-full border ${riskBadgeColor}">${brief.risk_profile}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-gray-400 uppercase font-semibold">Diversification Rating:</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-white font-mono">${brief.diversification_score}/100</span>
+                            <div class="w-24 bg-slate-900 rounded-full h-2 overflow-hidden">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: ${brief.diversification_score}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Executive Summary -->
+                <div>
+                    <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Executive Summary</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed whitespace-pre-line">${brief.executive_summary}</p>
+                </div>
+
+                <!-- Recommendations -->
+                <div>
+                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2.5">Strategic Recommendations</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        ${(brief.top_recommendations || []).map(r => `
+                            <li class="flex items-start gap-2">
+                                <span class="text-purple-400 font-bold mt-0.5">✦</span>
+                                <span>${r}</span>
+                            </li>
+                        `).join("")}
+                    </ul>
+                </div>
+            </div>
+        `;
+    } catch (e) {
+        container.innerHTML = `<p class="text-red-400 text-sm">Failed to generate AI diagnosis. Ensure you have positions logged in your portfolio.</p>`;
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>⚡</span> Run AI Diagnosis`;
+    }
+}
+
+// ==========================================
+// WATCHLIST PAGE HANDLER
+// ==========================================
+function initWatchlistPage() {
+    loadWatchlist();
+
+    // Live Ticker Autocomplete for Watchlist
+    setupTickerAutocomplete("watch-ticker", "watch-ticker-suggestions");
+
+    const form = document.getElementById("add-watchlist-form");
+    if (form) {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const ticker = document.getElementById("watch-ticker").value.trim();
+            const targetHigh = parseFloat(document.getElementById("watch-target-high").value) || undefined;
+            const targetLow = parseFloat(document.getElementById("watch-target-low").value) || undefined;
+
+            try {
+                const res = await fetch("/api/watchlist/", {
+                    method: "POST",
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ ticker, target_high: targetHigh, target_low: targetLow })
+                });
+                if (res.ok) {
+                    form.reset();
+                    loadWatchlist();
+                } else {
+                    alert("Could not add stock to watchlist.");
+                }
+            } catch (err) {
+                alert("Network error adding to watchlist.");
+            }
+        });
+    }
+}
+
+async function loadWatchlist() {
+    const tbody = document.getElementById("watchlist-table-body");
+    const countEl = document.getElementById("watchlist-count");
+
+    try {
+        const res = await fetch("/api/watchlist/", { headers: getAuthHeaders() });
+        if (!res.ok) throw new Error("Failed to load watchlist");
+        const data = await res.json();
+        const list = data.watchlist || [];
+
+        if (countEl) countEl.textContent = list.length;
+
+        if (!list.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="py-12 text-center text-gray-400">
+                        <p class="text-base font-semibold text-gray-300 mb-1">Your watchlist is empty</p>
+                        <p class="text-xs text-gray-500">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = list.map(item => {
+            let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-700 text-gray-300">Tracking</span>`;
+            if (item.alert_status === "ALERT_HIGH") {
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-700 animate-pulse">🎯 Target Hit!</span>`;
+            } else if (item.alert_status === "ALERT_LOW") {
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-950/80 text-blue-400 border border-blue-700 animate-pulse">📉 Dip Reached!</span>`;
+            }
+
+            return `
+                <tr class="hover:bg-slate-750 transition-colors">
+                    <td class="py-3.5 px-6">
+                        <a href="/stock/${item.ticker}" class="font-bold text-white hover:text-blue-400 text-sm block">
+                            ${item.ticker}
+                        </a>
+                        <span class="text-xs text-gray-400 truncate max-w-[200px] block">${item.name}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-mono font-bold text-white">
+                        ₦${Number(item.price).toFixed(2)}
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <span class="text-xs font-bold ${item.change >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+                            ${item.change >= 0 ? '+' : ''}${Number(item.change).toFixed(2)}%
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center font-mono text-xs text-gray-300">
+                        ${item.target_price_high ? `₦${Number(item.target_price_high).toFixed(2)}` : '—'}
+                    </td>
+                    <td class="py-3.5 px-4 text-center font-mono text-xs text-gray-300">
+                        ${item.target_price_low ? `₦${Number(item.target_price_low).toFixed(2)}` : '—'}
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        ${statusBadge}
+                    </td>
+                    <td class="py-3.5 px-4 text-center space-x-2">
+                        <a href="/stock/${item.ticker}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold underline">
+                            Analyze
+                        </a>
+                        <button class="delete-watchlist-btn text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded transition-colors" data-ticker="${item.ticker}">
+                            ✕ Remove
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        // Attach remove events
+        document.querySelectorAll(".delete-watchlist-btn").forEach(b => {
+            b.addEventListener("click", async function() {
+                const ticker = this.getAttribute("data-ticker");
+                if (confirm(`Remove ${ticker} from your watchlist?`)) {
+                    await fetch(`/api/watchlist/${ticker}`, { method: "DELETE", headers: getAuthHeaders() });
+                    loadWatchlist();
+                }
+            });
+        });
+
+    } catch (e) {
+        console.error("Failed to load watchlist:", e);
+    }
+}
+
+// ==========================================
+// REUSABLE TICKER AUTOCOMPLETE HELPER
+// ==========================================
+function setupTickerAutocomplete(inputId, dropdownId, onSelect) {
+    const input = document.getElementById(inputId);
+    const dropdown = document.getElementById(dropdownId);
+    if (!input || !dropdown) return;
+
+    let debounceTimer = null;
+
+    input.addEventListener("input", function() {
+        clearTimeout(debounceTimer);
+        const query = this.value.trim();
+        if (query.length === 0) {
+            dropdown.innerHTML = "";
+            dropdown.classList.add("hidden");
+            return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+            try {
+                const res = await fetch(`/api/stocks/search?q=${encodeURIComponent(query)}`);
+                if (!res.ok) return;
+                const items = await res.json();
+                if (!items || !items.length) {
+                    dropdown.innerHTML = `<div class="p-3 text-xs text-gray-400 text-center">No NGX stock matching "${query}"</div>`;
+                    dropdown.classList.remove("hidden");
+                    return;
+                }
+
+                dropdown.innerHTML = items.map(item => `
+                    <div class="p-2.5 hover:bg-slate-800 cursor-pointer flex justify-between items-center transition-colors select-none item-suggestion" 
+                         data-ticker="${item.ticker}" data-name="${item.name || ''}" data-price="${item.price || ''}">
+                        <div>
+                            <span class="font-bold text-white text-sm block">${item.ticker}</span>
+                            <span class="text-xs text-gray-400 block truncate max-w-[220px]">${item.name || ''}</span>
+                        </div>
+                        ${item.price ? `<span class="font-mono text-xs font-semibold text-emerald-400">₦${Number(item.price).toFixed(2)}</span>` : ''}
+                    </div>
+                `).join("");
+
+                dropdown.querySelectorAll(".item-suggestion").forEach(el => {
+                    el.addEventListener("click", function() {
+                        const t = this.getAttribute("data-ticker");
+                        const p = this.getAttribute("data-price");
+                        const n = this.getAttribute("data-name");
+                        input.value = t;
+                        dropdown.classList.add("hidden");
+                        if (onSelect) onSelect({ ticker: t, price: p, name: n });
+                    });
+                });
+
+                dropdown.classList.remove("hidden");
+            } catch (err) {
+                console.warn("Autocomplete fetch failed:", err);
+            }
+        }, 180);
+    });
+
+    // Close on click outside
+    document.addEventListener("click", function(e) {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.classList.add("hidden");
+        }
+    });
+}
+
+// ==========================================
+// EMAIL ALERTS & INVESTMENT DIGEST MODAL
+// ==========================================
+function initEmailAlertsModal() {
+    const modal = document.getElementById("email-alerts-modal");
+    const openBtn = document.getElementById("open-email-modal-btn");
+    const closeBtn = document.getElementById("close-email-modal-btn");
+    const form = document.getElementById("email-alert-form");
+    const sendNowBtn = document.getElementById("send-now-email-btn");
+    const emailInput = document.getElementById("alert-email-input");
+    const statusMsg = document.getElementById("email-status-message");
+    const previewContainer = document.getElementById("email-preview-container");
+    const previewBody = document.getElementById("email-preview-body");
+
+    if (openBtn && modal) {
+        openBtn.addEventListener("click", () => {
+            modal.classList.remove("hidden");
+            if (statusMsg) statusMsg.classList.add("hidden");
+            emailInput?.focus();
+        });
+    }
+    if (closeBtn && modal) {
+        closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+    }
+
+    // Modal background close
+    modal?.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.add("hidden");
+    });
+
+    // Subscribe Form
+    if (form) {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = emailInput.value.trim();
+            if (!email) return;
+
+            statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-blue-950/80 text-blue-300 border border-blue-800 block";
+            statusMsg.textContent = "Subscribing to daily AI digest...";
+
+            try {
+                const res = await fetch("/api/email/subscribe", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block";
+                    statusMsg.textContent = `✓ Subscribed ${email}! You will receive daily AI investment alerts.`;
+                } else {
+                    statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
+                    statusMsg.textContent = data.detail || "Failed to subscribe. Please verify email format.";
+                }
+            } catch (err) {
+                statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
+                statusMsg.textContent = "Network error. Please try again.";
+            }
+        });
+    }
+
+    // Send Now Button
+    if (sendNowBtn) {
+        sendNowBtn.addEventListener("click", async () => {
+            const email = emailInput.value.trim();
+            if (!email || !email.includes("@")) {
+                alert("Please enter a valid email address first.");
+                emailInput.focus();
+                return;
+            }
+
+            sendNowBtn.disabled = true;
+            sendNowBtn.innerHTML = `<span>⏳</span> Generating...`;
+            statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-purple-950/80 text-purple-300 border border-purple-800 block";
+            statusMsg.textContent = "Gemini AI is analyzing live NGX gainers and generating your investment brief...";
+
+            try {
+                const res = await fetch("/api/email/send-brief", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const provider = data.provider;
+                    statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block";
+                    if (provider === "resend") {
+                        statusMsg.textContent = `🚀 Digest dispatched to ${email} via Resend!`;
+                    } else if (provider === "smtp") {
+                        statusMsg.textContent = `🚀 Digest sent to ${email} via SMTP!`;
+                    } else {
+                        statusMsg.textContent = `✓ Digest generated for ${email}! (Add RESEND_API_KEY in .env for inbox delivery)`;
+                    }
+
+                    if (data.digest && previewContainer && previewBody) {
+                        previewBody.innerHTML = `
+                            <div class="font-bold text-white text-sm mb-1">${data.digest.headline || ''}</div>
+                            <p class="text-gray-400 text-xs mb-3">${data.digest.macro_summary || ''}</p>
+                            <div class="space-y-2">
+                                ${(data.digest.top_picks || []).map(p => `
+                                    <div class="p-2.5 bg-slate-800/80 rounded border border-slate-700">
+                                        <div class="flex justify-between font-bold text-white">
+                                            <span>${p.ticker}</span>
+                                            <span class="text-emerald-400 text-xs">${p.action}</span>
+                                        </div>
+                                        <div class="text-gray-400 text-xs mt-1">Target: <strong class="text-blue-400">${p.target_range}</strong></div>
+                                        <div class="text-gray-300 text-xs mt-1">${p.catalysts}</div>
+                                        <div class="text-amber-400 text-xs mt-1">⚠️ ${p.risk}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="mt-3 text-xs text-blue-300 italic">Advisor Note: ${data.digest.parting_advice || ''}</div>
+                        `;
+                        previewContainer.classList.remove("hidden");
+                    }
+                } else {
+                    statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
+                    statusMsg.textContent = data.detail || "Failed to dispatch digest.";
+                }
+            } catch (err) {
+                statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
+                statusMsg.textContent = "Error communicating with server.";
+            } finally {
+                sendNowBtn.disabled = false;
+                sendNowBtn.innerHTML = `<span>🚀</span> Daily Digest`;
+            }
+        });
+    }
+
+    // Send Breakout Radar Button
+    const sendRadarBtn = document.getElementById("send-radar-email-btn");
+    if (sendRadarBtn) {
+        sendRadarBtn.addEventListener("click", async () => {
+            const email = emailInput.value.trim();
+            if (!email || !email.includes("@")) {
+                alert("Please enter a valid email address first.");
+                emailInput.focus();
+                return;
+            }
+
+            sendRadarBtn.disabled = true;
+            sendRadarBtn.innerHTML = `<span>⏳</span> Scanning...`;
+            statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-purple-950/80 text-purple-300 border border-purple-800 block";
+            statusMsg.textContent = "Scanning 80+ NGX stocks for breakouts and dispatching radar alert via Resend...";
+
+            try {
+                const res = await fetch("/api/email/send-opportunity-alert", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const provider = data.provider;
+                    statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block";
+                    if (provider === "resend") {
+                        statusMsg.textContent = `🚀 Breakout Alert delivered directly to ${email} via Resend!`;
+                    } else if (provider === "smtp") {
+                        statusMsg.textContent = `🚀 Breakout Alert sent to ${email} via SMTP!`;
+                    } else {
+                        statusMsg.textContent = `✓ Breakout Alert generated for ${email}! (Add RESEND_API_KEY in .env for direct live inbox delivery)`;
+                    }
+
+                    if (data.radar_data && previewContainer && previewBody) {
+                        const syn = data.radar_data.ai_synthesis || {};
+                        const opps = data.radar_data.opportunities || [];
+                        previewBody.innerHTML = `
+                            <div class="font-bold text-purple-400 text-sm mb-1">${syn.radar_title || 'Breakout Opportunities'}</div>
+                            <p class="text-gray-400 text-xs mb-3">${syn.market_pulse || ''}</p>
+                            <div class="space-y-2">
+                                ${opps.map(o => `
+                                    <div class="p-2.5 bg-slate-800/80 rounded border border-purple-800/50">
+                                        <div class="flex justify-between font-bold text-white">
+                                            <span>${o.ticker} (${o.name || ''})</span>
+                                            <span class="text-emerald-400 text-xs font-mono">₦${Number(o.price).toFixed(2)} (${o.day_change >= 0 ? '+' : ''}${o.day_change}%)</span>
+                                        </div>
+                                        <div class="text-purple-300 text-xs mt-1">Pattern: <strong>${o.pattern || 'Breakout'}</strong> | Score: ${o.scanner_score || 80}/100</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="mt-3 text-xs text-blue-300 italic">Action: ${syn.best_action || ''}</div>
+                        `;
+                        previewContainer.classList.remove("hidden");
+                    }
+                } else {
+                    statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
+                    statusMsg.textContent = data.detail || "Failed to dispatch radar alert.";
+                }
+            } catch (err) {
+                statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
+                statusMsg.textContent = "Error communicating with server.";
+            } finally {
+                sendRadarBtn.disabled = false;
+                sendRadarBtn.innerHTML = `<span>🚨</span> Breakout Radar`;
+            }
+        });
+    }
+}
+
+// ==========================================
+// AUTONOMOUS OPPORTUNITY RADAR
+// ==========================================
+async function initOpportunityRadar() {
+    const grid = document.getElementById("radar-cards-grid");
+    const rescanBtn = document.getElementById("rescan-radar-btn");
+    const rescanSpinner = document.getElementById("rescan-spinner");
+    const rescanLabel = document.getElementById("rescan-label");
+    const emailDirectBtn = document.getElementById("email-radar-direct-btn");
+
+    async function loadRadarData() {
+        if (rescanSpinner) rescanSpinner.classList.remove("hidden");
+        if (rescanLabel) rescanLabel.textContent = "Scanning...";
+        if (rescanBtn) rescanBtn.disabled = true;
+
+        try {
+            const res = await fetch("/api/email/radar-opportunities");
+            if (!res.ok) throw new Error("Radar scan failed");
+            const data = await res.json();
+            renderRadarCards(data);
+        } catch (err) {
+            console.warn("Opportunity radar fetch error:", err);
+            if (grid) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-6 text-center text-sm text-red-400 bg-red-950/20 rounded-xl border border-red-800">
+                        Unable to complete autonomous scan at this moment. Please try again.
+                    </div>
+                `;
+            }
+        } finally {
+            if (rescanSpinner) rescanSpinner.classList.add("hidden");
+            if (rescanLabel) rescanLabel.textContent = "⚡ Rescan Market";
+            if (rescanBtn) rescanBtn.disabled = false;
+        }
+    }
+
+    function renderRadarCards(data) {
+        if (!grid) return;
+        const opps = data.opportunities || [];
+        const aiSyn = data.ai_synthesis || {};
+        const setups = aiSyn.setups || [];
+        const setupMap = {};
+        setups.forEach(s => { setupMap[s.ticker] = s; });
+
+        if (!opps.length) {
+            grid.innerHTML = `
+                <div class="col-span-full py-6 text-center text-sm text-gray-400 bg-slate-800/40 rounded-xl border border-slate-700">
+                    No high-conviction breakout setups detected right now. Market in consolidation.
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = opps.map(o => {
+            const setup = setupMap[o.ticker] || {};
+            const upside = setup.upside_potential || `+${Math.abs((o.day_change || 5) * 1.8).toFixed(1)}%`;
+            const entry = setup.entry_target || `₦${(o.price * 0.98).toFixed(2)} - ₦${(o.price * 1.02).toFixed(2)}`;
+            const target = setup.profit_target || `₦${(o.price * 1.15).toFixed(2)}`;
+            const stop = setup.invalidation_level || `₦${(o.price * 0.93).toFixed(2)}`;
+            const catalyst = setup.catalyst || (o.reasons && o.reasons[0]) || "Breakout momentum with rising volume";
+
+            return `
+                <div class="bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 hover:border-purple-500/80 rounded-2xl p-5 transition-all duration-200 shadow-lg flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xl font-extrabold text-white group-hover:text-purple-400 transition-colors">${o.ticker}</span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-900/40 text-purple-300 border border-purple-700/50">
+                                        ${o.pattern || 'Breakout'}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-gray-400 truncate max-w-[190px] mt-0.5">${o.name || ''}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="inline-flex items-center text-xs font-bold text-emerald-400 bg-emerald-950/70 border border-emerald-800 px-2.5 py-1 rounded-full">
+                                    Upside: ${upside}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 bg-slate-900/70 rounded-xl p-3 border border-slate-700/60 mb-3 text-center">
+                            <div>
+                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Price</span>
+                                <span class="font-mono text-xs font-bold text-white">₦${Number(o.price).toFixed(2)}</span>
+                                <span class="text-[10px] block ${o.day_change >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+                                    ${o.day_change >= 0 ? '+' : ''}${Number(o.day_change).toFixed(2)}%
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Target</span>
+                                <span class="font-mono text-xs font-bold text-blue-400">${target}</span>
+                                <span class="text-[10px] text-gray-500 block">Take Profit</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Stop Loss</span>
+                                <span class="font-mono text-xs font-bold text-red-400">${stop}</span>
+                                <span class="text-[10px] text-gray-500 block">Support</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/40 rounded-lg p-2.5 border border-slate-700/40 mb-3 text-xs text-gray-300 leading-relaxed">
+                            <span class="text-amber-400 font-semibold">⚡ Catalyst:</span> ${catalyst}
+                        </div>
+
+                        <div class="text-[11px] text-gray-400 flex items-center justify-between mb-4">
+                            <span>Entry Zone: <strong class="text-gray-200">${entry}</strong></span>
+                            <span>Radar Score: <strong class="text-purple-400">${o.scanner_score || 80}/100</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between">
+                        <a href="/stock/${o.ticker}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1">
+                            Analyze Stock <span>→</span>
+                        </a>
+                        <button onclick="triggerBreakoutEmailModal('${o.ticker}')" class="text-xs text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1">
+                            <span>📧</span> Alert Me
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    if (rescanBtn) {
+        rescanBtn.addEventListener("click", loadRadarData);
+    }
+
+    if (emailDirectBtn) {
+        emailDirectBtn.addEventListener("click", () => {
+            const modal = document.getElementById("email-alerts-modal");
+            const input = document.getElementById("alert-email-input");
+            if (modal) modal.classList.remove("hidden");
+            if (input) input.focus();
+        });
+    }
+
+    loadRadarData();
+}
+
+window.triggerBreakoutEmailModal = function(ticker) {
+    const modal = document.getElementById("email-alerts-modal");
+    const input = document.getElementById("alert-email-input");
+    if (modal) modal.classList.remove("hidden");
+    if (input) input.focus();
+};
+
+// ==========================================
+// SUPABASE AUTHENTICATION MODAL & CONTROLS
+// ==========================================
+function initSupabaseAuth() {
+    if (!supabaseClient) return;
+
+    const modal = document.getElementById("auth-modal");
+    const openBtn = document.getElementById("open-auth-modal-btn");
+    const closeBtn = document.getElementById("close-auth-modal-btn");
+    const tabSignin = document.getElementById("auth-tab-signin");
+    const tabSignup = document.getElementById("auth-tab-signup");
+    const modalTitle = document.getElementById("auth-modal-title");
+    const fullnameField = document.getElementById("auth-fullname-field");
+    const form = document.getElementById("auth-form");
+    const emailInput = document.getElementById("auth-email-input");
+    const passwordInput = document.getElementById("auth-password-input");
+    const fullnameInput = document.getElementById("auth-fullname-input");
+    const statusMsg = document.getElementById("auth-status-msg");
+    const submitBtn = document.getElementById("auth-submit-btn");
+    const submitLabel = document.getElementById("auth-submit-label");
+    const submitSpinner = document.getElementById("auth-submit-spinner");
+    const profileBadge = document.getElementById("user-profile-badge");
+    const emailDisplay = document.getElementById("user-email-display");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    let isSignUp = false;
+
+    function setTab(signup) {
+        isSignUp = signup;
+        if (signup) {
+            tabSignup.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white transition-all";
+            tabSignin.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-all";
+            if (modalTitle) modalTitle.textContent = "Create an NGX Analyst Account";
+            fullnameField?.classList.remove("hidden");
+            if (submitLabel) submitLabel.textContent = "Create Account";
+        } else {
+            tabSignin.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white transition-all";
+            tabSignup.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-all";
+            if (modalTitle) modalTitle.textContent = "Sign In to NGX Analyst";
+            fullnameField?.classList.add("hidden");
+            if (submitLabel) submitLabel.textContent = "Sign In";
+        }
+        if (statusMsg) statusMsg.classList.add("hidden");
+    }
+
+    tabSignin?.addEventListener("click", () => setTab(false));
+    tabSignup?.addEventListener("click", () => setTab(true));
+
+    openBtn?.addEventListener("click", () => {
+        modal?.classList.remove("hidden");
+        emailInput?.focus();
+    });
+
+    closeBtn?.addEventListener("click", () => modal?.classList.add("hidden"));
+    modal?.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.add("hidden");
+    });
+
+    // Listen to Supabase Auth State changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (session && session.user) {
+            window.currentUser = session.user;
+            window.currentUserToken = session.access_token;
+
+            if (openBtn) openBtn.classList.add("hidden");
+            if (profileBadge) {
+                profileBadge.classList.remove("hidden");
+                profileBadge.classList.add("flex");
+            }
+            if (emailDisplay) emailDisplay.textContent = session.user.email;
+
+            // Pre-fill email alert input
+            const alertEmail = document.getElementById("alert-email-input");
+            if (alertEmail && !alertEmail.value) alertEmail.value = session.user.email;
+
+            // Reload user's private data if on portfolio or watchlist
+            if (document.getElementById("portfolio-table-body")) loadPortfolio();
+            if (document.getElementById("watchlist-table-body")) loadWatchlist();
+        } else {
+            window.currentUser = null;
+            window.currentUserToken = null;
+
+            if (openBtn) openBtn.classList.remove("hidden");
+            if (profileBadge) {
+                profileBadge.classList.add("hidden");
+                profileBadge.classList.remove("flex");
+            }
+            if (emailDisplay) emailDisplay.textContent = "";
+
+            if (document.getElementById("portfolio-table-body")) loadPortfolio();
+            if (document.getElementById("watchlist-table-body")) loadWatchlist();
+        }
+    });
+
+    // Handle Form Submit
+    form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const fullName = fullnameInput?.value.trim();
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitSpinner) submitSpinner.classList.remove("hidden");
+        if (statusMsg) statusMsg.classList.add("hidden");
+
+        try {
+            if (isSignUp) {
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: { data: { full_name: fullName } }
+                });
+                if (error) throw error;
+                statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block";
+                statusMsg.textContent = "Account created successfully! Check your email to verify (or sign in).";
+                setTimeout(() => { modal?.classList.add("hidden"); }, 2000);
+            } else {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+                if (error) throw error;
+                modal?.classList.add("hidden");
+            }
+        } catch (err) {
+            statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
+            statusMsg.textContent = err.message || "Authentication failed. Please verify credentials.";
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+            if (submitSpinner) submitSpinner.classList.add("hidden");
+        }
+    });
+
+    // Logout
+    logoutBtn?.addEventListener("click", async () => {
+        await supabaseClient.auth.signOut();
+    });
+}
+
+
+

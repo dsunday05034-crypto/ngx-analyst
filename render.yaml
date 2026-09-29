@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: ngx-stock-analyst
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: NGN_MARKET_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        value: https://vobiwfjfzouwsmacoazl.supabase.co
+      - key: SUPABASE_ANON_KEY
+        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZvYml3Zmpmem91d3NtYWNvYXpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2OTExMDIsImV4cCI6MjEwNjI2NzEwMn0.9r_bDJrsSRVNkQM3xE13IgB6uNOaZx6umdNIkSUPz3A
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        value: onboarding@resend.dev
+      - key: CRON_SECRET
+        value: ngx_analyst_secret_cron_token_2026

@@ -1,0 +1,412 @@
+import smtplib
+import os
+import json
+import logging
+import httpx
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from datetime import datetime
+from typing import Dict, Any, List, Optional
+from ..config import settings
+from .ngx_data import NGXDataService
+from .ai_analyst import AIAnalyst
+from .opportunity_scanner import opportunity_scanner
+from ..models import database as db
+
+logger = logging.getLogger(__name__)
+
+class EmailNotifier:
+    def __init__(self):
+        self.smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+        self.smtp_port = int(os.getenv("SMTP_PORT", "587"))
+        self.smtp_user = os.getenv("SMTP_USER", "")
+        self.smtp_password = os.getenv("SMTP_PASSWORD", "")
+        self.sender_email = os.getenv("SENDER_EMAIL", self.smtp_user or "ngxanalyst@alert.com")
+        
+        self.data_service = NGXDataService(api_key=settings.NGN_MARKET_API_KEY, use_mock_data=settings.USE_MOCK_DATA)
+        self.ai_analyst = AIAnalyst()
+
+    async def _dispatch_email(self, recipient: str, subject: str, html_content: str) -> Dict[str, Any]:
+        """Dispatches email using Resend API first, then SMTP fallback, or simulation."""
+        recipient = recipient.strip().lower()
+
+        # 1. Try Resend if API key is configured
+        if settings.RESEND_API_KEY and settings.RESEND_API_KEY.strip() and settings.RESEND_API_KEY != "your_resend_api_key_here":
+            try:
+                url = "https://api.resend.com/emails"
+                headers = {
+                    "Authorization": f"Bearer {settings.RESEND_API_KEY.strip()}",
+                    "Content-Type": "application/json"
+                }
+                from_email = settings.RESEND_FROM_EMAIL.strip() or "onboarding@resend.dev"
+                payload = {
+                    "from": f"NGX Analyst <{from_email}>",
+                    "to": [recipient],
+                    "subject": subject,
+                    "html": html_content
+                }
+                async with httpx.AsyncClient(timeout=12.0) as client:
+                    res = await client.post(url, json=payload, headers=headers)
+                    if res.status_code in (200, 201):
+                        data = res.json()
+                        db.update_subscriber_last_sent(recipient)
+                        return {
+                            "success": True,
+                            "provider": "resend",
+                            "resend_id": data.get("id"),
+                            "recipient": recipient,
+                            "message": f"Real email dispatched via Resend to {recipient}!"
+                        }
+                    else:
+                        err_detail = res.text
+                        try:
+                            err_detail = res.json().get("message", res.text)
+                        except Exception:
+                            pass
+                        logger.warning(f"Resend API error ({res.status_code}): {err_detail}. Falling back...")
+            except Exception as e:
+                logger.error(f"Resend dispatch error: {e}. Falling back...")
+
+        # 2. Try SMTP if configured
+        if self.smtp_user and self.smtp_password:
+            try:
+                msg = MIMEMultipart("alternative")
+                msg["Subject"] = subject
+                msg["From"] = f"NGX Analyst <{self.sender_email}>"
+                msg["To"] = recipient
+
+                part = MIMEText(html_content, "html")
+                msg.attach(part)
+
+                with smtplib.SMTP(self.smtp_host, self.smtp_port, timeout=12) as server:
+                    server.starttls()
+                    server.login(self.smtp_user, self.smtp_password)
+                    server.sendmail(self.sender_email, [recipient], msg.as_string())
+
+                db.update_subscriber_last_sent(recipient)
+                return {
+                    "success": True,
+                    "provider": "smtp",
+                    "recipient": recipient,
+                    "message": f"Real email sent via SMTP to {recipient}!"
+                }
+            except Exception as e:
+                logger.error(f"Failed to send email via SMTP: {e}")
+
+        # 3. Fallback: Simulated in-app dispatch
+        db.update_subscriber_last_sent(recipient)
+        logger.info(f"Simulated email delivery to {recipient} (add RESEND_API_KEY to .env for direct live delivery)")
+        return {
+            "success": True,
+            "provider": "simulated",
+            "recipient": recipient,
+            "message": "Alert generated successfully! (Add RESEND_API_KEY in .env for immediate live inbox delivery)",
+            "preview_ready": True
+        }
+
+    async def generate_ai_investment_digest(self) -> Dict[str, Any]:
+        """Fetch market overview, run Gemini AI on top trending opportunities, and create structured digest."""
+        overview = await self.data_service.get_market_overview()
+        snap = overview.get("snapshot", {})
+        gainers = overview.get("top_gainers", [])
+        top_caps = overview.get("top_market_cap", [])
+
+        candidates = (gainers[:3] + top_caps[:3])
+        cand_str = "\n".join([f"- {c['ticker']} ({c.get('name', '')}): Price ₦{c.get('price', 0)}, Change {c.get('change', 0)}%, Sector: {c.get('sector', '')}" for c in candidates])
+
+        ai_analysis = None
+        if self.ai_analyst.model:
+            try:
+                import asyncio
+                prompt = f"""
+You are the chief equity strategist for a Nigerian stock investment newsletter.
+Given today's live NGX market data:
+- All-Share Index (ASI): {snap.get('asi', 252971.56)} ({snap.get('asi_change_percent', 0.13)}% change)
+- Total Market Cap: ₦{snap.get('market_cap', 223e12) / 1e12:.1f} Trillion
+- Advancers: {snap.get('advancers', 11)}, Decliners: {snap.get('decliners', 13)}
+
+Trending & Key Companies Today:
+{cand_str}
+
+Identify the TOP 2-3 most compelling investment opportunities for a Nigerian retail investor right now.
+Respond ONLY with a valid JSON object matching this schema:
+{{
+  "headline": "<punchy subject headline like: 🚀 NGX Market Surge: 3 High-Conviction Stocks to Watch Today>",
+  "market_mood": "Bullish" | "Neutral" | "Cautious",
+  "macro_summary": "<1-2 concise sentences summarizing the trading session and ASI direction>",
+  "top_picks": [
+    {{
+      "ticker": "<TICKER>",
+      "action": "BUY" | "ACCUMULATE ON DIP",
+      "target_range": "<e.g. ₦820 - ₦860>",
+      "catalysts": "<2 sentences on why this stock is promising now>",
+      "risk": "<1 risk to watch>"
+    }}
+  ],
+  "parting_advice": "<1 sentence actionable golden rule for Nigerian investors today>"
+}}
+Do not include markdown codeblocks or text outside the JSON object.
+"""
+                res = await asyncio.wait_for(self.ai_analyst.model.generate_content_async(prompt), timeout=7.0)
+                raw = res.text.strip()
+                if raw.startswith("```"):
+                    import re
+                    raw = re.sub(r"^```(?:json)?\s*", "", raw)
+                    raw = re.sub(r"\s*```$", "", raw)
+                ai_analysis = json.loads(raw)
+            except Exception as e:
+                logger.warning(f"AI digest generation failed: {e}")
+
+        # Fallback if Gemini unavailable or failed
+        if not ai_analysis:
+            ai_analysis = {
+                "headline": "🚀 NGX Daily Opportunities: Top Stock Picks to Watch",
+                "market_mood": "Bullish",
+                "macro_summary": f"The NGX All-Share Index trades steady near {snap.get('asi', 252971):,.0f} points with positive momentum across tier-1 telecoms and industrial leaders.",
+                "top_picks": [
+                    {
+                        "ticker": "MTNN",
+                        "action": "BUY",
+                        "target_range": "₦840 - ₦870",
+                        "catalysts": "Strong data revenue growth, dominant mobile telephony subscriber share, and solid dividend yield resilience.",
+                        "risk": "Foreign exchange exposure and inflation impact on operating costs."
+                    },
+                    {
+                        "ticker": "DANGCEM",
+                        "action": "ACCUMULATE ON DIP",
+                        "target_range": "₦1,020 - ₦1,080",
+                        "catalysts": "Massive pricing power across West Africa, record infrastructure demand, and sustained operating margins.",
+                        "risk": "Energy input costs and gas supply constraints."
+                    }
+                ],
+                "parting_advice": "Focus on high-quality companies with proven free cash flow and dividend track records on the Nigerian Exchange."
+            }
+
+        return ai_analysis
+
+    def build_html_email(self, digest: Dict[str, Any], recipient: str) -> str:
+        date_str = datetime.now().strftime("%B %d, %Y")
+        picks_html = ""
+        for p in digest.get("top_picks", []):
+            picks_html += f"""
+            <div style="background-color: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-bottom: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+                    <span style="font-size: 18px; font-weight: bold; color: #ffffff;">{p.get('ticker')}</span>
+                    <span style="background-color: #064e3b; color: #34d399; font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 12px;">{p.get('action')}</span>
+                </div>
+                <div style="color: #94a3b8; font-size: 13px; margin-bottom: 8px;">
+                    Suggested Target Range: <strong style="color: #38bdf8;">{p.get('target_range')}</strong>
+                </div>
+                <div style="color: #cbd5e1; font-size: 14px; line-height: 1.5; margin-bottom: 8px;">
+                    {p.get('catalysts')}
+                </div>
+                <div style="color: #f59e0b; font-size: 12px;">
+                    ⚠️ Risk to monitor: {p.get('risk')}
+                </div>
+            </div>
+            """
+
+        html = f"""
+        <!DOCTYPE html>
+        <html>
+        <head><meta charset="utf-8"></head>
+        <body style="margin: 0; padding: 20px; background-color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+            <div style="max-width: 600px; margin: 0 auto; background-color: #0f172a; color: #e2e8f0;">
+                <!-- Header -->
+                <div style="padding: 24px 0; border-bottom: 1px solid #334155;">
+                    <span style="font-size: 24px;">📈</span>
+                    <span style="font-size: 20px; font-weight: bold; color: #60a5fa; margin-left: 8px;">NGX Analyst</span>
+                    <span style="float: right; color: #94a3b8; font-size: 13px;">{date_str}</span>
+                </div>
+
+                <!-- Headline -->
+                <div style="padding: 24px 0 16px 0;">
+                    <div style="display: inline-block; background-color: #1e3a8a; color: #93c5fd; font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 4px 10px; border-radius: 12px; margin-bottom: 12px;">
+                        Market Mood: {digest.get('market_mood', 'Bullish')}
+                    </div>
+                    <h1 style="color: #ffffff; font-size: 22px; font-weight: 800; line-height: 1.3; margin: 0 0 12px 0;">
+                        {digest.get('headline')}
+                    </h1>
+                    <p style="color: #94a3b8; font-size: 15px; line-height: 1.6; margin: 0;">
+                        {digest.get('macro_summary')}
+                    </p>
+                </div>
+
+                <!-- Picks Section -->
+                <div style="padding: 12px 0;">
+                    <h2 style="color: #f8fafc; font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">
+                        🎯 Top AI Investment Opportunities
+                    </h2>
+                    {picks_html}
+                </div>
+
+                <!-- Advice Box -->
+                <div style="background-color: #172554; border-left: 4px solid #3b82f6; padding: 14px; border-radius: 4px; margin: 16px 0;">
+                    <div style="font-size: 12px; font-weight: bold; color: #93c5fd; text-transform: uppercase; margin-bottom: 4px;">Strategist Take</div>
+                    <div style="font-size: 13px; color: #e2e8f0; line-height: 1.5;">{digest.get('parting_advice')}</div>
+                </div>
+
+                <!-- Footer -->
+                <div style="padding: 24px 0; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; text-align: center; line-height: 1.6;">
+                    This investment digest was generated automatically by NGX Analyst using real-time Nigerian Stock Exchange market feeds and Google Gemini AI.<br>
+                    For educational purposes only. Not financial advice. Always conduct your own research before trading.
+                </div>
+            </div>
+        </body>
+        </html>
+        """
+        return html
+
+    def build_opportunity_radar_html(self, radar_data: Dict[str, Any], recipient: str) -> str:
+        """Construct a high-impact HTML alert for trending breakout opportunities detected by the autonomous scanner."""
+        date_str = datetime.now().strftime("%B %d, %Y - %I:%M %p")
+        ai_syn = radar_data.get("ai_synthesis", {})
+        title = ai_syn.get("radar_title", "🚨 Autonomous NGX Radar: Breakout Opportunity Detected")
+        pulse = ai_syn.get("market_pulse", "Autonomous scans across 80+ NGX listings have flagged unusual upward momentum.")
+        best_action = ai_syn.get("best_action", "Consider disciplined entry within suggested ranges.")
+        
+        setups_by_ticker = {s.get("ticker"): s for s in ai_syn.get("setups", [])}
+
+        cards_html = ""
+        for opp in radar_data.get("opportunities", []):
+            ticker = opp.get("ticker")
+            setup = setups_by_ticker.get(ticker, {})
+            upside = setup.get("upside_potential") or f"+{abs(opp.get('day_change', 5)) * 1.8:.1f}%"
+            entry = setup.get("entry_target") or f"₦{opp.get('price', 0) * 0.98:.2f} - ₦{opp.get('price', 0) * 1.02:.2f}"
+            profit = setup.get("profit_target") or f"₦{opp.get('price', 0) * 1.15:.2f}"
+            stop = setup.get("invalidation_level") or f"₦{opp.get('price', 0) * 0.93:.2f}"
+            catalyst = setup.get("catalyst") or (opp.get("reasons", ["Breakout momentum with volume surge"])[0])
+
+            cards_html += f"""
+            <div style="background-color: #1e293b; border: 1px solid #3b82f6; border-radius: 10px; padding: 18px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 10px;">
+                    <div>
+                        <span style="font-size: 20px; font-weight: 800; color: #60a5fa;">{ticker}</span>
+                        <span style="font-size: 13px; color: #94a3b8; margin-left: 6px;">{opp.get('name', '')}</span>
+                    </div>
+                    <div>
+                        <span style="background-color: #064e3b; color: #34d399; font-size: 13px; font-weight: bold; padding: 4px 10px; border-radius: 20px;">
+                            Upside: {upside}
+                        </span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; font-size: 13px;">
+                    <div style="background-color: #0f172a; padding: 8px 12px; border-radius: 6px;">
+                        <span style="color: #94a3b8; display: block; font-size: 11px;">Current Price</span>
+                        <strong style="color: #ffffff; font-size: 14px;">₦{opp.get('price', 0):,.2f}</strong>
+                        <span style="color: {'#34d399' if opp.get('day_change', 0) >= 0 else '#f87171'}; font-size: 11px; margin-left: 4px;">
+                            {opp.get('day_change', 0):+.2f}%
+                        </span>
+                    </div>
+                    <div style="background-color: #0f172a; padding: 8px 12px; border-radius: 6px;">
+                        <span style="color: #94a3b8; display: block; font-size: 11px;">Target Range</span>
+                        <strong style="color: #38bdf8; font-size: 14px;">{profit}</strong>
+                    </div>
+                    <div style="background-color: #0f172a; padding: 8px 12px; border-radius: 6px;">
+                        <span style="color: #94a3b8; display: block; font-size: 11px;">Stop-Loss Support</span>
+                        <strong style="color: #f87171; font-size: 14px;">{stop}</strong>
+                    </div>
+                </div>
+
+                <div style="background-color: #0f172a; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px;">
+                    <div style="color: #e2e8f0; font-size: 13px; line-height: 1.5;">
+                        <strong style="color: #fbbf24;">⚡ Catalyst:</strong> {catalyst}
+                    </div>
+                </div>
+
+                <div style="font-size: 12px; color: #94a3b8;">
+                    Suggested Entry: <strong style="color: #cbd5e1;">{entry}</strong> &bull; Pattern: <strong style="color: #a78bfa;">{opp.get('pattern', 'Breakout')}</strong>
+                </div>
+            </div>
+            """
+
+        html = f"""
+        <!DOCTYPE html>
+        <html>
+        <head><meta charset="utf-8"></head>
+        <body style="margin: 0; padding: 20px; background-color: #0b1120; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+            <div style="max-width: 620px; margin: 0 auto; background-color: #0f172a; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden;">
+                <!-- Banner Header -->
+                <div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%); padding: 24px; border-bottom: 1px solid #334155;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span style="font-size: 24px;">📡</span>
+                        <span style="background-color: #ef4444; color: #ffffff; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;">
+                            AUTONOMOUS MARKET RADAR
+                        </span>
+                        <span style="color: #94a3b8; font-size: 12px;">{date_str}</span>
+                    </div>
+                    <h1 style="color: #ffffff; font-size: 22px; font-weight: 800; margin: 0 0 8px 0; line-height: 1.3;">
+                        {title}
+                    </h1>
+                    <p style="color: #cbd5e1; font-size: 14px; margin: 0; line-height: 1.5;">
+                        {pulse}
+                    </p>
+                </div>
+
+                <div style="padding: 20px;">
+                    <!-- Clarification Note -->
+                    <div style="background-color: #1e293b; border-left: 4px solid #8b5cf6; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;">
+                        <span style="font-size: 12px; font-weight: bold; color: #c4b5fd; text-transform: uppercase; display: block; margin-bottom: 2px;">
+                            🤖 Autonomous Scanner vs. Personal Watchlist
+                        </span>
+                        <span style="font-size: 12px; color: #94a3b8; line-height: 1.4;">
+                            Unlike your Watchlist (which only tracks stocks you manually added), this Autonomous Radar scanned 80+ NGX tickers today and uncovered these trending breakout opportunities with high near-term upside potential.
+                        </span>
+                    </div>
+
+                    <!-- Opportunities list -->
+                    <h2 style="color: #f1f5f9; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">
+                        🔥 High-Potential Opportunities Detected
+                    </h2>
+                    {cards_html}
+
+                    <!-- Strategist Take -->
+                    <div style="background-color: #172554; border: 1px solid #1d4ed8; padding: 14px; border-radius: 8px; margin-top: 10px;">
+                        <span style="color: #93c5fd; font-size: 11px; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">
+                            AI Execution Guidance
+                        </span>
+                        <span style="color: #e2e8f0; font-size: 13px; line-height: 1.5;">
+                            {best_action}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div style="background-color: #0b1120; padding: 20px; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; text-align: center; line-height: 1.6;">
+                    Generated by NGX Analyst Autonomous Engine &bull; Powered by Google Gemini AI & Resend.<br>
+                    Investments carry risk. Past performance does not guarantee future results.
+                </div>
+            </div>
+        </body>
+        </html>
+        """
+        return html
+
+    async def send_investment_brief(self, recipient: str) -> Dict[str, Any]:
+        """Generate and dispatch daily market digest."""
+        recipient = recipient.strip().lower()
+        digest = await self.generate_ai_investment_digest()
+        html_content = self.build_html_email(digest, recipient)
+        subject = digest.get("headline", "🚀 NGX Investment Alert: Top Stock Picks")
+        
+        result = await self._dispatch_email(recipient, subject, html_content)
+        result["digest"] = digest
+        result["preview_html"] = html_content
+        return result
+
+    async def send_opportunity_radar_alert(self, recipient: str) -> Dict[str, Any]:
+        """Run autonomous market scanner across NGX stocks and dispatch breakout opportunities."""
+        recipient = recipient.strip().lower()
+        radar_data = await opportunity_scanner.scan_market_for_opportunities()
+        html_content = self.build_opportunity_radar_html(radar_data, recipient)
+        
+        ai_syn = radar_data.get("ai_synthesis", {})
+        subject = ai_syn.get("radar_title", "🚨 NGX Market Alert: Trending Breakout Stocks Detected")
+
+        result = await self._dispatch_email(recipient, subject, html_content)
+        result["radar_data"] = radar_data
+        result["preview_html"] = html_content
+        return result
+
+email_notifier = EmailNotifier()

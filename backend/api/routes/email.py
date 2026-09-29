@@ -1,0 +1,115 @@
+from fastapi import APIRouter, HTTPException, Request
+from typing import Dict, Any, Optional, List
+from pydantic import BaseModel, Field
+from datetime import datetime
+from ...models.supabase_db import supabase_db
+from ...services.email_notifier import email_notifier
+from ...services.opportunity_scanner import opportunity_scanner
+from ...config import settings
+from ..auth import get_current_user_optional
+import re
+
+router = APIRouter()
+
+def validate_email_format(email: str) -> bool:
+    return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email.strip()))
+
+class SubscribePayload(BaseModel):
+    email: str = Field(..., example="investor@gmail.com")
+    frequency: Optional[str] = Field(default="daily", example="daily")
+
+class SendBriefPayload(BaseModel):
+    email: str = Field(..., example="investor@gmail.com")
+
+class OpportunityAlertPayload(BaseModel):
+    email: str = Field(..., example="investor@gmail.com")
+
+@router.post("/subscribe")
+async def subscribe_user(request: Request, payload: SubscribePayload) -> Dict[str, Any]:
+    if not validate_email_format(payload.email):
+        raise HTTPException(status_code=400, detail="Invalid email format")
+    user = await get_current_user_optional(request)
+    user_id = user["id"] if user else None
+
+    await supabase_db.save_subscriber(payload.email, payload.frequency, user_id=user_id)
+    return {
+        "success": True,
+        "message": f"Successfully subscribed {payload.email} to NGX AI investment briefs & breakout alerts!",
+        "email": payload.email,
+        "frequency": payload.frequency
+    }
+
+@router.get("/subscribers")
+async def get_subscribers_list() -> Dict[str, Any]:
+    subscribers = await supabase_db.get_subscribers()
+    return {"subscribers": subscribers, "count": len(subscribers)}
+
+@router.post("/send-brief")
+async def send_brief(request: Request, payload: SendBriefPayload) -> Dict[str, Any]:
+    if not validate_email_format(payload.email):
+        raise HTTPException(status_code=400, detail="Invalid email format")
+    user = await get_current_user_optional(request)
+    user_id = user["id"] if user else None
+
+    await supabase_db.save_subscriber(payload.email, user_id=user_id)
+    result = await email_notifier.send_investment_brief(payload.email)
+    await supabase_db.update_subscriber_last_sent(payload.email)
+    return result
+
+@router.get("/radar-opportunities")
+async def get_radar_opportunities() -> Dict[str, Any]:
+    """Scan the entire NGX market for trending/breakout opportunities with near-term upside potential."""
+    return await opportunity_scanner.scan_market_for_opportunities()
+
+@router.post("/send-opportunity-alert")
+async def send_opportunity_alert(request: Request, payload: OpportunityAlertPayload) -> Dict[str, Any]:
+    """Scan the market and email trending/breakout opportunities to the specified user email via Resend."""
+    if not validate_email_format(payload.email):
+        raise HTTPException(status_code=400, detail="Invalid email format")
+    user = await get_current_user_optional(request)
+    user_id = user["id"] if user else None
+
+    await supabase_db.save_subscriber(payload.email, user_id=user_id)
+    result = await email_notifier.send_opportunity_radar_alert(payload.email)
+    await supabase_db.update_subscriber_last_sent(payload.email)
+    return result
+
+@router.post("/cron-scan-and-alert")
+@router.get("/cron-scan-and-alert")
+async def cron_scan_and_alert(request: Request, key: Optional[str] = None) -> Dict[str, Any]:
+    """Autonomous 24/7 Cloud Trigger: Scans NGX and dispatches breakout alerts to all active subscribers."""
+    provided_key = request.headers.get("X-Cron-Key") or key
+    if provided_key != settings.CRON_SECRET:
+        raise HTTPException(status_code=403, detail="Unauthorized cron trigger. Provide valid X-Cron-Key.")
+
+    # 1. Scan market
+    radar_data = await opportunity_scanner.scan_market_for_opportunities()
+    
+    # 2. Fetch all subscribers from Supabase/database
+    subscribers = await supabase_db.get_subscribers()
+    dispatched = []
+
+    for sub in subscribers:
+        target_email = sub.get("email")
+        if target_email:
+            res = await email_notifier.send_opportunity_radar_alert(target_email)
+            dispatched.append({
+                "email": target_email,
+                "provider": res.get("provider"),
+                "success": res.get("success")
+            })
+            await supabase_db.update_subscriber_last_sent(target_email)
+
+    return {
+        "success": True,
+        "timestamp": datetime.now().isoformat(),
+        "radar_title": radar_data.get("ai_synthesis", {}).get("radar_title"),
+        "opportunities_count": radar_data.get("opportunities_found", 0),
+        "subscribers_alerted": len(dispatched),
+        "dispatched": dispatched
+    }
+
+@router.delete("/unsubscribe")
+async def unsubscribe_user(email: str) -> Dict[str, Any]:
+    deleted = await supabase_db.remove_subscriber(email) if hasattr(supabase_db, 'remove_subscriber') else False
+    return {"success": deleted, "email": email}

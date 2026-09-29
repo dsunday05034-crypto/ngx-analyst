@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}{{ ticker }} Analysis | NGX Analyst{% endblock %}
+
+{% block content %}
+<div id="loading-container" class="flex flex-col items-center justify-center py-20">
+    <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mb-4"></div>
+    <p class="text-lg text-gray-300 font-semibold">Running multi-factor analysis on {{ ticker }}...</p>
+    <p class="text-sm text-gray-500 mt-2">Connecting to NGX live feed and Google Gemini AI</p>
+</div>
+
+<div id="analysis-content" class="hidden">
+    <!-- Header -->
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3">
+                <h1 id="stock-name" class="text-3xl font-bold text-white">Loading...</h1>
+                <span class="bg-blue-900/50 text-blue-400 text-sm font-semibold px-3 py-1 rounded-full border border-blue-800" id="stock-ticker-badge">{{ ticker }}</span>
+            </div>
+            <div class="flex items-center gap-3 mt-2 text-sm text-gray-400">
+                <span id="stock-sector">Sector</span>
+                <span>•</span>
+                <span>52W High: <strong class="text-gray-200" id="stock-52-high">₦0.00</strong></span>
+                <span>•</span>
+                <span>52W Low: <strong class="text-gray-200" id="stock-52-low">₦0.00</strong></span>
+            </div>
+        </div>
+        <div class="flex items-center md:items-end justify-between md:flex-col gap-2">
+            <div>
+                <p class="text-xs text-gray-400 uppercase tracking-wider mb-1 md:text-right">Current Price</p>
+                <div class="flex items-baseline md:justify-end gap-2">
+                    <span class="text-3xl font-extrabold text-white font-mono" id="stock-price">₦0.00</span>
+                    <span id="stock-change" class="text-sm font-bold px-2 py-0.5 rounded">0.00%</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+                <button id="toggle-watch-btn" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60 text-gray-300 hover:text-amber-400 hover:border-amber-500/50 transition-colors flex items-center gap-1.5">
+                    <span id="watch-star">☆</span> <span id="watch-btn-text">Add to Watchlist</span>
+                </button>
+                <a id="compare-btn" href="/compare?tickers={{ ticker }},DANGCEM" class="text-xs text-blue-400 hover:text-blue-300 font-semibold bg-slate-900/60 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-blue-500 transition-colors">
+                    ⚖️ Compare
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid: AI Verdict & Fundamentals -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        
+        <!-- AI Recommendation Card (Spans 2 columns on large screens) -->
+        <div class="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700 shadow-sm overflow-hidden flex flex-col">
+            <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800/80">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span class="text-purple-400">✨</span>
+                    Gemini AI Investment Verdict
+                </h2>
+                <div id="ai-verdict-badge" class="px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider">
+                    ANALYZING
+                </div>
+            </div>
+            <div class="p-6 flex-grow flex flex-col">
+                <div class="mb-5">
+                    <div class="flex justify-between text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                        <span>Conviction & Confidence</span>
+                        <span id="ai-confidence-val" class="text-white font-bold font-mono">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden">
+                        <div id="ai-confidence-bar" class="bg-blue-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="prose prose-invert max-w-none mb-6">
+                    <p id="ai-reasoning" class="text-gray-300 leading-relaxed text-sm sm:text-base whitespace-pre-line">
+                        Loading AI reasoning...
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-auto pt-4 border-t border-slate-700/60">
+                    <div>
+                        <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <span>✅</span> Key Catalysts & Strengths
+                        </h3>
+                        <ul id="ai-key-points" class="space-y-2 text-sm text-gray-300">
+                            <!-- Injected -->
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <span>⚠️</span> Primary Risk Factors
+                        </h3>
+                        <ul id="ai-risks" class="space-y-2 text-sm text-gray-300">
+                            <!-- Injected -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fundamental Analysis Card -->
+        <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-sm flex flex-col">
+            <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800/80">
+                <h2 class="text-xl font-bold text-white">Fundamentals</h2>
+                <div id="fund-score-badge" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-700 text-white shadow-md">
+                    0
+                </div>
+            </div>
+            <div class="p-6 flex-grow">
+                <div class="space-y-5">
+                    <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+                        <div>
+                            <span class="text-gray-400 text-sm block">P/E Ratio</span>
+                            <span class="text-xs text-gray-500" id="fund-pe-val">Ratio: 0.0</span>
+                        </div>
+                        <span id="fund-pe" class="font-semibold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
+                    </div>
+                    <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+                        <div>
+                            <span class="text-gray-400 text-sm block">Earnings Per Share (EPS)</span>
+                            <span class="text-xs text-gray-500" id="fund-eps-val">₦0.00</span>
+                        </div>
+                        <span id="fund-eps" class="font-semibold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
+                    </div>
+                    <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+                        <div>
+                            <span class="text-gray-400 text-sm block">Dividend Yield</span>
+                            <span class="text-xs text-gray-500" id="fund-div-val">0.0%</span>
+                        </div>
+                        <span id="fund-div" class="font-semibold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-400 text-sm">Market Cap Tier</span>
+                        <div class="text-right">
+                            <span id="fund-cap" class="font-semibold text-white text-sm block">Loading...</span>
+                            <span class="text-xs text-gray-500 font-mono" id="fund-cap-naira">₦0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Interactive Price & Moving Averages Chart Card -->
+    <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-sm p-6 mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700/80 mb-4">
+            <div>
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span>📈</span> Price Trend & Moving Averages
+                </h2>
+                <p class="text-xs text-gray-400 mt-1">Daily closing price with SMA overlays and volume trend</p>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- MA Toggles -->
+                <div class="flex items-center gap-3 text-xs bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <label class="flex items-center gap-1.5 cursor-pointer text-blue-400">
+                        <input type="checkbox" id="toggle-sma20" checked class="rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-0">
+                        <span>SMA 20</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer text-amber-400">
+                        <input type="checkbox" id="toggle-sma50" checked class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0">
+                        <span>SMA 50</span>
+                    </label>
+                </div>
+
+                <!-- Range Buttons -->
+                <div class="inline-flex rounded-lg bg-slate-900/80 p-0.5 border border-slate-700 text-xs">
+                    <button type="button" class="px-2.5 py-1 rounded-md text-gray-400 hover:text-white font-medium range-btn" data-days="30">30D</button>
+                    <button type="button" class="px-2.5 py-1 rounded-md text-gray-400 hover:text-white font-medium range-btn" data-days="90">90D</button>
+                    <button type="button" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-bold range-btn active" data-days="200">ALL</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative w-full h-[320px]">
+            <canvas id="priceChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Technical Analysis Full Width -->
+    <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-sm overflow-hidden mb-8">
+        <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800/80">
+            <div>
+                <h2 class="text-xl font-bold text-white">Technical Analysis Indicators</h2>
+                <p class="text-xs text-gray-400 mt-1">Computed from historical price momentum, trends, and volatility</p>
+            </div>
+            <div id="tech-score-badge" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-700 text-white shadow-md">
+                0
+            </div>
+        </div>
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- RSI -->
+            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/60 text-center">
+                <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">RSI (14)</h3>
+                <div id="tech-rsi-val" class="text-3xl font-extrabold text-white mb-2 font-mono">0.00</div>
+                <div id="tech-rsi-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase">Neutral</div>
+            </div>
+            
+            <!-- MACD -->
+            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/60 text-center">
+                <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">MACD Momentum</h3>
+                <div class="text-white text-xs mb-2 space-y-1">
+                    <div>Line: <span id="tech-macd-line" class="font-mono text-gray-300">0.00</span></div>
+                    <div>Histogram: <span id="tech-macd-hist" class="font-mono text-gray-300">0.00</span></div>
+                </div>
+                <div id="tech-macd-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase">Neutral</div>
+            </div>
+            
+            <!-- Moving Averages -->
+            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/60 text-center">
+                <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Moving Averages</h3>
+                <div class="text-white text-xs mb-2 space-y-1">
+                    <div>SMA20: <span id="tech-ma-20" class="font-mono text-gray-300">₦0.00</span></div>
+                    <div>SMA50: <span id="tech-ma-50" class="font-mono text-gray-300">₦0.00</span></div>
+                </div>
+                <div id="tech-ma-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase">Neutral</div>
+            </div>
+            
+            <!-- Bollinger Bands -->
+            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/60 text-center">
+                <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Bollinger Volatility</h3>
+                <div class="text-white text-xs mb-2 space-y-1">
+                    <div>Upper: <span id="tech-bb-upper" class="font-mono text-gray-300">₦0.00</span></div>
+                    <div>Lower: <span id="tech-bb-lower" class="font-mono text-gray-300">₦0.00</span></div>
+                </div>
+                <div id="tech-bb-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase">Neutral</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const currentTicker = "{{ ticker }}";
+</script>
+{% endblock %}

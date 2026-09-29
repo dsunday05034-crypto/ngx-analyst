@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Stocks | NGX Analyst{% endblock %}
+
+{% block content %}
+<div class="py-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white flex items-center gap-2">
+                <span>⚖️</span> Compare NGX Stocks
+            </h1>
+            <p class="text-sm text-gray-400 mt-1">Side-by-side valuation, technical indicators, and Gemini AI verdicts</p>
+        </div>
+
+        <!-- Custom Compare Input -->
+        <div class="flex items-center gap-2">
+            <input type="text" id="compare-input" value="{{ tickers }}" 
+                placeholder="E.g. MTN, DANGCEM, GTCO" 
+                class="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500">
+            <button id="run-compare-btn" 
+                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm transition-colors">
+                Compare
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick preset chips -->
+    <div class="flex flex-wrap items-center gap-2 mb-8 text-xs text-gray-400">
+        <span class="font-medium">Quick comparisons:</span>
+        <button class="preset-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-gray-300 rounded-md border border-slate-700" data-tickers="MTN,DANGCEM">MTN vs Dangote Cement</button>
+        <button class="preset-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-gray-300 rounded-md border border-slate-700" data-tickers="GTCO,ZENITHBANK">GTCO vs Zenith Bank</button>
+        <button class="preset-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-gray-300 rounded-md border border-slate-700" data-tickers="BUACEMENT,DANGCEM">BUA Cement vs Dangote</button>
+        <button class="preset-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-gray-300 rounded-md border border-slate-700" data-tickers="MTN,AIRTELAFRI">MTN vs Airtel Africa</button>
+    </div>
+
+    <!-- Loading State -->
+    <div id="compare-loading" class="flex flex-col items-center justify-center py-20">
+        <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mb-4"></div>
+        <p class="text-gray-300">Fetching live market data and analyzing stocks...</p>
+    </div>
+
+    <!-- Comparison Table / Grid -->
+    <div id="compare-content" class="hidden">
+        <div class="overflow-x-auto bg-slate-800 rounded-xl border border-slate-700 shadow-md">
+            <table class="w-full text-left text-sm text-gray-300">
+                <thead class="text-xs uppercase bg-slate-900/60 text-gray-400 border-b border-slate-700">
+                    <tr>
+                        <th class="py-4 px-6 w-1/4">Metric</th>
+                        <!-- Injected dynamic stock headers -->
+                    </tr>
+                </thead>
+                <tbody id="compare-table-body" class="divide-y divide-slate-700/60">
+                    <!-- Dynamic rows injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const initialTickers = "{{ tickers }}";
+</script>
+{% endblock %}
