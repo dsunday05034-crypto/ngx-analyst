@@ -21,6 +21,6 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: RESEND_FROM_EMAIL
-        value: onboarding@resend.dev
+        value: alerts@danielsunday.name.ng
       - key: CRON_SECRET
         value: ngx_analyst_secret_cron_token_2026
