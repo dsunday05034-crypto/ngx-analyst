@@ -1417,6 +1417,31 @@ window.triggerBreakoutEmailModal = function(ticker) {
 };
 
 // ==========================================
+// ==========================================
+// TOAST NOTIFICATIONS
+// ==========================================
+function showGlobalToast(message, type = 'success') {
+    const container = document.getElementById("global-toast-container");
+    if (!container) return;
+    const toast = document.createElement("div");
+    const isError = type === 'error';
+    toast.className = `p-3.5 rounded-xl border ${isError ? 'bg-red-950/95 border-red-800 text-red-200' : 'bg-emerald-950/95 border-emerald-800 text-emerald-200'} text-xs font-semibold shadow-2xl backdrop-blur-md flex items-center gap-2.5 transform transition-all duration-300 pointer-events-auto opacity-0 translate-y-2`;
+    toast.innerHTML = `<span>${isError ? '⚠️' : '🎉'}</span> <div class="flex-1">${message}</div>`;
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => {
+        toast.classList.remove("opacity-0", "translate-y-2");
+        toast.classList.add("opacity-100", "translate-y-0");
+    });
+
+    setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+    }, 5000);
+}
+
+// ==========================================
 // SUPABASE AUTHENTICATION MODAL & CONTROLS
 // ==========================================
 function initSupabaseAuth() {
@@ -1440,10 +1465,40 @@ function initSupabaseAuth() {
     const profileBadge = document.getElementById("user-profile-badge");
     const emailDisplay = document.getElementById("user-email-display");
     const logoutBtn = document.getElementById("logout-btn");
+    const togglePwdBtn = document.getElementById("toggle-password-visibility-btn");
+    const eyeIcon = document.getElementById("eye-icon");
+
+    // Confirmation screen elements
+    const confScreen = document.getElementById("auth-confirmation-screen");
+    const confirmedEmailTarget = document.getElementById("confirmed-email-target");
+    const confirmSignInBtn = document.getElementById("confirm-screen-signin-btn");
+    const confirmResendBtn = document.getElementById("confirm-screen-resend-btn");
+    const tabsContainer = document.getElementById("auth-tabs-container");
+    const footerNote = document.getElementById("auth-modal-footer-note");
 
     let isSignUp = false;
 
+    // Password visibility toggle
+    if (togglePwdBtn && passwordInput) {
+        togglePwdBtn.addEventListener("click", () => {
+            const isPassword = passwordInput.getAttribute("type") === "password";
+            passwordInput.setAttribute("type", isPassword ? "text" : "password");
+            if (eyeIcon) {
+                eyeIcon.textContent = isPassword ? "🙈" : "👁️";
+            }
+        });
+    }
+
+    function resetModalViews() {
+        if (confScreen) confScreen.classList.add("hidden");
+        if (form) form.classList.remove("hidden");
+        if (tabsContainer) tabsContainer.classList.remove("hidden");
+        if (footerNote) footerNote.classList.remove("hidden");
+        if (statusMsg) statusMsg.classList.add("hidden");
+    }
+
     function setTab(signup) {
+        resetModalViews();
         isSignUp = signup;
         if (signup) {
             tabSignup.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white transition-all";
@@ -1458,13 +1513,14 @@ function initSupabaseAuth() {
             fullnameField?.classList.add("hidden");
             if (submitLabel) submitLabel.textContent = "Sign In";
         }
-        if (statusMsg) statusMsg.classList.add("hidden");
     }
 
     tabSignin?.addEventListener("click", () => setTab(false));
     tabSignup?.addEventListener("click", () => setTab(true));
 
     openBtn?.addEventListener("click", () => {
+        resetModalViews();
+        setTab(false);
         modal?.classList.remove("hidden");
         emailInput?.focus();
     });
@@ -1473,6 +1529,61 @@ function initSupabaseAuth() {
     modal?.addEventListener("click", (e) => {
         if (e.target === modal) modal.classList.add("hidden");
     });
+
+    // Confirmation Screen Actions
+    confirmSignInBtn?.addEventListener("click", () => {
+        setTab(false);
+        if (passwordInput) {
+            passwordInput.value = "";
+            passwordInput.focus();
+        }
+    });
+
+    confirmResendBtn?.addEventListener("click", async () => {
+        const targetEmail = confirmedEmailTarget?.textContent || emailInput.value.trim();
+        if (!targetEmail) return;
+        confirmResendBtn.disabled = true;
+        confirmResendBtn.textContent = "Sending...";
+        try {
+            const { error } = await supabaseClient.auth.resend({
+                type: 'signup',
+                email: targetEmail,
+                options: { emailRedirectTo: window.location.origin }
+            });
+            if (error) throw error;
+            confirmResendBtn.textContent = "✓ Verification email resent! Check your inbox.";
+        } catch (err) {
+            confirmResendBtn.textContent = "Error: " + (err.message || "Failed to resend");
+        } finally {
+            setTimeout(() => {
+                confirmResendBtn.disabled = false;
+                confirmResendBtn.textContent = "Didn't receive email? Resend verification link";
+            }, 6000);
+        }
+    });
+
+    // Check for email verification redirect from URL hash
+    function checkHashForAuthEvents() {
+        const hash = window.location.hash;
+        if (!hash) return;
+
+        if (hash.includes("error_description=")) {
+            const params = new URLSearchParams(hash.substring(1));
+            const errorDesc = params.get("error_description");
+            modal?.classList.remove("hidden");
+            resetModalViews();
+            setTab(false);
+            if (statusMsg) {
+                statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
+                statusMsg.textContent = decodeURIComponent((errorDesc || "Verification failed").replace(/\+/g, " "));
+            }
+            window.history.replaceState(null, null, window.location.pathname);
+        } else if (hash.includes("type=signup") || hash.includes("access_token=")) {
+            window.history.replaceState(null, null, window.location.pathname);
+            showGlobalToast("🎉 Email verified successfully! You are now signed in.");
+        }
+    }
+    checkHashForAuthEvents();
 
     // Listen to Supabase Auth State changes
     supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -1526,12 +1637,26 @@ function initSupabaseAuth() {
                 const { data, error } = await supabaseClient.auth.signUp({
                     email,
                     password,
-                    options: { data: { full_name: fullName } }
+                    options: {
+                        data: { full_name: fullName },
+                        emailRedirectTo: window.location.origin
+                    }
                 });
                 if (error) throw error;
-                statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block";
-                statusMsg.textContent = "Account created successfully! Check your email to verify (or sign in).";
-                setTimeout(() => { modal?.classList.add("hidden"); }, 2000);
+
+                if (data.session) {
+                    // Already confirmed or auto-authenticated
+                    modal?.classList.add("hidden");
+                    showGlobalToast("Welcome to NGX Analyst! Your account is active.");
+                } else {
+                    // Show dedicated verification instruction screen inside modal
+                    if (form) form.classList.add("hidden");
+                    if (tabsContainer) tabsContainer.classList.add("hidden");
+                    if (footerNote) footerNote.classList.add("hidden");
+                    if (modalTitle) modalTitle.textContent = "Confirm Your Email";
+                    if (confirmedEmailTarget) confirmedEmailTarget.textContent = email;
+                    if (confScreen) confScreen.classList.remove("hidden");
+                }
             } else {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({
                     email,
@@ -1539,6 +1664,7 @@ function initSupabaseAuth() {
                 });
                 if (error) throw error;
                 modal?.classList.add("hidden");
+                showGlobalToast("Welcome back! Signed in successfully.");
             }
         } catch (err) {
             statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
@@ -1552,6 +1678,7 @@ function initSupabaseAuth() {
     // Logout
     logoutBtn?.addEventListener("click", async () => {
         await supabaseClient.auth.signOut();
+        showGlobalToast("Logged out successfully.");
     });
 }
 

@@ -83,6 +83,9 @@
         </div>
     </nav>
 
+    <!-- Global Toast Container -->
+    <div id="global-toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
     <!-- Supabase Auth Modal (Sign In / Sign Up) -->
     <div id="auth-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center hidden p-4">
         <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
@@ -95,7 +98,7 @@
             </div>
 
             <!-- Tab Switcher -->
-            <div class="flex bg-slate-900 p-1 rounded-xl mb-4 border border-slate-700">
+            <div id="auth-tabs-container" class="flex bg-slate-900 p-1 rounded-xl mb-4 border border-slate-700">
                 <button id="auth-tab-signin" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white transition-all">
                     Sign In
                 </button>
@@ -119,8 +122,13 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Password</label>
-                    <input type="password" id="auth-password-input" required minlength="6" placeholder="••••••••" 
-                        class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                    <div class="relative">
+                        <input type="password" id="auth-password-input" required minlength="6" placeholder="••••••••" 
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                        <button type="button" id="toggle-password-visibility-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors" title="Toggle password visibility">
+                            <span id="eye-icon" class="text-sm select-none">👁️</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div id="auth-status-msg" class="text-xs py-2 px-3 rounded-lg hidden"></div>
@@ -131,7 +139,32 @@
                 </button>
             </form>
 
-            <p class="text-center text-xs text-gray-400 mt-4">
+            <!-- Verification / Confirmation Sent Screen -->
+            <div id="auth-confirmation-screen" class="hidden text-center py-4 space-y-4">
+                <div class="w-16 h-16 bg-blue-900/40 border border-blue-500/40 rounded-full flex items-center justify-center mx-auto text-3xl">
+                    📬
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white">Check Your Email</h4>
+                    <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+                        We sent a verification link to:<br>
+                        <strong id="confirmed-email-target" class="text-blue-400 font-mono text-sm inline-block mt-1"></strong>
+                    </p>
+                    <p class="text-xs text-gray-400 mt-2 leading-relaxed">
+                        Please open the email and click the confirmation link to activate your account. Once verified, return here to log in.
+                    </p>
+                </div>
+                <div class="pt-2 flex flex-col gap-2">
+                    <button type="button" id="confirm-screen-signin-btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm transition-colors shadow-md">
+                        Back to Sign In
+                    </button>
+                    <button type="button" id="confirm-screen-resend-btn" class="text-xs text-gray-400 hover:text-blue-400 underline transition-colors pt-1">
+                        Didn't receive email? Resend verification link
+                    </button>
+                </div>
+            </div>
+
+            <p id="auth-modal-footer-note" class="text-center text-xs text-gray-400 mt-4">
                 Secured by <strong class="text-blue-400">Supabase Cloud Auth</strong>. Your portfolio and watchlists are strictly private to you.
             </p>
         </div>
