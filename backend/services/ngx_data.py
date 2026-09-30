@@ -31,8 +31,8 @@ class NGXDataService:
             "MTNN": {"name": "MTN Nigeria Communications Plc", "sector": "ICT", "price": 863.00, "change": 1.2, "market_cap": 18119168368889, "high_52wk": 915.0, "low_52wk": 422.0},
             "MTN": {"name": "MTN Nigeria Communications Plc", "sector": "ICT", "price": 863.00, "change": 1.2, "market_cap": 18119168368889, "high_52wk": 915.0, "low_52wk": 422.0},
             "DANGCEM": {"name": "Dangote Cement Plc", "sector": "Industrial Goods", "price": 1066.70, "change": -0.5, "market_cap": 17999025653041, "high_52wk": 1189.0, "low_52wk": 527.0},
-            "GTCO": {"name": "Guaranty Trust Holding Company Plc", "sector": "Financial Services", "price": 45.40, "change": 2.1, "market_cap": 1336000000000, "high_52wk": 55.0, "low_52wk": 32.0},
-            "ZENITHBANK": {"name": "Zenith Bank Plc", "sector": "Financial Services", "price": 42.10, "change": 1.5, "market_cap": 1320000000000, "high_52wk": 50.0, "low_52wk": 30.0},
+            "GTCO": {"name": "Guaranty Trust Holding Company Plc", "sector": "Financial Services", "price": 133.50, "change": 0.75, "market_cap": 3930000000000, "high_52wk": 145.0, "low_52wk": 35.0},
+            "ZENITHBANK": {"name": "Zenith Bank Plc", "sector": "Financial Services", "price": 134.00, "change": 0.07, "market_cap": 4200000000000, "high_52wk": 148.0, "low_52wk": 34.0},
             "AIRTELAFRI": {"name": "Airtel Africa Plc", "sector": "ICT", "price": 6300.00, "change": 0.0, "market_cap": 23676354475200, "high_52wk": 6300.0, "low_52wk": 2497.0},
             "BUACEMENT": {"name": "BUA Cement Plc", "sector": "Industrial Goods", "price": 309.00, "change": 4.04, "market_cap": 10464085404540, "high_52wk": 460.0, "low_52wk": 151.2},
             "SEPLAT": {"name": "Seplat Energy Plc", "sector": "Oil and Gas", "price": 3850.00, "change": 0.5, "market_cap": 2260000000000, "high_52wk": 4100.0, "low_52wk": 1700.0},
@@ -245,10 +245,21 @@ class NGXDataService:
                         }
 
                     # 2. Companies for gainers, losers, and top caps
-                    comp_res = await client.get(f"{self.base_url}/companies", params={"limit": 60}, headers=self.headers)
+                    comp_res = await client.get(f"{self.base_url}/companies", params={"limit": 80}, headers=self.headers)
                     if comp_res.status_code == 200:
                         all_comps = comp_res.json().get("data", {}).get("data", [])
                         valid_comps = [c for c in all_comps if c.get("price")]
+
+                        # Popular stocks real-time price map
+                        popular_targets = {"MTNN", "MTN", "DANGCEM", "GTCO", "ZENITHBANK"}
+                        popular_stocks = {}
+                        for c in valid_comps:
+                            sym = c.get("symbol")
+                            if sym in popular_targets:
+                                popular_stocks[sym] = {
+                                    "price": float(c.get("price", 0)),
+                                    "change": float(c.get("price_change_percent", 0))
+                                }
 
                         # Sort by price_change_percent
                         with_change = [c for c in valid_comps if c.get("price_change_percent") is not None]
@@ -293,12 +304,20 @@ class NGXDataService:
                 logger.warning(f"Error fetching market overview: {e}")
 
         # Fallback if empty
+        if not popular_stocks:
+            popular_stocks = {
+                "MTNN": {"price": 863.00, "change": 1.2},
+                "MTN": {"price": 863.00, "change": 1.2},
+                "DANGCEM": {"price": 1066.70, "change": -0.5},
+                "GTCO": {"price": 133.50, "change": 0.75},
+                "ZENITHBANK": {"price": 134.00, "change": 0.07},
+            }
         if not gainers:
             gainers = [
                 {"ticker": "TRANSCOHOT", "name": "Transcorp Hotels Plc", "price": 105.0, "change": 9.42, "sector": "Services"},
                 {"ticker": "BUACEMENT", "name": "BUA Cement Plc", "price": 309.0, "change": 4.04, "sector": "Industrial Goods"},
                 {"ticker": "ACCESSCORP", "name": "Access Holdings Plc", "price": 24.2, "change": 3.40, "sector": "Financial Services"},
-                {"ticker": "GTCO", "name": "Guaranty Trust Holding Company Plc", "price": 45.4, "change": 2.10, "sector": "Financial Services"},
+                {"ticker": "GTCO", "name": "Guaranty Trust Holding Company Plc", "price": 133.5, "change": 0.75, "sector": "Financial Services"},
             ]
         if not losers:
             losers = [
@@ -318,6 +337,7 @@ class NGXDataService:
             "snapshot": snapshot,
             "top_gainers": gainers,
             "top_losers": losers,
-            "top_market_cap": top_caps
+            "top_market_cap": top_caps,
+            "popular_stocks": popular_stocks
         }
 

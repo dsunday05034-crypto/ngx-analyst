@@ -178,6 +178,16 @@ async function fetchMarketPulse() {
             `).join("");
         }
 
+        // Populate Popular Stocks Live Prices
+        if (data.popular_stocks) {
+            for (const [ticker, pInfo] of Object.entries(data.popular_stocks)) {
+                const el = document.getElementById(`pop-price-${ticker}`);
+                if (el && pInfo && pInfo.price) {
+                    el.textContent = `₦${Number(pInfo.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                }
+            }
+        }
+
     } catch (e) {
         console.warn("Failed to load market pulse:", e);
     }
@@ -2008,12 +2018,19 @@ const STOCK_DICTIONARY = {
         detail: "The ASI combines every stock listed on the NGX into one single number. If the ASI is green (+%), the general stock market gained value today. If red (-%), the broad market dropped.",
         action: "When the ASI is in an uptrend, retail investors enjoy stronger winds in their favor across all sectors."
     },
+    "trading_activity": {
+        title: "Trading Activity (Deals & Volume)",
+        icon: "🤝",
+        short: "Total number of completed transactions and shares exchanged.",
+        detail: "Shows how actively Nigerian stocks are being traded today.\n\n• Deals: The exact number of individual buy/sell transactions executed.\n• Volume: The total number of shares that changed hands.\n\nHigh trading activity (thousands of deals and millions of shares) proves the market is liquid, meaning you can easily buy or sell your shares on Bamboo without waiting or suffering severe price slippage.",
+        action: "High liquidity ensures you can enter and exit positions quickly on Bamboo at fair prices."
+    },
     "market_breadth": {
         title: "Market Breadth (Advancers vs Decliners)",
         icon: "⚖️",
-        short: "Compares how many stocks rose vs how many fell during the day.",
-        detail: "If 35 stocks advanced and only 10 declined, the market has broad buying power across multiple sectors, confirming strong investor sentiment.",
-        action: "A positive breadth day means high institutional liquidity and confidence on the exchange."
+        short: "Measures overall market sentiment by counting rising vs falling stocks.",
+        detail: "Market breadth tests the true health of the entire exchange:\n\n• Advancers: Number of companies whose stock price closed HIGHER than yesterday (e.g. 14 Advancers).\n• Decliners: Number of companies whose stock price closed LOWER than yesterday (e.g. 11 Decliners).\n\nWhen Advancers outnumber Decliners (like 14 vs 11), more companies gained than lost. This proves positive investor sentiment is widespread across banks, tech, and manufacturing, rather than artificial gains carried by just one single giant company.",
+        action: "When Advancers outnumber Decliners, the broader market is in healthy accumulation on Bamboo."
     },
     "target_price": {
         title: "12-Month Target Price",
