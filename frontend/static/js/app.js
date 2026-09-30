@@ -1383,13 +1383,19 @@ async function initOpportunityRadar() {
                         </div>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between">
+                    <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between gap-2">
                         <a href="/stock/${o.ticker}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1">
                             Analyze Fundamentals <span>→</span>
                         </a>
-                        <button onclick="triggerBreakoutEmailModal('${o.ticker}')" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1">
-                            <span>📧</span> Email Brief
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="triggerBreakoutEmailModal('${o.ticker}')" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1">
+                                <span>📧</span> Alert
+                            </button>
+                            <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" 
+                                class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm flex items-center gap-1 transition-all">
+                                <span>🌿</span> Buy on Bamboo ↗
+                            </a>
+                        </div>
                     </div>
                 </div>
             `;
