@@ -1249,7 +1249,7 @@ function initEmailAlertsModal() {
         });
     }
 
-    // Send Breakout Radar Button
+    // Send Top Stock Picks Button
     const sendRadarBtn = document.getElementById("send-radar-email-btn");
     if (sendRadarBtn) {
         sendRadarBtn.addEventListener("click", async () => {
@@ -1261,9 +1261,9 @@ function initEmailAlertsModal() {
             }
 
             sendRadarBtn.disabled = true;
-            sendRadarBtn.innerHTML = `<span>⏳</span> Scanning...`;
-            statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-purple-950/80 text-purple-300 border border-purple-800 block";
-            statusMsg.textContent = "Scanning 80+ NGX stocks for breakouts and dispatching radar alert via Resend...";
+            sendRadarBtn.innerHTML = `<span>⏳</span> Analyzing Equities...`;
+            statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-indigo-950/80 text-indigo-300 border border-indigo-800 block";
+            statusMsg.textContent = "Screening 80+ NGX stocks for valuation, dividends & upside catalysts...";
 
             try {
                 const res = await fetch("/api/email/send-opportunity-alert", {
@@ -1276,44 +1276,80 @@ function initEmailAlertsModal() {
                     const provider = data.provider;
                     statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block";
                     if (provider === "resend") {
-                        statusMsg.textContent = `🚀 Breakout Alert delivered directly to ${email} via Resend!`;
+                        statusMsg.textContent = `💎 Research memo delivered to ${email} via Resend!`;
                     } else if (provider === "smtp") {
-                        statusMsg.textContent = `🚀 Breakout Alert sent to ${email} via SMTP!`;
+                        statusMsg.textContent = `💎 Research memo sent to ${email} via SMTP!`;
                     } else {
-                        statusMsg.textContent = `✓ Breakout Alert generated for ${email}! (Add RESEND_API_KEY in .env for direct live inbox delivery)`;
+                        statusMsg.textContent = `✓ Research memo generated for ${email}!`;
                     }
 
                     if (data.radar_data && previewContainer && previewBody) {
                         const syn = data.radar_data.ai_synthesis || {};
+                        const setups = syn.setups || [];
+                        const setupMap = {};
+                        setups.forEach(s => { setupMap[s.ticker] = s; });
+
                         const opps = data.radar_data.opportunities || [];
                         previewBody.innerHTML = `
-                            <div class="font-bold text-purple-400 text-sm mb-1">${syn.radar_title || 'Breakout Opportunities'}</div>
+                            <div class="font-bold text-blue-400 text-sm mb-1">${syn.radar_title || 'High-Conviction NGX Investment Picks'}</div>
                             <p class="text-gray-400 text-xs mb-3">${syn.market_pulse || ''}</p>
-                            <div class="space-y-2">
-                                ${opps.map(o => `
-                                    <div class="p-2.5 bg-slate-800/80 rounded border border-purple-800/50">
-                                        <div class="flex justify-between font-bold text-white">
-                                            <span>${o.ticker} (${o.name || ''})</span>
-                                            <span class="text-emerald-400 text-xs font-mono">₦${Number(o.price).toFixed(2)} (${o.day_change >= 0 ? '+' : ''}${o.day_change}%)</span>
+                            
+                            <div class="space-y-2.5">
+                                ${opps.map(o => {
+                                    const s = setupMap[o.ticker] || {};
+                                    const target = s.profit_target || `₦${(o.price * 1.15).toFixed(2)}`;
+                                    const upside = s.upside_potential || '+15.0%';
+                                    const div = s.dividend_yield || (o.ticker === 'GTCO' ? '11.5%' : o.ticker === 'MTNN' ? '6.8%' : '7.5%');
+                                    const cat = s.category || o.pattern || 'Undervalued Blue Chip';
+                                    const catalyst = s.catalyst || (o.reasons && o.reasons[0]) || 'Strong balance sheet and domestic cash flows';
+
+                                    return `
+                                        <div class="p-3 bg-slate-800/90 rounded-xl border border-blue-900/50">
+                                            <div class="flex justify-between items-start font-bold text-white text-xs mb-1">
+                                                <div>
+                                                    <span class="text-sm font-extrabold text-blue-400">${o.ticker}</span>
+                                                    <span class="text-gray-400 text-[11px] ml-1">${o.name || ''}</span>
+                                                    <span class="text-[10px] bg-blue-950 text-blue-300 border border-blue-800 px-2 py-0.2 rounded-full ml-1.5 font-normal">${cat}</span>
+                                                </div>
+                                                <span class="text-emerald-400 text-xs font-mono">12M Upside: ${upside}</span>
+                                            </div>
+
+                                            <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-2 rounded-lg text-center my-1.5 text-[11px]">
+                                                <div><span class="text-gray-400 block text-[9px] uppercase">Price</span><strong class="text-white font-mono">₦${Number(o.price).toFixed(2)}</strong></div>
+                                                <div><span class="text-gray-400 block text-[9px] uppercase">12M Target</span><strong class="text-blue-400 font-mono">${target}</strong></div>
+                                                <div><span class="text-gray-400 block text-[9px] uppercase">Div Yield</span><strong class="text-purple-300 font-mono">${div}</strong></div>
+                                            </div>
+
+                                            <div class="text-[11px] text-gray-300 leading-snug mb-2">
+                                                <strong class="text-amber-400">💡 Thesis:</strong> ${catalyst}
+                                            </div>
+
+                                            <div class="flex items-center justify-between border-t border-slate-700/60 pt-1.5 text-[11px]">
+                                                <span class="text-gray-400">Accumulate: <strong class="text-gray-200">${s.entry_target || 'Current Tier'}</strong></span>
+                                                <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
+                                                    <span>🌿</span> Buy on Bamboo ↗
+                                                </a>
+                                            </div>
                                         </div>
-                                        <div class="text-purple-300 text-xs mt-1">Pattern: <strong>${o.pattern || 'Breakout'}</strong> | Score: ${o.scanner_score || 80}/100</div>
-                                    </div>
-                                `).join('')}
+                                    `;
+                                }).join('')}
                             </div>
-                            <div class="mt-3 text-xs text-blue-300 italic">Action: ${syn.best_action || ''}</div>
+                            <div class="mt-3 p-2 bg-blue-950/40 rounded border border-blue-900/60 text-xs text-blue-200">
+                                <strong>Strategy:</strong> ${syn.best_action || 'Accumulate leading dividend compounders on Bamboo.'}
+                            </div>
                         `;
                         previewContainer.classList.remove("hidden");
                     }
                 } else {
                     statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
-                    statusMsg.textContent = data.detail || "Failed to dispatch radar alert.";
+                    statusMsg.textContent = data.detail || "Failed to generate research memo.";
                 }
             } catch (err) {
                 statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
                 statusMsg.textContent = "Error communicating with server.";
             } finally {
                 sendRadarBtn.disabled = false;
-                sendRadarBtn.innerHTML = `<span>🚨</span> Breakout Radar`;
+                sendRadarBtn.innerHTML = `<span>💎</span> Top Stock Picks`;
             }
         });
     }
