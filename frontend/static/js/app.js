@@ -1165,23 +1165,73 @@ function initEmailAlertsModal() {
                     }
 
                     if (data.digest && previewContainer && previewBody) {
+                        const dec = data.digest.decision_summary || {};
+                        const buys = dec.buy || [];
+                        const holds = dec.hold || [];
+                        const avoids = dec.avoid || [];
+
                         previewBody.innerHTML = `
                             <div class="font-bold text-white text-sm mb-1">${data.digest.headline || ''}</div>
                             <p class="text-gray-400 text-xs mb-3">${data.digest.macro_summary || ''}</p>
+
+                            <!-- Executive Decision Matrix (Buy / Hold / Avoid) -->
+                            <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700/80 mb-3 space-y-2">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400 border-b border-slate-700 pb-1.5 flex justify-between items-center">
+                                    <span>📋 Executive Decision Matrix</span>
+                                    <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" class="text-[10px] text-emerald-400 hover:text-emerald-300 font-bold">
+                                        Trade on Bamboo ↗
+                                    </a>
+                                </div>
+
+                                <!-- BUY -->
+                                <div class="bg-emerald-950/40 border-l-2 border-emerald-500 p-2 rounded-r">
+                                    <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">🟢 BUY / ACCUMULATE</span>
+                                    ${buys.map(b => `
+                                        <div class="text-xs text-gray-200 leading-snug mb-1">
+                                            <strong class="text-emerald-300">${b.ticker}:</strong> ${b.reason}
+                                            ${b.target_price ? `<span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-1.5 py-0.2 rounded font-mono ml-1">Target: ${b.target_price}</span>` : ''}
+                                        </div>
+                                    `).join('') || '<span class="text-xs text-gray-400">Selectively accumulate on pullbacks.</span>'}
+                                </div>
+
+                                <!-- HOLD -->
+                                <div class="bg-amber-950/40 border-l-2 border-amber-500 p-2 rounded-r">
+                                    <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block mb-1">🟡 HOLD / WAIT FOR DIP</span>
+                                    ${holds.map(h => `
+                                        <div class="text-xs text-gray-200 leading-snug mb-1">
+                                            <strong class="text-amber-300">${h.ticker}:</strong> ${h.reason}
+                                        </div>
+                                    `).join('') || '<span class="text-xs text-gray-400">Hold core dividend allocations.</span>'}
+                                </div>
+
+                                <!-- AVOID -->
+                                <div class="bg-red-950/40 border-l-2 border-red-500 p-2 rounded-r">
+                                    <span class="text-[10px] font-bold text-red-400 uppercase tracking-wider block mb-1">🔴 AVOID / EXERCISE CAUTION</span>
+                                    ${avoids.map(a => `
+                                        <div class="text-xs text-gray-200 leading-snug mb-1">
+                                            <strong class="text-red-300">${a.ticker}:</strong> ${a.reason}
+                                        </div>
+                                    `).join('') || '<span class="text-xs text-gray-400">Avoid speculative volume spikes without cash flow.</span>'}
+                                </div>
+                            </div>
+
                             <div class="space-y-2">
                                 ${(data.digest.top_picks || []).map(p => `
-                                    <div class="p-2.5 bg-slate-800/80 rounded border border-slate-700">
-                                        <div class="flex justify-between font-bold text-white">
-                                            <span>${p.ticker}</span>
+                                    <div class="p-2.5 bg-slate-800/80 rounded-lg border border-slate-700">
+                                        <div class="flex justify-between font-bold text-white text-xs">
+                                            <div class="flex items-center gap-1.5">
+                                                <span>${p.ticker}</span>
+                                                ${p.dividend_yield ? `<span class="text-[10px] bg-purple-900/60 text-purple-300 px-1.5 py-0.2 rounded font-mono">Yield: ${p.dividend_yield}</span>` : ''}
+                                            </div>
                                             <span class="text-emerald-400 text-xs">${p.action}</span>
                                         </div>
-                                        <div class="text-gray-400 text-xs mt-1">Target: <strong class="text-blue-400">${p.target_range}</strong></div>
+                                        <div class="text-gray-400 text-[11px] mt-1">Accumulation Range: <strong class="text-blue-400">${p.target_range}</strong></div>
                                         <div class="text-gray-300 text-xs mt-1">${p.catalysts}</div>
-                                        <div class="text-amber-400 text-xs mt-1">⚠️ ${p.risk}</div>
+                                        <div class="text-amber-400 text-[11px] mt-1">⚠️ Risk: ${p.risk}</div>
                                     </div>
                                 `).join('')}
                             </div>
-                            <div class="mt-3 text-xs text-blue-300 italic">Advisor Note: ${data.digest.parting_advice || ''}</div>
+                            <div class="mt-3 text-xs text-blue-300 italic">Advisor Rule: ${data.digest.parting_advice || ''}</div>
                         `;
                         previewContainer.classList.remove("hidden");
                     }

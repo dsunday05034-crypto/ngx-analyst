@@ -119,31 +119,43 @@ class EmailNotifier:
             try:
                 import asyncio
                 prompt = f"""
-You are the chief equity strategist for a Nigerian stock investment newsletter.
+You are the Chief Equities Investment Strategist for a premier Nigerian stock market research desk, guiding investors buying shares on Bamboo.
 Given today's live NGX market data:
 - All-Share Index (ASI): {snap.get('asi', 252971.56)} ({snap.get('asi_change_percent', 0.13)}% change)
 - Total Market Cap: ₦{snap.get('market_cap', 223e12) / 1e12:.1f} Trillion
 - Advancers: {snap.get('advancers', 11)}, Decliners: {snap.get('decliners', 13)}
 
-Trending & Key Companies Today:
+Trending & Key Listed Companies:
 {cand_str}
 
-Identify the TOP 2-3 most compelling investment opportunities for a Nigerian retail investor right now.
+Provide an actionable, institutional investment brief featuring a clear BUY / HOLD / AVOID decision summary matrix for Nigerian equity investors.
 Respond ONLY with a valid JSON object matching this schema:
 {{
-  "headline": "<punchy subject headline like: 🚀 NGX Market Surge: 3 High-Conviction Stocks to Watch Today>",
+  "headline": "<e.g. 🏛️ NGX Daily Market Brief: Top Stocks to Buy, Hold & Avoid Today>",
   "market_mood": "Bullish" | "Neutral" | "Cautious",
-  "macro_summary": "<1-2 concise sentences summarizing the trading session and ASI direction>",
+  "macro_summary": "<1-2 concise sentences summarizing the trading session, market breadth, and ASI direction>",
+  "decision_summary": {{
+    "buy": [
+      {{"ticker": "<TICKER>", "reason": "<1 concise sentence on why to buy/accumulate on Bamboo now>", "target_price": "<12M target e.g. ₦56.00>"}}
+    ],
+    "hold": [
+      {{"ticker": "<TICKER>", "reason": "<1 concise sentence on why existing shareholders should hold for dividends/growth, but wait for pullbacks before adding new cash>"}}
+    ],
+    "avoid": [
+      {{"ticker": "<TICKER or Sector>", "reason": "<1 concise sentence on why investors should stay away or take profits (e.g. overextended valuation, speculative spike, debt risks)>"}}
+    ]
+  }},
   "top_picks": [
     {{
       "ticker": "<TICKER>",
-      "action": "BUY" | "ACCUMULATE ON DIP",
-      "target_range": "<e.g. ₦820 - ₦860>",
-      "catalysts": "<2 sentences on why this stock is promising now>",
-      "risk": "<1 risk to watch>"
+      "action": "BUY / ACCUMULATE",
+      "target_range": "<Accumulation range in Naira e.g. ₦840 - ₦870>",
+      "dividend_yield": "<e.g. 11.2% or N/A>",
+      "catalysts": "<2 sentences on the fundamental investment thesis>",
+      "risk": "<1 primary business risk to monitor>"
     }}
   ],
-  "parting_advice": "<1 sentence actionable golden rule for Nigerian investors today>"
+  "parting_advice": "<1-2 sentence golden portfolio rule for Nigerian equity investors today>"
 }}
 Do not include markdown codeblocks or text outside the JSON object.
 """
@@ -158,44 +170,93 @@ Do not include markdown codeblocks or text outside the JSON object.
                 logger.warning(f"AI digest generation failed: {e}")
 
         # Fallback if Gemini unavailable or failed
-        if not ai_analysis:
+        if not ai_analysis or not ai_analysis.get("decision_summary"):
             ai_analysis = {
-                "headline": "🚀 NGX Daily Opportunities: Top Stock Picks to Watch",
+                "headline": "🏛️ NGX Daily Market Brief: Top Stocks to Buy, Hold & Avoid",
                 "market_mood": "Bullish",
-                "macro_summary": f"The NGX All-Share Index trades steady near {snap.get('asi', 252971):,.0f} points with positive momentum across tier-1 telecoms and industrial leaders.",
+                "macro_summary": f"The NGX All-Share Index trades steady near {snap.get('asi', 252971):,.0f} points with institutional accumulation across banking and telecommunications leaders.",
+                "decision_summary": {
+                    "buy": [
+                        {"ticker": "GTCO", "reason": "Industry-leading 11.5% dividend yield, fortress tier-1 capital adequacy, and expanding retail banking margins on Bamboo.", "target_price": "₦56.00"},
+                        {"ticker": "MTNN", "reason": "Defensive market moat with surging MoMo fintech transaction volumes and resilient operational cash flow.", "target_price": "₦960.00"}
+                    ],
+                    "hold": [
+                        {"ticker": "DANGCEM", "reason": "Dominant industrial pricing power; hold current shares for capital preservation, but wait for price pullbacks before initiating new positions.", "target_price": "₦1,150.00"},
+                        {"ticker": "ZENITHBANK", "reason": "High dividend payouts; maintain existing allocation for dividend income distribution.", "target_price": "₦48.00"}
+                    ],
+                    "avoid": [
+                        {"ticker": "Overextended Speculative Tickers", "reason": "Avoid chasing penny stocks and illiquid equities experiencing short-term speculative volume spikes with weak fundamentals."}
+                    ]
+                },
                 "top_picks": [
                     {
-                        "ticker": "MTNN",
-                        "action": "BUY",
-                        "target_range": "₦840 - ₦870",
-                        "catalysts": "Strong data revenue growth, dominant mobile telephony subscriber share, and solid dividend yield resilience.",
-                        "risk": "Foreign exchange exposure and inflation impact on operating costs."
+                        "ticker": "GTCO",
+                        "action": "STRONG BUY",
+                        "target_range": "₦43.00 - ₦46.00",
+                        "dividend_yield": "11.5%",
+                        "catalysts": "Dominant return on equity, top-tier efficiency ratio, and aggressive capital buffer ahead of banking recapitalization.",
+                        "risk": "Macro interest rate adjustments and regulatory cash reserve requirements."
                     },
                     {
-                        "ticker": "DANGCEM",
-                        "action": "ACCUMULATE ON DIP",
-                        "target_range": "₦1,020 - ₦1,080",
-                        "catalysts": "Massive pricing power across West Africa, record infrastructure demand, and sustained operating margins.",
-                        "risk": "Energy input costs and gas supply constraints."
+                        "ticker": "MTNN",
+                        "action": "ACCUMULATE",
+                        "target_range": "₦840.00 - ₦870.00",
+                        "dividend_yield": "6.8%",
+                        "catalysts": "Sustained high-margin mobile broadband data growth and exponential digital wallet adoption through MoMo PSB.",
+                        "risk": "Tower lease foreign exchange pass-through costs."
                     }
                 ],
-                "parting_advice": "Focus on high-quality companies with proven free cash flow and dividend track records on the Nigerian Exchange."
+                "parting_advice": "Prioritize dividend-paying blue chips with resilient domestic cash flows rather than chasing speculative short-term price momentum."
             }
 
         return ai_analysis
 
     def build_html_email(self, digest: Dict[str, Any], recipient: str) -> str:
         date_str = datetime.now().strftime("%B %d, %Y")
+        
+        # Build Decision Summary (Buy / Hold / Avoid)
+        decision = digest.get("decision_summary", {})
+        buys = decision.get("buy", [])
+        holds = decision.get("hold", [])
+        avoids = decision.get("avoid", [])
+
+        buy_items_html = "".join([
+            f"""<div style="margin-bottom: 8px;">
+                <strong style="color: #34d399; font-size: 13px;">{b.get('ticker')}:</strong> 
+                <span style="color: #e2e8f0; font-size: 13px;">{b.get('reason')}</span>
+                {f'<span style="background-color: #064e3b; color: #6ee7b7; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">Target: {b.get("target_price")}</span>' if b.get('target_price') else ''}
+            </div>""" for b in buys
+        ]) or "<div style='color: #94a3b8; font-size: 13px;'>No urgent buy ratings today. Accumulate selectively on dips.</div>"
+
+        hold_items_html = "".join([
+            f"""<div style="margin-bottom: 8px;">
+                <strong style="color: #fbbf24; font-size: 13px;">{h.get('ticker')}:</strong> 
+                <span style="color: #e2e8f0; font-size: 13px;">{h.get('reason')}</span>
+            </div>""" for h in holds
+        ]) or "<div style='color: #94a3b8; font-size: 13px;'>Hold existing core dividend allocations.</div>"
+
+        avoid_items_html = "".join([
+            f"""<div style="margin-bottom: 8px;">
+                <strong style="color: #f87171; font-size: 13px;">{a.get('ticker')}:</strong> 
+                <span style="color: #e2e8f0; font-size: 13px;">{a.get('reason')}</span>
+            </div>""" for a in avoids
+        ]) or "<div style='color: #94a3b8; font-size: 13px;'>Avoid speculative equities trading far above historical book value.</div>"
+
+        # Build Deep Dive Picks
         picks_html = ""
         for p in digest.get("top_picks", []):
+            div_badge = f"""<span style="background-color: #581c87; color: #d8b4fe; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; margin-left: 6px;">Yield: {p.get('dividend_yield')}</span>""" if p.get('dividend_yield') else ""
             picks_html += f"""
             <div style="background-color: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-bottom: 14px;">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
-                    <span style="font-size: 18px; font-weight: bold; color: #ffffff;">{p.get('ticker')}</span>
+                    <div>
+                        <span style="font-size: 18px; font-weight: bold; color: #ffffff;">{p.get('ticker')}</span>
+                        {div_badge}
+                    </div>
                     <span style="background-color: #064e3b; color: #34d399; font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 12px;">{p.get('action')}</span>
                 </div>
                 <div style="color: #94a3b8; font-size: 13px; margin-bottom: 8px;">
-                    Suggested Target Range: <strong style="color: #38bdf8;">{p.get('target_range')}</strong>
+                    Accumulation Range: <strong style="color: #38bdf8;">{p.get('target_range')}</strong>
                 </div>
                 <div style="color: #cbd5e1; font-size: 14px; line-height: 1.5; margin-bottom: 8px;">
                     {p.get('catalysts')}
@@ -213,10 +274,14 @@ Do not include markdown codeblocks or text outside the JSON object.
         <body style="margin: 0; padding: 20px; background-color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
             <div style="max-width: 600px; margin: 0 auto; background-color: #0f172a; color: #e2e8f0;">
                 <!-- Header -->
-                <div style="padding: 24px 0; border-bottom: 1px solid #334155;">
-                    <span style="font-size: 24px;">📈</span>
-                    <span style="font-size: 20px; font-weight: bold; color: #60a5fa; margin-left: 8px;">NGX Analyst</span>
-                    <span style="float: right; color: #94a3b8; font-size: 13px;">{date_str}</span>
+                <div style="padding: 24px 0; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-size: 24px;">📈</span>
+                        <span style="font-size: 20px; font-weight: bold; color: #60a5fa; margin-left: 8px;">NGX Analyst</span>
+                    </div>
+                    <a href="https://app.investbamboo.com" style="background-color: #059669; color: #ffffff; text-decoration: none; font-size: 12px; font-weight: bold; padding: 6px 12px; border-radius: 6px;">
+                        🌿 Trade on Bamboo ↗
+                    </a>
                 </div>
 
                 <!-- Headline -->
@@ -232,24 +297,55 @@ Do not include markdown codeblocks or text outside the JSON object.
                     </p>
                 </div>
 
+                <!-- Executive Decision Summary: Buy / Hold / Avoid -->
+                <div style="background-color: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 22px;">
+                    <div style="font-size: 14px; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; border-bottom: 1px solid #334155; padding-bottom: 8px;">
+                        📋 Today's Executive Decision Matrix (Buy / Hold / Avoid)
+                    </div>
+
+                    <!-- BUY -->
+                    <div style="background-color: #064e3b26; border-left: 4px solid #10b981; padding: 12px 14px; border-radius: 6px; margin-bottom: 12px;">
+                        <div style="font-size: 11px; font-weight: 800; color: #34d399; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+                            🟢 STOCKS TO BUY / ACCUMULATE
+                        </div>
+                        {buy_items_html}
+                    </div>
+
+                    <!-- HOLD -->
+                    <div style="background-color: #78350f26; border-left: 4px solid #f59e0b; padding: 12px 14px; border-radius: 6px; margin-bottom: 12px;">
+                        <div style="font-size: 11px; font-weight: 800; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+                            🟡 STOCKS TO HOLD / WAIT FOR DIP
+                        </div>
+                        {hold_items_html}
+                    </div>
+
+                    <!-- AVOID -->
+                    <div style="background-color: #7f1d1d26; border-left: 4px solid #ef4444; padding: 12px 14px; border-radius: 6px;">
+                        <div style="font-size: 11px; font-weight: 800; color: #f87171; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+                            🔴 STOCKS TO AVOID / EXERCISE CAUTION
+                        </div>
+                        {avoid_items_html}
+                    </div>
+                </div>
+
                 <!-- Picks Section -->
                 <div style="padding: 12px 0;">
                     <h2 style="color: #f8fafc; font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">
-                        🎯 Top AI Investment Opportunities
+                        🎯 High-Conviction Investment Opportunities
                     </h2>
                     {picks_html}
                 </div>
 
                 <!-- Advice Box -->
                 <div style="background-color: #172554; border-left: 4px solid #3b82f6; padding: 14px; border-radius: 4px; margin: 16px 0;">
-                    <div style="font-size: 12px; font-weight: bold; color: #93c5fd; text-transform: uppercase; margin-bottom: 4px;">Strategist Take</div>
+                    <div style="font-size: 12px; font-weight: bold; color: #93c5fd; text-transform: uppercase; margin-bottom: 4px;">Strategist Golden Rule</div>
                     <div style="font-size: 13px; color: #e2e8f0; line-height: 1.5;">{digest.get('parting_advice')}</div>
                 </div>
 
                 <!-- Footer -->
                 <div style="padding: 24px 0; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; text-align: center; line-height: 1.6;">
-                    This investment digest was generated automatically by NGX Analyst using real-time Nigerian Stock Exchange market feeds and Google Gemini AI.<br>
-                    For educational purposes only. Not financial advice. Always conduct your own research before trading.
+                    Generated by NGX Analyst &bull; Fundamental AI Research for Bamboo & Nigerian Stock Investors.<br>
+                    For educational and informational purposes only. Not financial advice. Always conduct your own research before trading.
                 </div>
             </div>
         </body>
