@@ -88,17 +88,37 @@ async def cron_scan_and_alert(request: Request, key: Optional[str] = None) -> Di
     # 2. Fetch all subscribers from Supabase/database
     subscribers = await supabase_db.get_subscribers()
     dispatched = []
+    skipped = []
+    now = datetime.utcnow()
 
     for sub in subscribers:
         target_email = sub.get("email")
-        if target_email:
-            res = await email_notifier.send_opportunity_radar_alert(target_email)
-            dispatched.append({
-                "email": target_email,
-                "provider": res.get("provider"),
-                "success": res.get("success")
-            })
-            await supabase_db.update_subscriber_last_sent(target_email)
+        if not target_email:
+            continue
+
+        # Prevent duplicate sends: strictly enforce at most 1 email every 20 hours
+        last_sent = sub.get("last_sent_at")
+        if last_sent:
+            try:
+                if isinstance(last_sent, str):
+                    clean_dt = last_sent.replace("Z", "+00:00").split(".")[0]
+                    last_dt = datetime.fromisoformat(clean_dt)
+                else:
+                    last_dt = last_sent
+                hours_since = (now - last_dt.replace(tzinfo=None)).total_seconds() / 3600
+                if hours_since < 20:
+                    skipped.append({"email": target_email, "reason": f"Already sent {hours_since:.1f}h ago (daily cap)"})
+                    continue
+            except Exception:
+                pass
+
+        res = await email_notifier.send_opportunity_radar_alert(target_email)
+        dispatched.append({
+            "email": target_email,
+            "provider": res.get("provider"),
+            "success": res.get("success")
+        })
+        await supabase_db.update_subscriber_last_sent(target_email)
 
     return {
         "success": True,

@@ -15,33 +15,7 @@ from .models.supabase_db import supabase_db
 
 logger = logging.getLogger(__name__)
 
-async def run_periodic_market_scanner():
-    """Background autonomous scanner running 24/7 in the cloud."""
-    # Initial delay on startup
-    await asyncio.sleep(60)
-    while True:
-        try:
-            # Run scan every 4 hours
-            logger.info("Running 24/7 background autonomous NGX market scanner...")
-            radar = await opportunity_scanner.scan_market_for_opportunities()
-            subs = await supabase_db.get_subscribers()
-            for sub in subs:
-                email_addr = sub.get("email")
-                if email_addr:
-                    await email_notifier.send_opportunity_radar_alert(email_addr)
-                    await supabase_db.update_subscriber_last_sent(email_addr)
-        except Exception as e:
-            logger.warning(f"Background scanner cycle error: {e}")
-        # Wait 4 hours between automated market cycles
-        await asyncio.sleep(4 * 3600)
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    bg_task = asyncio.create_task(run_periodic_market_scanner())
-    yield
-    bg_task.cancel()
-
-app = FastAPI(title="NGX Stock Analysis Bot", lifespan=lifespan)
+app = FastAPI(title="NGX Stock Analysis Bot")
 
 app.add_middleware(
     CORSMiddleware,
