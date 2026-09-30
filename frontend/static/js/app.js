@@ -79,6 +79,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // 7. Initialize Global Email Alerts Modal
     initEmailAlertsModal();
+
+    // 8. Initialize Stocks Made Simple & Beginner Guide Modals
+    initBeginnerGuideModals();
 });
 
 // ==========================================
@@ -278,6 +281,31 @@ function populateUI(data) {
     confBar.style.width = `${ai.confidence}%`;
     confBar.className = `h-2.5 rounded-full transition-all duration-1000 ${getScoreColorClass(ai.confidence)}`;
     
+    // Beginner Plain-English Takeaway Translation
+    const takeawayDesc = document.getElementById('ai-takeaway-desc');
+    const takeawayIcon = document.getElementById('ai-takeaway-icon');
+    const takeawayTitle = document.getElementById('ai-takeaway-title');
+    const vUpper = String(ai.verdict || "").toUpperCase();
+
+    if (takeawayDesc && takeawayTitle) {
+        if (vUpper.includes("BUY")) {
+            if (takeawayIcon) takeawayIcon.textContent = "🟢";
+            takeawayTitle.textContent = "Beginner's Takeaway: Attractive Buying Opportunity";
+            takeawayTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wider";
+            takeawayDesc.textContent = `This stock looks fundamentally sound and reasonably valued on the exchange. If you are building a long-term Nigerian portfolio for share price growth and dividend payouts, this is an attractive time to accumulate shares on Bamboo.`;
+        } else if (vUpper.includes("HOLD")) {
+            if (takeawayIcon) takeawayIcon.textContent = "🟡";
+            takeawayTitle.textContent = "Beginner's Takeaway: Keep Holding, Don't Rush";
+            takeawayTitle.className = "text-xs font-bold text-amber-400 uppercase tracking-wider";
+            takeawayDesc.textContent = `The business is stable, but current prices already reflect fair value. If you already own shares on Bamboo, keep holding them for dividends. If you don't own it yet, there's no rush to buy today—wait for a better entry price.`;
+        } else {
+            if (takeawayIcon) takeawayIcon.textContent = "🔴";
+            takeawayTitle.textContent = "Beginner's Takeaway: Exercise Caution";
+            takeawayTitle.className = "text-xs font-bold text-red-400 uppercase tracking-wider";
+            takeawayDesc.textContent = `The stock is either facing strong selling pressure or is priced at an expensive valuation. Beginners on Bamboo are safer waiting for a cheaper price or looking at higher-conviction opportunities.`;
+        }
+    }
+
     document.getElementById('ai-reasoning').textContent = ai.reasoning;
     
     const keyPointsUl = document.getElementById('ai-key-points');
@@ -295,9 +323,26 @@ function populateUI(data) {
     // Fundamentals
     const fund = data.fundamental_analysis;
     const fScore = document.getElementById('fund-score-badge');
-    fScore.textContent = Math.round(fund.score);
+    const fScoreVal = Math.round(fund.score);
+    fScore.textContent = fScoreVal;
     fScore.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-lg ${getScoreColorClass(fund.score)}`;
     
+    const fundNum = document.getElementById('fund-score-num');
+    const fundLabel = document.getElementById('fund-score-label');
+    if (fundNum) fundNum.textContent = `${fScoreVal} / 100`;
+    if (fundLabel) {
+        if (fScoreVal >= 70) {
+            fundLabel.textContent = "Strong Financial Health";
+            fundLabel.className = "text-[10px] text-emerald-400 font-semibold block";
+        } else if (fScoreVal >= 45) {
+            fundLabel.textContent = "Fair / Average Health";
+            fundLabel.className = "text-[10px] text-blue-400 font-semibold block";
+        } else {
+            fundLabel.textContent = "Weak Financial Health";
+            fundLabel.className = "text-[10px] text-red-400 font-semibold block";
+        }
+    }
+
     document.getElementById('fund-pe').textContent = fund.pe_assessment;
     document.getElementById('fund-pe').className = `font-semibold px-2 py-1 rounded text-xs uppercase ${getSignalColorClass(fund.pe_assessment)}`;
     if (document.getElementById('fund-pe-val')) {
@@ -324,8 +369,25 @@ function populateUI(data) {
     // Technicals
     const tech = data.technical_analysis;
     const tScore = document.getElementById('tech-score-badge');
-    tScore.textContent = Math.round(tech.score);
+    const tScoreVal = Math.round(tech.score);
+    tScore.textContent = tScoreVal;
     tScore.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-lg ${getScoreColorClass(tech.score)}`;
+    
+    const techNum = document.getElementById('tech-score-num');
+    const techLabel = document.getElementById('tech-score-label');
+    if (techNum) techNum.textContent = `${tScoreVal} / 100`;
+    if (techLabel) {
+        if (tScoreVal >= 68) {
+            techLabel.textContent = "Bullish Momentum";
+            techLabel.className = "text-[10px] text-emerald-400 font-semibold block";
+        } else if (tScoreVal >= 42) {
+            techLabel.textContent = "Neutral / Sideways";
+            techLabel.className = "text-[10px] text-amber-400 font-semibold block";
+        } else {
+            techLabel.textContent = "Bearish Selling";
+            techLabel.className = "text-[10px] text-red-400 font-semibold block";
+        }
+    }
     
     // RSI
     if (tech.rsi && tech.rsi.value !== null) {
@@ -1833,6 +1895,182 @@ function initSupabaseAuth() {
     logoutBtn?.addEventListener("click", async () => {
         await supabaseClient.auth.signOut();
         showGlobalToast("Logged out successfully.");
+    });
+}
+
+// ==========================================
+// STOCKS MADE SIMPLE: DICTIONARY & MODALS
+// ==========================================
+const STOCK_DICTIONARY = {
+    "pe_ratio": {
+        title: "P/E Ratio (Price-to-Earnings)",
+        icon: "🏷️",
+        short: "How cheap or expensive a stock is compared to its annual profit.",
+        detail: "P/E measures how much you pay for each ₦1 of company profit. For example, a P/E of 4.5 means you only pay ₦4.50 for every ₦1 of profit made by the company.\n\n• Below 10x: Undervalued / Bargain price on the NGX.\n• 10x to 15x: Fair, reasonable market value.\n• Above 15x: Premium / Expensive price.",
+        action: "Look for stocks with a P/E under 10x with positive earnings on Bamboo to maximize upside."
+    },
+    "eps": {
+        title: "Earnings Per Share (EPS)",
+        icon: "💵",
+        short: "The actual net profit the company made for each single share in circulation.",
+        detail: "If a company made ₦50 Billion total profit and has 10 Billion shares, its EPS is ₦5.00.\n\n• High & Positive EPS: The company is genuinely profitable and has cash to pay dividends.\n• Negative EPS: The company is losing money.",
+        action: "Companies with high, steady EPS (like GTCO, Zenith, MTN) are ideal for long-term dividends on Bamboo."
+    },
+    "dividend_yield": {
+        title: "Dividend Yield",
+        icon: "💰",
+        short: "Annual cash payout sent directly into your account just for holding the stock.",
+        detail: "Dividend yield is the annual cash payout expressed as a percentage of current share price. If a stock has an 11% yield, investing ₦10,000 on Bamboo pays roughly ₦1,100 in direct cash back to you every year without selling any shares!",
+        action: "Top NGX dividend champions frequently pay 8% to 12%+ yields, beating standard bank savings accounts."
+    },
+    "market_cap": {
+        title: "Market Capitalization",
+        icon: "🏛️",
+        short: "The total monetary value of all the company's shares combined.",
+        detail: "• Large Cap (>₦1 Trillion): Giant, ultra-stable blue chips (MTN, Dangote Cement, GTCO, BUA). Lower volatility, safer for beginners.\n• Mid Cap (₦100B - ₦1T): Established growing businesses.\n• Small Cap (<₦100B): Smaller companies with higher growth potential but higher risk.",
+        action: "Beginners on Bamboo are safest building their core portfolio around Large Cap blue chips."
+    },
+    "fund_score": {
+        title: "Financial Health Score",
+        icon: "🏥",
+        short: "A score from 0 to 100 rating company profitability, safety, and debt.",
+        detail: "Our algorithm audits the company's P/E ratio, profit per share, and cash dividends.\n\n• 70 to 100: Exceptional health. Highly profitable business.\n• 45 to 69: Fair / average stability. Steady operations.\n• Below 45: Weak financials or loss-making; caution needed.",
+        action: "Pair a high Financial Health Score (>50) with an attractive valuation before executing your buy."
+    },
+    "tech_score": {
+        title: "Market Momentum Score",
+        icon: "⚡",
+        short: "A score from 0 to 100 measuring buying demand vs selling pressure.",
+        detail: "Calculated from technical trend indicators (RSI, Moving Averages, MACD, and Bollinger Bands).\n\n• 68 to 100: Bullish momentum. Heavy institutional accumulation.\n• 42 to 67: Neutral / sideways market.\n• Below 42: Bearish trend. Sellers are driving prices lower.",
+        action: "When both Financial Health and Market Momentum are green, you have a high-probability entry."
+    },
+    "rsi": {
+        title: "RSI (Relative Strength Index)",
+        icon: "⏱️",
+        short: "Bargain vs. Overheated Speedometer (0 to 100).",
+        detail: "• Under 30 (Oversold): The stock was dumped heavily and is now at a deep discount. Often a prime buy zone.\n• 30 to 70: Normal healthy trading range.\n• Above 70 (Overbought): Price ran up too fast; temporary price cooling may occur.",
+        action: "Buying when RSI is between 30 and 50 gives you a safer margin of safety on Bamboo."
+    },
+    "macd": {
+        title: "MACD Momentum",
+        icon: "🌊",
+        short: "Tells you whether buyers or sellers are winning the battle right now.",
+        detail: "When the MACD line is above zero and above its histogram, buyers have the upper hand and prices are being pushed higher.",
+        action: "A positive MACD signal confirms that institutional buyers are entering the stock."
+    },
+    "moving_averages": {
+        title: "Moving Averages (SMA 20 & SMA 50)",
+        icon: "📐",
+        short: "Average price paid over the last 20 and 50 trading days.",
+        detail: "Moving averages smooth out daily noise. When the current price is trading above both SMA 20 and SMA 50, the stock is in a confirmed upward trend.",
+        action: "If price dips near the 50-day average during an uptrend, it is often a great discount buying opportunity."
+    },
+    "bollinger": {
+        title: "Bollinger Bands",
+        icon: "🎯",
+        short: "Price volatility channel acting like a trampoline.",
+        detail: "Shows typical statistical price ranges. When price touches the lower band, it tends to bounce upward. When it touches the upper band, it is near temporary resistance.",
+        action: "Buying near the lower band provides high reward with minimized downside."
+    },
+    "asi": {
+        title: "All-Share Index (ASI)",
+        icon: "🇳🇬",
+        short: "The overall thermometer of the whole Nigerian Stock Exchange.",
+        detail: "The ASI combines every stock listed on the NGX into one single number. If the ASI is green (+%), the general stock market gained value today. If red (-%), the broad market dropped.",
+        action: "When the ASI is in an uptrend, retail investors enjoy stronger winds in their favor across all sectors."
+    },
+    "market_breadth": {
+        title: "Market Breadth (Advancers vs Decliners)",
+        icon: "⚖️",
+        short: "Compares how many stocks rose vs how many fell during the day.",
+        detail: "If 35 stocks advanced and only 10 declined, the market has broad buying power across multiple sectors, confirming strong investor sentiment.",
+        action: "A positive breadth day means high institutional liquidity and confidence on the exchange."
+    },
+    "target_price": {
+        title: "12-Month Target Price",
+        icon: "🎯",
+        short: "The estimated fair value price the stock could reach within the next year.",
+        detail: "Calculated by financial valuation models and projected earnings growth. For example, if a stock is ₦40 today and has a target of ₦55, it has +37% upside potential.",
+        action: "Compare the target price with your purchase price on Bamboo to gauge your potential return."
+    }
+};
+
+function openTermModal(termKey) {
+    const modal = document.getElementById("term-explainer-modal");
+    if (!modal) return;
+    const item = STOCK_DICTIONARY[termKey];
+    if (!item) return;
+
+    const iconEl = document.getElementById("term-modal-icon");
+    const titleEl = document.getElementById("term-modal-title");
+    const shortEl = document.getElementById("term-modal-short");
+    const detailEl = document.getElementById("term-modal-detail");
+    const actionEl = document.getElementById("term-modal-action");
+
+    if (iconEl) iconEl.textContent = item.icon || "💡";
+    if (titleEl) titleEl.textContent = item.title;
+    if (shortEl) shortEl.textContent = item.short;
+    if (detailEl) detailEl.textContent = item.detail;
+    if (actionEl) actionEl.textContent = item.action;
+
+    modal.classList.remove("hidden");
+}
+
+function initBeginnerGuideModals() {
+    // 1. Term Explainer Modal Controls
+    const termModal = document.getElementById("term-explainer-modal");
+    const closeTermBtn = document.getElementById("close-term-modal-btn");
+    const dismissTermBtn = document.getElementById("dismiss-term-modal-btn");
+
+    if (closeTermBtn && termModal) {
+        closeTermBtn.addEventListener("click", () => termModal.classList.add("hidden"));
+    }
+    if (dismissTermBtn && termModal) {
+        dismissTermBtn.addEventListener("click", () => termModal.classList.add("hidden"));
+    }
+    termModal?.addEventListener("click", (e) => {
+        if (e.target === termModal) termModal.classList.add("hidden");
+    });
+
+    // Delegated click handler for any .term-help-btn
+    document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".term-help-btn");
+        if (btn) {
+            const term = btn.getAttribute("data-term");
+            if (term) {
+                e.preventDefault();
+                e.stopPropagation();
+                openTermModal(term);
+            }
+        }
+    });
+
+    // 2. Comprehensive Beginner Guide Modal Controls
+    const guideModal = document.getElementById("beginner-guide-modal");
+    const openGuideNavBtn = document.getElementById("open-guide-btn");
+    const openGuideMobileBtn = document.getElementById("open-guide-mobile-btn");
+    const closeGuideBtn = document.getElementById("close-guide-modal-btn");
+    const closeGuideBottomBtn = document.getElementById("close-guide-modal-bottom-btn");
+
+    function showGuideModal() {
+        if (guideModal) guideModal.classList.remove("hidden");
+    }
+    function hideGuideModal() {
+        if (guideModal) guideModal.classList.add("hidden");
+    }
+
+    if (openGuideNavBtn) openGuideNavBtn.addEventListener("click", showGuideModal);
+    if (openGuideMobileBtn) openGuideMobileBtn.addEventListener("click", showGuideModal);
+    if (closeGuideBtn) closeGuideBtn.addEventListener("click", hideGuideModal);
+    if (closeGuideBottomBtn) closeGuideBottomBtn.addEventListener("click", hideGuideModal);
+
+    guideModal?.addEventListener("click", (e) => {
+        if (e.target === guideModal) hideGuideModal();
+    });
+
+    // Any button with .open-guide-trigger
+    document.querySelectorAll(".open-guide-trigger").forEach(btn => {
+        btn.addEventListener("click", showGuideModal);
     });
 }
 

@@ -39,6 +39,9 @@
                         <a href="/portfolio" class="text-gray-300 hover:text-white transition-colors">Portfolio</a>
                         <a href="/watchlist" class="text-gray-300 hover:text-white transition-colors">Watchlist</a>
                         <a href="/compare" class="text-gray-300 hover:text-white transition-colors">Compare</a>
+                        <button type="button" id="open-guide-btn" class="text-amber-300 hover:text-amber-200 bg-amber-950/50 border border-amber-600/60 hover:bg-amber-900/60 px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
+                            <span>💡</span> Stocks Made Simple
+                        </button>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
@@ -49,6 +52,10 @@
 
                     <button id="open-email-modal-btn" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-gray-300 px-3 py-1.5 rounded-lg font-semibold transition-colors shadow-sm">
                         <span>📧</span> Alerts
+                    </button>
+
+                    <button id="open-guide-mobile-btn" type="button" class="md:hidden inline-flex items-center gap-1 text-xs bg-amber-950/60 border border-amber-600/70 text-amber-300 px-2.5 py-1.5 rounded-lg font-bold">
+                        <span>💡</span> Guide
                     </button>
 
                     <!-- Auth Controls in Navbar -->
@@ -224,9 +231,171 @@
                 </div>
             </div>
         </div>
+    <!-- Quick Term Explainer Modal (Pops up when clicking any ℹ️ button) -->
+    <div id="term-explainer-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl" id="term-modal-icon">💡</span>
+                    <div>
+                        <h3 class="text-base font-bold text-white" id="term-modal-title">Stock Metric</h3>
+                        <span class="text-[10px] text-blue-400 font-semibold uppercase tracking-wider">Beginner Friendly Explanation</span>
+                    </div>
+                </div>
+                <button id="close-term-modal-btn" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-blue-950/60 border border-blue-800/80 rounded-xl p-3.5 text-xs text-blue-200 font-medium" id="term-modal-short">
+                    <!-- Quick definition -->
+                </div>
+                <div class="text-xs text-gray-300 leading-relaxed whitespace-pre-line bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60" id="term-modal-detail">
+                    <!-- Detailed explanation -->
+                </div>
+                <div class="bg-emerald-950/40 border border-emerald-800/60 rounded-xl p-3 text-xs text-emerald-200">
+                    <div class="flex items-center gap-1.5 font-bold mb-1">
+                        <span>🌿</span>
+                        <span>What this means when buying on Bamboo:</span>
+                    </div>
+                    <p id="term-modal-action" class="text-gray-300 text-[11px] leading-relaxed">
+                        Use this to decide your entry price and confidence.
+                    </p>
+                </div>
+                <button type="button" id="dismiss-term-modal-btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg text-xs transition-colors shadow-md">
+                    Got it, thanks! 👍
+                </button>
+            </div>
+        </div>
     </div>
 
-    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Comprehensive Beginner's Guide: Stocks Made Simple -->
+    <div id="beginner-guide-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-700 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">💡</span>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Nigerian Stocks Made Simple</h3>
+                        <p class="text-xs text-gray-400">Everything you need to know in plain, everyday English</p>
+                    </div>
+                </div>
+                <button id="close-guide-modal-btn" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-5 text-xs text-gray-300">
+                <!-- Section 1: How this bot helps you trade on Bamboo -->
+                <div class="bg-emerald-950/30 border border-emerald-800/60 rounded-xl p-4">
+                    <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-1.5 mb-2">
+                        <span>🌿</span> 1. How to use this App to Invest on Bamboo
+                    </h4>
+                    <p class="leading-relaxed mb-3">
+                        The Nigerian Stock Exchange (NGX) is where shares of top companies like MTN, GTCO, Zenith Bank, and Dangote Cement are bought and sold. You don't need millions to start—apps like Bamboo let you buy shares directly with Naira.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700">
+                            <span class="font-bold text-white block mb-0.5">Step 1: Check Verdict</span>
+                            Look for stocks with a <strong>BUY</strong> rating and high AI Confidence.
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700">
+                            <span class="font-bold text-white block mb-0.5">Step 2: Note Target</span>
+                            Check the <strong>12-Month Target Price</strong> to see potential growth.
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700">
+                            <span class="font-bold text-white block mb-0.5">Step 3: Buy on Bamboo</span>
+                            Tap the <strong>"Buy on Bamboo ↗"</strong> button to purchase shares in seconds.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: What the Scores Mean (0 to 100) -->
+                <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                    <h4 class="text-sm font-bold text-white flex items-center gap-1.5 mb-2">
+                        <span>📊</span> 2. What the Scores (0–100) Mean
+                    </h4>
+                    <div class="space-y-2.5">
+                        <div class="border-b border-slate-800 pb-2">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-blue-400">Financial Health (Fundamentals Score):</span>
+                                <span class="font-mono text-gray-400">0 to 100</span>
+                            </div>
+                            <p class="text-gray-400 leading-relaxed text-[11px]">
+                                Rates how profitable and safe the company is. <strong class="text-emerald-400">70+</strong> means exceptionally profitable with solid cash flows. <strong class="text-amber-400">45–69</strong> means steady, average business health. <strong class="text-red-400">Below 40</strong> warns of weak profits or debt.
+                            </p>
+                        </div>
+                        <div class="border-b border-slate-800 pb-2">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-blue-400">Market Momentum (Technical Score):</span>
+                                <span class="font-mono text-gray-400">0 to 100</span>
+                            </div>
+                            <p class="text-gray-400 leading-relaxed text-[11px]">
+                                Tells you if buyers are actively pushing the share price up right now. <strong class="text-emerald-400">70+</strong> is a strong upward bull trend. <strong class="text-amber-400">40–69</strong> is sideways normal trading. <strong class="text-red-400">Below 40</strong> means sellers are in control.
+                            </p>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-blue-400">AI Confidence:</span>
+                                <span class="font-mono text-gray-400">0% to 100%</span>
+                            </div>
+                            <p class="text-gray-400 leading-relaxed text-[11px]">
+                                How confident Google Gemini AI is in its Buy/Hold/Sell verdict after analyzing both company profits and price charts.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Essential Financial Terms -->
+                <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                    <h4 class="text-sm font-bold text-white flex items-center gap-1.5 mb-2">
+                        <span>💰</span> 3. Common Financial Terms Explained
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                        <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700">
+                            <span class="font-bold text-emerald-400 block mb-1">P/E Ratio (Price-to-Earnings)</span>
+                            <p class="text-gray-300">Compares share price to profit. Think of it as: <em>"How much am I paying for ₦1 of profit?"</em> Below 10x is a bargain; above 15x is premium.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700">
+                            <span class="font-bold text-emerald-400 block mb-1">Dividend Yield</span>
+                            <p class="text-gray-300">The yearly cash payout sent to your account. An 11% yield means ₦10,000 invested gives you roughly ₦1,100 in cash every year.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700">
+                            <span class="font-bold text-emerald-400 block mb-1">Earnings Per Share (EPS)</span>
+                            <p class="text-gray-300">The actual net profit the company made per share. Higher and positive numbers mean the business is genuinely growing.</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700">
+                            <span class="font-bold text-emerald-400 block mb-1">12-Month Target Price</span>
+                            <p class="text-gray-300">The fair estimated price the stock could reach within the next year based on business earnings and sector growth.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Technical Indicators Made Simple -->
+                <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                    <h4 class="text-sm font-bold text-white flex items-center gap-1.5 mb-2">
+                        <span>📈</span> 4. Technical Indicators in 1 Sentence Each
+                    </h4>
+                    <ul class="space-y-2 text-[11px] text-gray-300">
+                        <li class="flex items-start gap-1.5">
+                            <span class="text-blue-400 font-bold shrink-0">RSI (Speedometer):</span>
+                            <span>Under 30 means the stock has been dumped heavily and is a discount bargain; over 70 means price is overheated.</span>
+                        </li>
+                        <li class="flex items-start gap-1.5">
+                            <span class="text-blue-400 font-bold shrink-0">MACD (Momentum):</span>
+                            <span>Shows if buyers or sellers have more power. Positive means buyers are driving the rally.</span>
+                        </li>
+                        <li class="flex items-start gap-1.5">
+                            <span class="text-blue-400 font-bold shrink-0">Moving Averages (SMA):</span>
+                            <span>Average price over recent weeks. If price is above the line, the general trend is heading up.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-700 flex justify-end">
+                <button type="button" id="close-guide-modal-bottom-btn" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg text-xs transition-colors">
+                    Close Guide & Explore
+                </button>
+            </div>
+        </div>
+    </div>
         {% block content %}{% endblock %}
     </main>
 
