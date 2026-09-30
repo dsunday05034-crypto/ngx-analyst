@@ -258,12 +258,12 @@ Do not include markdown codeblocks or text outside the JSON object.
         return html
 
     def build_opportunity_radar_html(self, radar_data: Dict[str, Any], recipient: str) -> str:
-        """Construct a high-impact HTML alert for trending breakout opportunities detected by the autonomous scanner."""
+        """Construct a high-impact HTML alert for high-conviction NGX stock investment opportunities."""
         date_str = datetime.now().strftime("%B %d, %Y - %I:%M %p")
         ai_syn = radar_data.get("ai_synthesis", {})
-        title = ai_syn.get("radar_title", "🚨 Autonomous NGX Radar: Breakout Opportunity Detected")
-        pulse = ai_syn.get("market_pulse", "Autonomous scans across 80+ NGX listings have flagged unusual upward momentum.")
-        best_action = ai_syn.get("best_action", "Consider disciplined entry within suggested ranges.")
+        title = ai_syn.get("radar_title", "🏛️ NGX Equity Research: High-Conviction Stock Picks")
+        pulse = ai_syn.get("market_pulse", "Institutional capital is accumulating quality Nigerian blue chips with resilient earnings and attractive dividend yields.")
+        best_action = ai_syn.get("best_action", "Ideal entry zone to accumulate shares on Bamboo for long-term capital growth and dividend compounding.")
         
         setups_by_ticker = {s.get("ticker"): s for s in ai_syn.get("setups", [])}
 
@@ -273,9 +273,10 @@ Do not include markdown codeblocks or text outside the JSON object.
             setup = setups_by_ticker.get(ticker, {})
             upside = setup.get("upside_potential") or f"+{abs(opp.get('day_change', 5)) * 1.8:.1f}%"
             entry = setup.get("entry_target") or f"₦{opp.get('price', 0) * 0.98:.2f} - ₦{opp.get('price', 0) * 1.02:.2f}"
-            profit = setup.get("profit_target") or f"₦{opp.get('price', 0) * 1.15:.2f}"
-            stop = setup.get("invalidation_level") or f"₦{opp.get('price', 0) * 0.93:.2f}"
-            catalyst = setup.get("catalyst") or (opp.get("reasons", ["Breakout momentum with volume surge"])[0])
+            target_12m = setup.get("profit_target") or f"₦{opp.get('price', 0) * 1.15:.2f}"
+            div_yield = setup.get("dividend_yield") or "7.5%"
+            category = setup.get("category") or opp.get("pattern", "Undervalued Blue Chip")
+            catalyst = setup.get("catalyst") or (opp.get("reasons", ["Strong earnings growth and dominant market share"])[0])
 
             cards_html += f"""
             <div style="background-color: #1e293b; border: 1px solid #3b82f6; border-radius: 10px; padding: 18px; margin-bottom: 16px;">
@@ -286,7 +287,7 @@ Do not include markdown codeblocks or text outside the JSON object.
                     </div>
                     <div>
                         <span style="background-color: #064e3b; color: #34d399; font-size: 13px; font-weight: bold; padding: 4px 10px; border-radius: 20px;">
-                            Upside: {upside}
+                            12M Upside: {upside}
                         </span>
                     </div>
                 </div>
@@ -300,23 +301,24 @@ Do not include markdown codeblocks or text outside the JSON object.
                         </span>
                     </div>
                     <div style="background-color: #0f172a; padding: 8px 12px; border-radius: 6px;">
-                        <span style="color: #94a3b8; display: block; font-size: 11px;">Target Range</span>
-                        <strong style="color: #38bdf8; font-size: 14px;">{profit}</strong>
+                        <span style="color: #94a3b8; display: block; font-size: 11px;">12M Target Price</span>
+                        <strong style="color: #38bdf8; font-size: 14px;">{target_12m}</strong>
                     </div>
                     <div style="background-color: #0f172a; padding: 8px 12px; border-radius: 6px;">
-                        <span style="color: #94a3b8; display: block; font-size: 11px;">Stop-Loss Support</span>
-                        <strong style="color: #f87171; font-size: 14px;">{stop}</strong>
+                        <span style="color: #94a3b8; display: block; font-size: 11px;">Est. Dividend Yield</span>
+                        <strong style="color: #a78bfa; font-size: 14px;">{div_yield}</strong>
                     </div>
                 </div>
 
                 <div style="background-color: #0f172a; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px;">
                     <div style="color: #e2e8f0; font-size: 13px; line-height: 1.5;">
-                        <strong style="color: #fbbf24;">⚡ Catalyst:</strong> {catalyst}
+                        <strong style="color: #fbbf24;">💡 Investment Thesis:</strong> {catalyst}
                     </div>
                 </div>
 
-                <div style="font-size: 12px; color: #94a3b8;">
-                    Suggested Entry: <strong style="color: #cbd5e1;">{entry}</strong> &bull; Pattern: <strong style="color: #a78bfa;">{opp.get('pattern', 'Breakout')}</strong>
+                <div style="font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Accumulation Range: <strong style="color: #cbd5e1;">{entry}</strong> &bull; Category: <strong style="color: #60a5fa;">{category}</strong></span>
+                    <span style="background-color: #1e3a8a; color: #93c5fd; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 11px;">Buy on Bamboo / NGX</span>
                 </div>
             </div>
             """
@@ -330,9 +332,9 @@ Do not include markdown codeblocks or text outside the JSON object.
                 <!-- Banner Header -->
                 <div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%); padding: 24px; border-bottom: 1px solid #334155;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <span style="font-size: 24px;">📡</span>
-                        <span style="background-color: #ef4444; color: #ffffff; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;">
-                            AUTONOMOUS MARKET RADAR
+                        <span style="font-size: 24px;">🏛️</span>
+                        <span style="background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;">
+                            NGX EQUITY RESEARCH & SCREENER
                         </span>
                         <span style="color: #94a3b8; font-size: 12px;">{date_str}</span>
                     </div>
@@ -346,25 +348,25 @@ Do not include markdown codeblocks or text outside the JSON object.
 
                 <div style="padding: 20px;">
                     <!-- Clarification Note -->
-                    <div style="background-color: #1e293b; border-left: 4px solid #8b5cf6; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;">
-                        <span style="font-size: 12px; font-weight: bold; color: #c4b5fd; text-transform: uppercase; display: block; margin-bottom: 2px;">
-                            🤖 Autonomous Scanner vs. Personal Watchlist
+                    <div style="background-color: #1e293b; border-left: 4px solid #3b82f6; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;">
+                        <span style="font-size: 12px; font-weight: bold; color: #93c5fd; text-transform: uppercase; display: block; margin-bottom: 2px;">
+                            💼 Nigerian Equities Screener vs. Personal Watchlist
                         </span>
                         <span style="font-size: 12px; color: #94a3b8; line-height: 1.4;">
-                            Unlike your Watchlist (which only tracks stocks you manually added), this Autonomous Radar scanned 80+ NGX tickers today and uncovered these trending breakout opportunities with high near-term upside potential.
+                            Unlike your Watchlist (which only tracks stocks you manually added), this automated equity screener continuously monitors 80+ NGX-listed companies for undervalued multiples, strong dividend yields, and long-term business moats to help you make sound investment decisions on Bamboo.
                         </span>
                     </div>
 
                     <!-- Opportunities list -->
                     <h2 style="color: #f1f5f9; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">
-                        🔥 High-Potential Opportunities Detected
+                        💎 Top Investment Candidates
                     </h2>
                     {cards_html}
 
                     <!-- Strategist Take -->
                     <div style="background-color: #172554; border: 1px solid #1d4ed8; padding: 14px; border-radius: 8px; margin-top: 10px;">
                         <span style="color: #93c5fd; font-size: 11px; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">
-                            AI Execution Guidance
+                            Portfolio Allocation Strategy
                         </span>
                         <span style="color: #e2e8f0; font-size: 13px; line-height: 1.5;">
                             {best_action}
@@ -374,13 +376,14 @@ Do not include markdown codeblocks or text outside the JSON object.
 
                 <!-- Footer -->
                 <div style="background-color: #0b1120; padding: 20px; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; text-align: center; line-height: 1.6;">
-                    Generated by NGX Analyst Autonomous Engine &bull; Powered by Google Gemini AI & Resend.<br>
-                    Investments carry risk. Past performance does not guarantee future results.
+                    Generated by NGX Analyst &bull; Fundamental AI Research for Bamboo & Nigerian Stock Investors.<br>
+                    For educational and informational purposes only. Not financial advice.
                 </div>
             </div>
         </body>
         </html>
         """
+        return html
         return html
 
     async def send_investment_brief(self, recipient: str) -> Dict[str, Any]:

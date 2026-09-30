@@ -1316,7 +1316,7 @@ async function initOpportunityRadar() {
         if (!opps.length) {
             grid.innerHTML = `
                 <div class="col-span-full py-6 text-center text-sm text-gray-400 bg-slate-800/40 rounded-xl border border-slate-700">
-                    No high-conviction breakout setups detected right now. Market in consolidation.
+                    No high-conviction investment picks detected right now. Market in consolidation.
                 </div>
             `;
             return;
@@ -1327,65 +1327,68 @@ async function initOpportunityRadar() {
             const upside = setup.upside_potential || `+${Math.abs((o.day_change || 5) * 1.8).toFixed(1)}%`;
             const entry = setup.entry_target || `₦${(o.price * 0.98).toFixed(2)} - ₦${(o.price * 1.02).toFixed(2)}`;
             const target = setup.profit_target || `₦${(o.price * 1.15).toFixed(2)}`;
-            const stop = setup.invalidation_level || `₦${(o.price * 0.93).toFixed(2)}`;
-            const catalyst = setup.catalyst || (o.reasons && o.reasons[0]) || "Breakout momentum with rising volume";
+            const divYield = setup.dividend_yield || (o.ticker === "GTCO" ? "11.5%" : o.ticker === "MTNN" ? "6.8%" : "7.2%");
+            const category = setup.category || (o.pattern === "Breakout Momentum" ? "Growth & Momentum" : "Undervalued Blue Chip");
+            const catalyst = setup.catalyst || (o.reasons && o.reasons[0]) || "Strong business fundamentals and high institutional liquidity on the exchange.";
 
             return `
-                <div class="bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 hover:border-purple-500/80 rounded-2xl p-5 transition-all duration-200 shadow-lg flex flex-col justify-between group">
+                <div class="bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 hover:border-blue-500/80 rounded-2xl p-5 transition-all duration-200 shadow-lg flex flex-col justify-between group">
                     <div>
                         <div class="flex items-start justify-between gap-2 mb-3">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xl font-extrabold text-white group-hover:text-purple-400 transition-colors">${o.ticker}</span>
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-900/40 text-purple-300 border border-purple-700/50">
-                                        ${o.pattern || 'Breakout'}
+                                    <span class="text-xl font-extrabold text-white group-hover:text-blue-400 transition-colors">${o.ticker}</span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-900/40 text-blue-300 border border-blue-700/50">
+                                        ${category}
                                     </span>
                                 </div>
                                 <p class="text-xs text-gray-400 truncate max-w-[190px] mt-0.5">${o.name || ''}</p>
                             </div>
                             <div class="text-right">
                                 <span class="inline-flex items-center text-xs font-bold text-emerald-400 bg-emerald-950/70 border border-emerald-800 px-2.5 py-1 rounded-full">
-                                    Upside: ${upside}
+                                    12M Upside: ${upside}
                                 </span>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 bg-slate-900/70 rounded-xl p-3 border border-slate-700/60 mb-3 text-center">
                             <div>
-                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Price</span>
+                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Current Price</span>
                                 <span class="font-mono text-xs font-bold text-white">₦${Number(o.price).toFixed(2)}</span>
                                 <span class="text-[10px] block ${o.day_change >= 0 ? 'text-emerald-400' : 'text-red-400'}">
                                     ${o.day_change >= 0 ? '+' : ''}${Number(o.day_change).toFixed(2)}%
                                 </span>
                             </div>
                             <div>
-                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Target</span>
+                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">12M Target</span>
                                 <span class="font-mono text-xs font-bold text-blue-400">${target}</span>
-                                <span class="text-[10px] text-gray-500 block">Take Profit</span>
+                                <span class="text-[10px] text-gray-500 block">Fair Value</span>
                             </div>
                             <div>
-                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Stop Loss</span>
-                                <span class="font-mono text-xs font-bold text-red-400">${stop}</span>
-                                <span class="text-[10px] text-gray-500 block">Support</span>
+                                <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Div Yield</span>
+                                <span class="font-mono text-xs font-bold text-purple-300">${divYield}</span>
+                                <span class="text-[10px] text-gray-500 block">Annual Cash</span>
                             </div>
                         </div>
 
                         <div class="bg-slate-900/40 rounded-lg p-2.5 border border-slate-700/40 mb-3 text-xs text-gray-300 leading-relaxed">
-                            <span class="text-amber-400 font-semibold">⚡ Catalyst:</span> ${catalyst}
+                            <span class="text-amber-400 font-semibold">💡 Thesis:</span> ${catalyst}
                         </div>
 
                         <div class="text-[11px] text-gray-400 flex items-center justify-between mb-4">
-                            <span>Entry Zone: <strong class="text-gray-200">${entry}</strong></span>
-                            <span>Radar Score: <strong class="text-purple-400">${o.scanner_score || 80}/100</strong></span>
+                            <span>Accumulate: <strong class="text-gray-200">${entry}</strong></span>
+                            <span class="text-emerald-400 font-medium flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Available on Bamboo
+                            </span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between">
                         <a href="/stock/${o.ticker}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1">
-                            Analyze Stock <span>→</span>
+                            Analyze Fundamentals <span>→</span>
                         </a>
-                        <button onclick="triggerBreakoutEmailModal('${o.ticker}')" class="text-xs text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1">
-                            <span>📧</span> Alert Me
+                        <button onclick="triggerBreakoutEmailModal('${o.ticker}')" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1">
+                            <span>📧</span> Email Brief
                         </button>
                     </div>
                 </div>

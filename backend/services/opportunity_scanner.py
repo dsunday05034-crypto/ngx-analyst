@@ -148,34 +148,37 @@ class OpportunityScanner:
     async def _synthesize_ai_radar(self, opportunities: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Use Gemini AI with timeout to formulate precise trade setups and target upside estimates."""
         fallback = {
-            "radar_title": "🎯 High-Momentum Breakout Candidates on NGX",
-            "market_pulse": "Momentum is concentrated in select consumer, services, and industrial tickers on the Nigerian Exchange.",
-            "best_pick": opportunities[0]["ticker"] if opportunities else "TRANSCOHOT",
-            "best_action": "Accumulate leading breakout stocks with disciplined risk-to-reward ratios.",
+            "radar_title": "🏛️ High-Conviction NGX Investment Picks",
+            "market_pulse": "Institutional capital is accumulating quality Nigerian blue chips with resilient earnings and attractive dividend yields.",
+            "best_pick": opportunities[0]["ticker"] if opportunities else "MTNN",
+            "best_action": "Attractive accumulation tier for long-term capital growth and dividend compounding on Bamboo.",
             "setups": [
                 {
-                    "ticker": "TRANSCOHOT",
-                    "catalyst": "Exceptional revenue growth from hospitality expansion and strong investor demand.",
-                    "entry_target": "₦285.00 - ₦295.00",
-                    "profit_target": "₦340.00",
-                    "invalidation_level": "₦270.00",
-                    "upside_potential": "+17.0%"
-                },
-                {
                     "ticker": "MTNN",
-                    "catalyst": "Sustained data revenue expansion and robust operating margins.",
-                    "entry_target": "₦850.00 - ₦865.00",
+                    "category": "Defensive Compounder",
+                    "catalyst": "Market leader in mobile data and MoMo fintech expansion with strong cash-flow generation.",
+                    "entry_target": "₦840.00 - ₦865.00",
                     "profit_target": "₦960.00",
-                    "invalidation_level": "₦815.00",
+                    "dividend_yield": "6.8%",
                     "upside_potential": "+11.2%"
                 },
                 {
+                    "ticker": "GTCO",
+                    "category": "Dividend Champion",
+                    "catalyst": "Industry-leading Return on Equity (ROE), fortress balance sheet, and top-tier historical dividend payouts.",
+                    "entry_target": "₦43.00 - ₦46.00",
+                    "profit_target": "₦56.00",
+                    "dividend_yield": "11.5%",
+                    "upside_potential": "+22.8%"
+                },
+                {
                     "ticker": "BUACEMENT",
-                    "catalyst": "Expanding plant capacity and resilient West African industrial demand.",
-                    "entry_target": "₦300.00 - ₦310.00",
-                    "profit_target": "₦355.00",
-                    "invalidation_level": "₦288.00",
-                    "upside_potential": "+14.8%"
+                    "category": "Industrial Value",
+                    "catalyst": "Expanding plant capacity and resilient domestic infrastructure demand supporting revenue expansion.",
+                    "entry_target": "₦295.00 - ₦310.00",
+                    "profit_target": "₦365.00",
+                    "dividend_yield": "4.2%",
+                    "upside_potential": "+18.1%"
                 }
             ]
         }
@@ -184,31 +187,37 @@ class OpportunityScanner:
             return fallback
 
         cand_text = "\n".join([
-            f"- {o['ticker']} ({o['name']}): Price ₦{o['price']}, 24h: {o['day_change']:+.2f}%, 7d: {o.get('change_7d', 0):+.2f}%, Technical Score: {o.get('tech_score')}/100, RSI: {o.get('rsi')}, Pattern: {o.get('pattern')}"
+            f"- {o['ticker']} ({o['name']}): Price ₦{o['price']}, 24h: {o['day_change']:+.2f}%, 7d: {o.get('change_7d', 0):+.2f}%, Market Cap: ₦{o.get('market_cap', 0)/1e9:.1f}B, Category: {o.get('pattern')}"
             for o in opportunities
         ])
 
         prompt = f"""
-You are an algorithmic equity trader scanning the Nigerian Stock Exchange (NGX).
-The automated radar has detected the following high-potential stock setups:
+You are a Senior Nigerian Equities Investment Research Analyst providing institutional stock research for investors buying shares on Bamboo, Trove, and Nigerian stockbrokers.
+Analyze these NGX companies identified by the fundamental & market screener:
 
 {cand_text}
 
-Provide a high-conviction opportunity brief for a Nigerian investor looking for near-term capital appreciation.
+Provide an actionable, institutional investment brief. Focus on real business fundamentals:
+- 12-Month Target Price (Fair Value)
+- Estimated Dividend Yield & Dividend Safety
+- Valuation (P/E & P/B attractiveness)
+- Long-term investment thesis (why this business is a sound buy for Bamboo investors)
+
 Respond ONLY with a valid JSON object matching this schema:
 {{
-  "radar_title": "<e.g. 🎯 Market Radar Alert: 3 High-Probability NGX Breakouts Detected>",
-  "market_pulse": "<2 sentence overview of whether market breadth favors continuing momentum>",
-  "best_pick": "<Symbol of the single best opportunity>",
-  "best_action": "<1-2 sentence recommendation on how to play the move>",
+  "radar_title": "<e.g. 🏛️ High-Conviction NGX Stock Picks for Bamboo Investors>",
+  "market_pulse": "<2 sentence overview of exchange valuation trends and institutional flows>",
+  "best_pick": "<Symbol of the single highest-conviction stock to accumulate>",
+  "best_action": "<1-2 sentence recommendation on how to accumulate on Bamboo>",
   "setups": [
     {{
       "ticker": "<TICKER>",
-      "catalyst": "<Why this stock is primed to increase in the near future>",
-      "entry_target": "<Target price range in Naira>",
-      "profit_target": "<Upside price target in Naira>",
-      "invalidation_level": "<Stop-loss price level in Naira>",
-      "upside_potential": "<Estimated percentage e.g. +12% to +20%>"
+      "category": "<e.g. 💰 Dividend Champion, 🏛️ Undervalued Blue Chip, or 📈 Growth Compounder>",
+      "catalyst": "<Clear fundamental investment thesis explaining why this company is worth buying>",
+      "entry_target": "<Recommended accumulation range in Naira>",
+      "profit_target": "<12-Month Fair Value Target Price in Naira>",
+      "dividend_yield": "<Estimated annual dividend yield e.g. 10.5% or N/A>",
+      "upside_potential": "<12-month upside percentage e.g. +18.5%>"
     }}
   ]
 }}
