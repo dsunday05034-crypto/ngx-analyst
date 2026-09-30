@@ -1,311 +1,475 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="text-center py-10 lg:py-16">
-    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-900/30 border border-emerald-700/50 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-4">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        Live NGX Market Data
-    </div>
-    <h1 class="text-4xl tracking-tight font-extrabold text-white sm:text-5xl md:text-6xl mb-6">
-        Your AI-Powered <span class="text-blue-500">NGX Stock Analyst</span>
-    </h1>
-    <p class="mt-3 max-w-md mx-auto text-base text-gray-400 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
-        Get instant technical and fundamental analysis combined with Gemini AI insights for any stock on the Nigerian Stock Exchange.
-    </p>
-    
-    <div class="mt-8 max-w-xl mx-auto relative">
-        <div class="relative rounded-md shadow-sm">
-            <input type="text" name="q" id="hero-search" 
-                class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-6 pr-12 py-4 sm:text-lg border-slate-600 rounded-full bg-slate-800 text-white placeholder-gray-400 shadow-lg" 
-                placeholder="Search NGX: MTN, Dangote, Zenith, GTCO..."
-                hx-get="/api/stocks/search"
-                hx-trigger="keyup changed delay:300ms, search"
-                hx-target="#hero-search-results">
-            <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </div>
-        </div>
-        <div id="hero-search-results" class="absolute z-20 w-full mt-2 bg-slate-800 border border-slate-700 rounded-lg shadow-xl overflow-hidden hidden text-left">
-            <!-- Results inject here -->
-        </div>
-    </div>
+<div class="space-y-6">
 
-    <!-- Quick Beginner Help Trigger Banner -->
-    <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-        <button type="button" class="open-guide-trigger inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-950/50 border border-amber-600/60 hover:bg-amber-900/60 text-amber-300 text-xs font-bold transition-all shadow-sm">
-            <span>💡</span> New to Nigerian stocks? Tap here for our 60-Second Beginner's Guide
-        </button>
-        <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-700/50 hover:bg-emerald-900/50 text-emerald-300 text-xs font-semibold transition-all">
-            <span>🌿</span> Trade on Bamboo ↗
-        </a>
-    </div>
-</div>
-
-<!-- NGX Live Market Pulse -->
-<div id="market-pulse-section" class="mb-14">
-    <div class="flex items-center justify-between mb-6">
-        <div>
-            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
-                <span>🇳🇬</span> NGX Market Pulse
-            </h2>
-            <p class="text-sm text-gray-400">Live exchange summary, market breadth, and top movers</p>
-        </div>
-        <span class="text-xs text-gray-400 bg-slate-800 px-3 py-1 rounded-full border border-slate-700" id="market-date-badge">
-            Trading Session
-        </span>
-    </div>
-
-    <!-- Snapshot Metrics Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div class="bg-slate-800/90 rounded-xl p-5 border border-slate-700/80 shadow-sm flex flex-col justify-between">
+    <!-- TOP BENTO ROW: 4 STAT CARDS -->
+    <div id="market-pulse-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- CARD 1: ASI (Dark Obsidian Card with Mini Green Trend Bars) -->
+        <div class="bg-[#0c1611] rounded-2xl p-5 border border-emerald-950/60 text-white shadow-sm relative overflow-hidden flex flex-col justify-between dark-bento-card">
             <div>
-                <div class="flex items-center justify-between mb-1">
-                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">All-Share Index (ASI)</p>
-                    <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="asi">ℹ️</button>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">All-Share Index (ASI)</span>
+                    <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="asi">ℹ️</button>
                 </div>
-                <div class="flex items-baseline justify-between">
-                    <span class="text-2xl font-bold text-white font-mono" id="asi-val">Loading...</span>
-                    <span class="text-sm font-semibold px-2 py-0.5 rounded" id="asi-change">0.00%</span>
+                <div class="text-2xl lg:text-3xl font-extrabold font-mono text-white tracking-tight" id="asi-val">Loading...</div>
+                <div class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800/60 mt-1.5" id="asi-change">
+                    +0.00%
                 </div>
             </div>
-            <p class="text-[11px] text-gray-400 mt-2 border-t border-slate-700/50 pt-1.5">Overall thermometer of the whole stock market</p>
+            <div class="flex items-end justify-between mt-4 pt-3 border-t border-emerald-950/60">
+                <span class="text-[11px] text-gray-400">Market Thermometer</span>
+                <!-- Mini Vertical Green Bars (AeuxGlobal accent) -->
+                <div class="flex items-end gap-1 h-6 opacity-90">
+                    <span class="w-1.5 h-2.5 bg-emerald-800/80 rounded-full"></span>
+                    <span class="w-1.5 h-4 bg-emerald-700 rounded-full"></span>
+                    <span class="w-1.5 h-3 bg-emerald-600 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-emerald-400 rounded-full animate-pulse"></span>
+                </div>
+            </div>
         </div>
 
-        <div class="bg-slate-800/90 rounded-xl p-5 border border-slate-700/80 shadow-sm flex flex-col justify-between">
+        <!-- CARD 2: Total Market Cap (Crisp White Card with Mini Indicators) -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 flex flex-col justify-between bento-card relative">
             <div>
-                <div class="flex items-center justify-between mb-1">
-                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Market Cap</p>
-                    <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="market_cap">ℹ️</button>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Market Cap</span>
+                    <button type="button" class="term-help-btn text-xs text-blue-500 hover:text-blue-600" data-term="market_cap">ℹ️</button>
                 </div>
-                <div class="flex items-baseline justify-between">
-                    <span class="text-2xl font-bold text-white font-mono" id="mcap-val">Loading...</span>
-                    <span class="text-xs text-blue-400 font-medium">Equities & Bonds</span>
+                <div class="text-2xl lg:text-3xl font-extrabold font-mono text-slate-900 tracking-tight" id="mcap-val">Loading...</div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 mt-1.5">
+                    Equities & Bonds
+                </span>
+            </div>
+            <div class="flex items-end justify-between mt-4 pt-3 border-t border-slate-100">
+                <span class="text-[11px] text-slate-500">Listed valuation</span>
+                <!-- Mini Indicator Bars -->
+                <div class="flex items-end gap-1 h-6">
+                    <span class="w-1.5 h-4 bg-rose-400 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
                 </div>
             </div>
-            <p class="text-[11px] text-gray-400 mt-2 border-t border-slate-700/50 pt-1.5">Total monetary value of all listed Nigerian companies</p>
         </div>
 
-        <div class="bg-slate-800/90 rounded-xl p-5 border border-slate-700/80 shadow-sm flex flex-col justify-between">
+        <!-- CARD 3: Trading Activity (Crisp White Card) -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 flex flex-col justify-between bento-card relative">
             <div>
-                <div class="flex items-center justify-between mb-1">
-                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Trading Activity</p>
-                    <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="trading_activity">ℹ️</button>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Trading Activity</span>
+                    <button type="button" class="term-help-btn text-xs text-blue-500 hover:text-blue-600" data-term="trading_activity">ℹ️</button>
                 </div>
-                <div class="flex items-baseline justify-between">
-                    <span class="text-2xl font-bold text-white font-mono" id="deals-val">Loading...</span>
-                    <span class="text-xs text-gray-400" id="vol-val">Shares</span>
+                <div class="text-2xl lg:text-3xl font-extrabold font-mono text-slate-900 tracking-tight" id="deals-val">Loading...</div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full mt-1.5" id="vol-val">
+                    Shares
+                </span>
+            </div>
+            <div class="flex items-end justify-between mt-4 pt-3 border-t border-slate-100">
+                <span class="text-[11px] text-slate-500">Deals & volume</span>
+                <!-- Mini Green Bars -->
+                <div class="flex items-end gap-1 h-6">
+                    <span class="w-1.5 h-2 bg-emerald-300 rounded-full"></span>
+                    <span class="w-1.5 h-4 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-emerald-500 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-emerald-600 rounded-full"></span>
                 </div>
             </div>
-            <p class="text-[11px] text-gray-400 mt-2 border-t border-slate-700/50 pt-1.5">Total deals and shares exchanged today</p>
         </div>
 
-        <div class="bg-slate-800/90 rounded-xl p-5 border border-slate-700/80 shadow-sm flex flex-col justify-between">
+        <!-- CARD 4: Market Breadth (Crisp White Card with Ratio Gauge) -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 flex flex-col justify-between bento-card relative">
             <div>
-                <div class="flex items-center justify-between mb-1">
-                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Market Breadth</p>
-                    <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="market_breadth">ℹ️</button>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Market Breadth</span>
+                    <button type="button" class="term-help-btn text-xs text-blue-500 hover:text-blue-600" data-term="market_breadth">ℹ️</button>
                 </div>
-                <div class="flex items-baseline gap-3 mt-1">
-                    <span class="text-sm font-bold text-emerald-400" id="adv-val">↑ 0 Advancers</span>
-                    <span class="text-gray-500">|</span>
-                    <span class="text-sm font-bold text-red-400" id="dec-val">↓ 0 Decliners</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-sm font-extrabold text-emerald-600" id="adv-val">↑ 0 Advancers</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="text-sm font-extrabold text-rose-500" id="dec-val">↓ 0 Decliners</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">More stocks rising = healthy market</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100">
+                <!-- Visual Ratio Progress Bar -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div class="bg-emerald-500 h-full w-[60%]"></div>
+                    <div class="bg-rose-400 h-full w-[40%]"></div>
                 </div>
             </div>
-            <p class="text-[11px] text-gray-400 mt-2 border-t border-slate-700/50 pt-1.5">Are more stocks rising or falling today?</p>
         </div>
+
     </div>
 
-    <!-- Movers Grid: Gainers vs Losers -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Top Gainers -->
-        <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-sm">
-            <div class="p-4 bg-emerald-950/20 border-b border-slate-700 flex items-center justify-between">
-                <h3 class="font-bold text-white flex items-center gap-2 text-sm">
-                    <span class="text-emerald-400">▲</span> Top Daily Gainers
-                </h3>
-                <span class="text-xs text-emerald-400 font-semibold">24h Gain</span>
-            </div>
-            <div class="divide-y divide-slate-700/50" id="top-gainers-list">
-                <div class="p-4 text-center text-sm text-gray-400">Loading movers...</div>
-            </div>
-        </div>
+    <!-- MIDDLE BENTO ROW: TREND CHART + MINT GREEN HIGHLIGHT CARD -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- Top Losers -->
-        <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-sm">
-            <div class="p-4 bg-red-950/20 border-b border-slate-700 flex items-center justify-between">
-                <h3 class="font-bold text-white flex items-center gap-2 text-sm">
-                    <span class="text-red-400">▼</span> Top Daily Losers
-                </h3>
-                <span class="text-xs text-red-400 font-semibold">24h Loss</span>
-            </div>
-            <div class="divide-y divide-slate-700/50" id="top-losers-list">
-                <div class="p-4 text-center text-sm text-gray-400">Loading movers...</div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- High-Conviction NGX Investment Screener -->
-<div id="opportunity-radar-section" class="mb-14">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-        <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-900/40 border border-blue-700/60 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-2">
-                <span>🏛️</span> Institutional Equity Screener
-            </div>
-            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
-                <span>🎯</span> High-Conviction NGX Investment Picks
-            </h2>
-            <p class="text-sm text-gray-400">
-                Continuous AI scan across 80+ Nigerian listings evaluating valuation discounts, dividend yields, and business moats — ready to research and buy on Bamboo.
-            </p>
-        </div>
-        <div class="flex items-center gap-2.5">
-            <button id="rescan-radar-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                <span id="rescan-spinner" class="hidden animate-spin">🔄</span>
-                <span id="rescan-label">⚡ Rescan Equities</span>
-            </button>
-            <button id="email-radar-direct-btn" class="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-blue-900/30">
-                <span>📧</span> Send Top Picks to Email
-            </button>
-        </div>
-    </div>
-
-    <!-- Watchlist vs Screener Explanation Banner -->
-    <div class="bg-gradient-to-r from-blue-950/30 via-slate-800/80 to-slate-900 border border-blue-800/40 rounded-xl p-4 mb-6 flex items-start gap-3">
-        <span class="text-xl">💡</span>
-        <div class="text-xs text-gray-300 leading-relaxed">
-            <strong class="text-blue-300">How this differs from your Watchlist:</strong> Your <a href="/watchlist" class="text-blue-400 underline hover:text-blue-300 font-semibold">Watchlist</a> tracks only stocks you manually chosen. This <strong>AI Equity Screener</strong> algorithmically audits the <em>entire Nigerian Exchange</em> to find undervalued compounders and dividend leaders before you execute trades on Bamboo.
-        </div>
-    </div>
-
-    <!-- Dynamic Radar Cards Container -->
-    <div id="radar-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="col-span-full py-8 text-center text-sm text-gray-400 bg-slate-800/50 rounded-xl border border-slate-700/50">
-            <span class="inline-block animate-pulse">📡 Analyzing NGX fundamental valuations & dividend yields...</span>
-        </div>
-    </div>
-</div>
-
-<!-- Popular Stocks Quick Access -->
-<div class="mt-8 mb-16">
-    <div class="flex items-center justify-between mb-6">
-        <div>
-            <h2 class="text-2xl font-bold text-white">Popular Stocks</h2>
-            <p class="text-sm text-gray-400">Quickly analyze high-volume Nigerian market leaders</p>
-        </div>
-        <a href="/compare" class="text-sm text-blue-400 hover:text-blue-300 font-semibold">Compare Side-by-Side →</a>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <a href="/stock/MTN" class="bg-slate-800 rounded-xl p-6 border border-slate-700 hover:border-blue-500 transition-colors shadow-sm hover:shadow-md block group">
-            <div class="flex justify-between items-start">
+        <!-- LEFT (2/3 width): NGX Exchange Momentum & Instant Search (Climate Change Index Style) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm bento-card flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div>
-                    <h3 class="text-xl font-bold text-white group-hover:text-blue-400">MTN Nigeria</h3>
-                    <p class="text-sm text-gray-400 mt-1">MTNN • Telecommunications</p>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">NGX Market Momentum</h2>
+                    <p class="text-xs text-slate-500">Trading volume and exchange velocity across recent sessions</p>
                 </div>
-                <span class="text-xs bg-slate-700 px-2 py-1 rounded text-gray-300 font-mono" id="pop-price-MTNN">₦863.00</span>
+                <!-- Period Selector Pills -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200/60">
+                    <button type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">1D</button>
+                    <button type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">1W</button>
+                    <button type="button" class="px-3 py-1 rounded-lg text-xs font-bold text-white bg-slate-900 shadow-xs">2M ▾</button>
+                    <button type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">1Y</button>
+                </div>
             </div>
-        </a>
 
-        <a href="/stock/DANGCEM" class="bg-slate-800 rounded-xl p-6 border border-slate-700 hover:border-blue-500 transition-colors shadow-sm hover:shadow-md block group">
-            <div class="flex justify-between items-start">
+            <!-- Instant Search Bar Inside Dashboard Card -->
+            <div class="relative mb-4">
+                <div class="relative rounded-xl shadow-xs">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <input type="text" name="q" id="hero-search"
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white focus:ring-1 focus:ring-emerald-600 transition-all"
+                        placeholder="Search Nigerian stocks (e.g. MTN, GTCO, Dangote, Zenith)..."
+                        hx-get="/api/stocks/search"
+                        hx-trigger="keyup changed delay:300ms, search"
+                        hx-target="#hero-search-results">
+                </div>
+                <div id="hero-search-results" class="absolute z-30 w-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden hidden text-left">
+                    <!-- Search Results Injected -->
+                </div>
+            </div>
+
+            <!-- Momentum Bar Chart Canvas -->
+            <div class="h-48 sm:h-56 w-full relative">
+                <canvas id="market-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- RIGHT (1/3 width): Mint Green Hero Highlight Card (like 99,681m TONS in reference) -->
+        <div class="bg-[#d7eee0] rounded-2xl p-6 border border-emerald-200/70 text-[#0d311c] shadow-sm flex flex-col justify-between relative overflow-hidden bento-card">
+            <!-- Background Glow Decor -->
+            <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-950 text-emerald-300 px-2.5 py-0.5 rounded-full">
+                        🌿 Bamboo Bridge
+                    </span>
+                    <span class="text-xs font-bold text-emerald-800">Top AI Pick</span>
+                </div>
+
+                <!-- Big Bold Metric -->
+                <div class="my-2">
+                    <div class="text-3xl sm:text-4xl font-black tracking-tight text-[#0a2616]">GTCO <span class="text-2xl font-mono">₦133.50</span></div>
+                    <div class="flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 mt-1">
+                        <span>↗</span>
+                        <span>+34.2% Estimated 12M Target</span>
+                    </div>
+                </div>
+
+                <!-- 3 Highlight Bullets with Circular Badges (AeuxGlobal style) -->
+                <div class="space-y-3 mt-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-600/15 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
+                            🌿
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-[#0a2616] block">Direct Bamboo Execution</span>
+                            <span class="text-[11px] text-emerald-800">Buy whole or fractional shares in Naira</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-600/15 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
+                            💎
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-[#0a2616] block">High Dividend Yield</span>
+                            <span class="text-[11px] text-emerald-800">8.5%+ annual cash payout champion</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-600/15 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
+                            🛡️
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-[#0a2616] block">Financial Health: 78/100</span>
+                            <span class="text-[11px] text-emerald-800">Safe balance sheet with solid profits</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prominent Bamboo Action Button -->
+            <div class="mt-6 pt-4 border-t border-emerald-300/60">
+                <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer"
+                    class="w-full py-3 bg-[#0d2a19] hover:bg-[#081b10] text-emerald-300 font-bold rounded-xl text-xs text-center transition-all flex items-center justify-center gap-2 shadow-md">
+                    <span>🌿</span>
+                    <span>Trade Shares on Bamboo ↗</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- THIRD BENTO ROW: MARKET LEADERS TABLE + MOVERS RADAR -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- LEFT (2/3 width): Popular Stocks Table (Plastic Recycling by Region Style) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm bento-card overflow-hidden">
+            <div class="flex items-center justify-between mb-5">
                 <div>
-                    <h3 class="text-xl font-bold text-white group-hover:text-blue-400">Dangote Cement</h3>
-                    <p class="text-sm text-gray-400 mt-1">DANGCEM • Industrial</p>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Popular Market Leaders</h3>
+                    <p class="text-xs text-slate-500">Quickly analyze high-volume Nigerian market equities</p>
                 </div>
-                <span class="text-xs bg-slate-700 px-2 py-1 rounded text-gray-300 font-mono" id="pop-price-DANGCEM">₦1,066.70</span>
+                <a href="/compare" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 transition-colors">
+                    Compare Side-by-Side →
+                </a>
             </div>
-        </a>
 
-        <a href="/stock/GTCO" class="bg-slate-800 rounded-xl p-6 border border-slate-700 hover:border-blue-500 transition-colors shadow-sm hover:shadow-md block group">
-            <div class="flex justify-between items-start">
-                <div>
-                    <h3 class="text-xl font-bold text-white group-hover:text-blue-400">GTCO</h3>
-                    <p class="text-sm text-gray-400 mt-1">GTCO • Banking</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                            <th class="pb-3 pl-1">Company</th>
+                            <th class="pb-3 px-3">Sector</th>
+                            <th class="pb-3 px-3">Live Price</th>
+                            <th class="pb-3 px-3">Trend (24h)</th>
+                            <th class="pb-3 px-3">AI Verdict</th>
+                            <th class="pb-3 pr-1 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-xs">
+                        <!-- Row: MTNN -->
+                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                            <td class="py-3.5 pl-1">
+                                <a href="/stock/MTN" class="flex items-center gap-2.5">
+                                    <div class="w-7 h-7 rounded-lg bg-yellow-400/20 text-yellow-800 font-bold flex items-center justify-center text-xs">
+                                        M
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-slate-900 group-hover:text-blue-600 block">MTN Nigeria</span>
+                                        <span class="text-[10px] text-slate-400 font-mono">MTNN</span>
+                                    </div>
+                                </a>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-semibold">ICT</span>
+                            </td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-slate-900" id="pop-price-MTNN">₦863.00</td>
+                            <td class="py-3.5 px-3">
+                                <!-- Mini Sparkline SVG -->
+                                <svg class="w-16 h-5 stroke-emerald-500 fill-none" viewBox="0 0 60 20">
+                                    <path d="M0 14 Q 15 18, 30 10 T 60 4" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-bold px-2 py-0.5 rounded-md text-[10px]">BUY (88%)</span>
+                            </td>
+                            <td class="py-3.5 pr-1 text-right">
+                                <a href="/stock/MTN" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] inline-block transition-colors">
+                                    Analyze →
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Row: Dangote Cement -->
+                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                            <td class="py-3.5 pl-1">
+                                <a href="/stock/DANGCEM" class="flex items-center gap-2.5">
+                                    <div class="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-800 font-bold flex items-center justify-center text-xs">
+                                        D
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-slate-900 group-hover:text-blue-600 block">Dangote Cement</span>
+                                        <span class="text-[10px] text-slate-400 font-mono">DANGCEM</span>
+                                    </div>
+                                </a>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-semibold">Industrial</span>
+                            </td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-slate-900" id="pop-price-DANGCEM">₦1,066.70</td>
+                            <td class="py-3.5 px-3">
+                                <svg class="w-16 h-5 stroke-slate-400 fill-none" viewBox="0 0 60 20">
+                                    <path d="M0 8 Q 20 16, 40 10 T 60 12" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="bg-amber-50 text-amber-700 border border-amber-200/80 font-bold px-2 py-0.5 rounded-md text-[10px]">HOLD (72%)</span>
+                            </td>
+                            <td class="py-3.5 pr-1 text-right">
+                                <a href="/stock/DANGCEM" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] inline-block transition-colors">
+                                    Analyze →
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Row: GTCO -->
+                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                            <td class="py-3.5 pl-1">
+                                <a href="/stock/GTCO" class="flex items-center gap-2.5">
+                                    <div class="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-800 font-bold flex items-center justify-center text-xs">
+                                        G
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-slate-900 group-hover:text-blue-600 block">GTCO</span>
+                                        <span class="text-[10px] text-slate-400 font-mono">GTCO</span>
+                                    </div>
+                                </a>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-semibold">Banking</span>
+                            </td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-slate-900" id="pop-price-GTCO">₦133.50</td>
+                            <td class="py-3.5 px-3">
+                                <svg class="w-16 h-5 stroke-emerald-500 fill-none" viewBox="0 0 60 20">
+                                    <path d="M0 16 Q 20 8, 40 12 T 60 4" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-bold px-2 py-0.5 rounded-md text-[10px]">BUY (91%)</span>
+                            </td>
+                            <td class="py-3.5 pr-1 text-right">
+                                <a href="/stock/GTCO" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] inline-block transition-colors">
+                                    Analyze →
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Row: Zenith Bank -->
+                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                            <td class="py-3.5 pl-1">
+                                <a href="/stock/ZENITHBANK" class="flex items-center gap-2.5">
+                                    <div class="w-7 h-7 rounded-lg bg-red-500/20 text-red-800 font-bold flex items-center justify-center text-xs">
+                                        Z
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-slate-900 group-hover:text-blue-600 block">Zenith Bank</span>
+                                        <span class="text-[10px] text-slate-400 font-mono">ZENITHBANK</span>
+                                    </div>
+                                </a>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-semibold">Banking</span>
+                            </td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-slate-900" id="pop-price-ZENITHBANK">₦134.00</td>
+                            <td class="py-3.5 px-3">
+                                <svg class="w-16 h-5 stroke-emerald-500 fill-none" viewBox="0 0 60 20">
+                                    <path d="M0 15 Q 15 12, 35 8 T 60 5" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-bold px-2 py-0.5 rounded-md text-[10px]">BUY (89%)</span>
+                            </td>
+                            <td class="py-3.5 pr-1 text-right">
+                                <a href="/stock/ZENITHBANK" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] inline-block transition-colors">
+                                    Analyze →
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RIGHT (1/3 width): Dark Movers Radar (Global pollution Map Style) -->
+        <div class="bg-[#0c1611] rounded-2xl p-6 border border-emerald-950/60 text-white shadow-sm flex flex-col justify-between dark-bento-card">
+            <div>
+                <div class="flex items-center justify-between pb-3 border-b border-emerald-950/60 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base text-emerald-400">⚡</span>
+                        <h3 class="text-sm font-bold text-white tracking-tight">Market Movers Radar</h3>
+                    </div>
+                    <span class="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-800/60">Live</span>
                 </div>
-                <span class="text-xs bg-slate-700 px-2 py-1 rounded text-gray-300 font-mono" id="pop-price-GTCO">₦133.50</span>
-            </div>
-        </a>
 
-        <a href="/stock/ZENITHBANK" class="bg-slate-800 rounded-xl p-6 border border-slate-700 hover:border-blue-500 transition-colors shadow-sm hover:shadow-md block group">
-            <div class="flex justify-between items-start">
-                <div>
-                    <h3 class="text-xl font-bold text-white group-hover:text-blue-400">Zenith Bank</h3>
-                    <p class="text-sm text-gray-400 mt-1">ZENITHBANK • Banking</p>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-bold text-emerald-400 mb-2">
+                            <span>▲ Top Daily Gainers</span>
+                            <span>24h Gain</span>
+                        </div>
+                        <div class="divide-y divide-emerald-950/50" id="top-gainers-list">
+                            <!-- Populated dynamically -->
+                            <div class="py-2 text-xs text-gray-500">Loading top gainers...</div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-emerald-950/60">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-rose-400 mb-2">
+                            <span>▼ Top Daily Losers</span>
+                            <span>24h Loss</span>
+                        </div>
+                        <div class="divide-y divide-emerald-950/50" id="top-losers-list">
+                            <!-- Populated dynamically -->
+                            <div class="py-2 text-xs text-gray-500">Loading top losers...</div>
+                        </div>
+                    </div>
                 </div>
-                <span class="text-xs bg-slate-700 px-2 py-1 rounded text-gray-300 font-mono" id="pop-price-ZENITHBANK">₦134.00</span>
             </div>
-        </a>
-    </div>
-<!-- Email Investment Alerts Card -->
-<div class="mb-16 bg-gradient-to-r from-blue-950/40 via-slate-800 to-indigo-950/40 rounded-2xl p-8 border border-blue-900/40 shadow-xl text-center md:text-left">
-    <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
-        <div class="max-w-xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-900/40 border border-blue-700/60 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-2">
-                <span>📧</span> 24/7 AI Investment Alerts
+
+            <div class="mt-4 pt-3 border-t border-emerald-950/60 text-[10px] text-gray-500 text-center">
+                Updates every session from NGN Market Feed
             </div>
-            <h2 class="text-2xl font-extrabold text-white">Subscribe to Daily NGX Investment Alerts</h2>
-            <p class="text-sm text-gray-300 mt-2 leading-relaxed">
-                Stay ahead of the Nigerian market. Google Gemini AI scans 80+ listings for valuation dips, high dividend declarations, and institutional accumulation — delivered directly to your inbox.
-            </p>
         </div>
-        <div class="w-full lg:w-auto">
-            <form id="inline-newsletter-form" class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto lg:mx-0">
-                <input type="email" id="inline-newsletter-email" required placeholder="Enter your email address..." 
-                    class="px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-blue-500 w-full sm:w-64">
-                <button type="submit" id="inline-newsletter-btn" 
-                    class="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <span>✓</span> Subscribe
-                </button>
-            </form>
-            <div id="inline-newsletter-msg" class="text-xs mt-2.5 hidden text-left py-1 px-2.5 rounded-lg"></div>
-        </div>
-    </div>
-</div>
 
-<!-- How It Works -->
-<div class="mb-12">
-    <h2 class="text-3xl font-bold text-white mb-10 text-center">How It Works</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-        <div class="bg-slate-800/50 p-6 rounded-xl border border-slate-700/50">
-            <div class="bg-blue-900/50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-400 text-2xl font-bold">1</div>
-            <h3 class="text-xl font-semibold text-white mb-2">Search</h3>
-            <p class="text-gray-400">Find any listed company on the Nigerian Stock Exchange using live NGN Market search.</p>
-        </div>
-        <div class="bg-slate-800/50 p-6 rounded-xl border border-slate-700/50">
-            <div class="bg-blue-900/50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-400 text-2xl font-bold">2</div>
-            <h3 class="text-xl font-semibold text-white mb-2">Analyze</h3>
-            <p class="text-gray-400">Our engine calculates real RSI, MACD, Moving Averages, and evaluates P/E & dividend fundamentals.</p>
-        </div>
-        <div class="bg-slate-800/50 p-6 rounded-xl border border-slate-700/50">
-            <div class="bg-blue-900/50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-400 text-2xl font-bold">3</div>
-            <h3 class="text-xl font-semibold text-white mb-2">Decide & Invest</h3>
-            <p class="text-gray-400">Review the AI verdict, dividend yield, and fair value target before executing your investment seamlessly on Bamboo.</p>
-        </div>
     </div>
-</div>
 
-<!-- Bamboo Quick Access Banner -->
-<div class="mb-14 bg-gradient-to-r from-emerald-950/40 via-slate-800 to-slate-900 rounded-2xl p-6 border border-emerald-800/40 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
-    <div class="flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-900/60 border border-emerald-600/50 flex items-center justify-center text-3xl shadow-lg shrink-0">
-            🌿
-        </div>
-        <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-800 inline-block mb-1">
-                Brokerage Bridge
-            </span>
-            <h3 class="text-xl font-extrabold text-white">Execute Your Nigerian Stock Trades on Bamboo</h3>
-            <p class="text-xs text-gray-300 mt-1 leading-relaxed">
-                Found a high-conviction dividend champion or undervalued stock on NGX Analyst? Jump straight into Bamboo to fund and buy Nigerian equities in minutes.
-            </p>
+    <!-- FOURTH BENTO ROW: EMAIL INVESTMENT ALERTS CARD -->
+    <div class="bg-gradient-to-r from-emerald-950/30 via-slate-900 to-[#0c1611] text-white rounded-2xl p-6 sm:p-8 border border-emerald-900/40 shadow-xl bento-card">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div class="max-w-xl text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-700/60 text-emerald-400 text-[11px] font-bold uppercase tracking-wider mb-2">
+                    <span>📧</span> 24/7 AI Investment Alerts
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white">Subscribe to Daily NGX Investment Alerts</h2>
+                <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+                    Stay ahead of the Nigerian market. Google Gemini AI scans 80+ listings for valuation dips, high dividend declarations, and institutional accumulation — delivered directly to your inbox.
+                </p>
+            </div>
+            <div class="w-full lg:w-auto">
+                <form id="inline-newsletter-form" class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto lg:mx-0">
+                    <input type="email" id="inline-newsletter-email" required placeholder="Enter your email address..." 
+                        class="px-4 py-3 bg-[#0a120e] border border-emerald-950 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500 w-full sm:w-64">
+                    <button type="submit" id="inline-newsletter-btn" 
+                        class="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        <span>✓</span> Subscribe
+                    </button>
+                </form>
+                <div id="inline-newsletter-msg" class="text-xs mt-2.5 hidden text-left py-1.5 px-3 rounded-lg"></div>
+            </div>
         </div>
     </div>
-    <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" 
-        class="w-full md:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 whitespace-nowrap">
-        <span>🌿</span> Open Bamboo Web App ↗
-    </a>
+
+    <!-- FIFTH BENTO ROW: HOW IT WORKS (1-2-3) -->
+    <div>
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">How It Works</h3>
+            <span class="text-xs text-slate-500">3-Step Smart Investing on Bamboo</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm bento-card">
+                <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-800 text-sm mb-3">1</div>
+                <h4 class="text-sm font-bold text-slate-900 mb-1">Search</h4>
+                <p class="text-xs text-slate-500 leading-relaxed">Find any listed company on the Nigerian Stock Exchange using live NGN Market search.</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm bento-card">
+                <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-800 text-sm mb-3">2</div>
+                <h4 class="text-sm font-bold text-slate-900 mb-1">Analyze</h4>
+                <p class="text-xs text-slate-500 leading-relaxed">Our engine calculates real RSI, MACD, Moving Averages, and evaluates P/E & dividend fundamentals.</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm bento-card">
+                <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-800 text-sm mb-3">3</div>
+                <h4 class="text-sm font-bold text-slate-900 mb-1">Decide & Invest</h4>
+                <p class="text-xs text-slate-500 leading-relaxed">Review the AI verdict, dividend yield, and fair value target before executing your investment seamlessly on Bamboo.</p>
+            </div>
+        </div>
+    </div>
+
 </div>
 {% endblock %}

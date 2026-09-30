@@ -51,6 +51,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // 2. Check if we are on the Home Page (Market Pulse & Opportunity Radar)
     if (document.getElementById("market-pulse-section")) {
         fetchMarketPulse();
+        initMarketTrendChart();
     }
     if (document.getElementById("opportunity-radar-section")) {
         initOpportunityRadar();
@@ -86,6 +87,74 @@ document.addEventListener("DOMContentLoaded", function() {
     // 9. Initialize Homepage Inline Newsletter Form
     initInlineNewsletter();
 });
+
+// ==========================================
+// HOME PAGE: AEUXGLOBAL MOMENTUM BAR CHART
+// ==========================================
+function initMarketTrendChart() {
+    const canvas = document.getElementById("market-trend-chart");
+    if (!canvas) return;
+
+    // 24 session volume & momentum bars (AeuxGlobal Climate Change Index style)
+    const labels = ["W1", "", "", "W2", "", "", "W3", "", "", "W4", "", "", "W5", "", "", "W6", "", "", "W7", "", "", "W8", "", "Now"];
+    const values = [35, 42, 38, 62, 40, 75, 48, 52, 46, 88, 70, 58, 64, 60, 48, 54, 42, 44, 62, 58, 50, 68, 74, 82];
+    
+    // Grey historical bars leading into glowing emerald active bars
+    const colors = values.map((v, i) => {
+        if (i < 9) return '#cbd5e1'; // soft slate
+        if (i === 9) return '#047857'; // highlight dark green
+        return '#10b981'; // vibrant emerald green
+    });
+
+    try {
+        new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: colors,
+                    borderRadius: 4,
+                    borderSkipped: false,
+                    barThickness: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0c1611',
+                        titleColor: '#9ca3af',
+                        bodyColor: '#34d399',
+                        borderColor: '#065f46',
+                        borderWidth: 1,
+                        padding: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: (ctx) => `NGX Volume Momentum: ${ctx.raw}k Deals`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#9ca3af', font: { size: 10, family: 'Plus Jakarta Sans' } }
+                    },
+                    y: {
+                        grid: { color: '#f1f5f9', drawBorder: false },
+                        ticks: { color: '#9ca3af', font: { size: 10, family: 'Plus Jakarta Sans' }, stepSize: 25 },
+                        max: 100,
+                        min: 0
+                    }
+                }
+            }
+        });
+    } catch (e) {
+        console.warn("Could not init market trend chart:", e);
+    }
+}
 
 // ==========================================
 // HOME PAGE: NGX LIVE MARKET PULSE
