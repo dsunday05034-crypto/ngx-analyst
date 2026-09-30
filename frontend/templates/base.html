@@ -175,8 +175,8 @@
                                 </span>
                             </div>
                         </div>
-                        <button id="logout-btn" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded hover:bg-rose-950/40 transition-colors">
-                            Exit
+                        <button id="logout-btn" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded hover:bg-rose-950/40 transition-colors font-medium">
+                            Log out
                         </button>
                     </div>
                 </div>
@@ -311,6 +311,20 @@
                     </div>
                     <span class="text-xs text-gray-500">→</span>
                 </button>
+                <div id="user-profile-badge-mobile" class="hidden items-center justify-between p-2 rounded-xl bg-[#121c16] border border-emerald-900/40">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-xs shrink-0">
+                            👤
+                        </div>
+                        <div class="min-w-0">
+                            <span id="user-email-display-mobile" class="text-xs font-bold text-white truncate block"></span>
+                            <span class="text-[10px] text-emerald-400">Active Investor</span>
+                        </div>
+                    </div>
+                    <button id="logout-mobile-btn" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded hover:bg-rose-950/40 transition-colors font-medium">
+                        Log out
+                    </button>
+                </div>
             </div>
         </div>
     </div>

@@ -1787,8 +1787,12 @@ function initSupabaseAuth() {
     const submitLabel = document.getElementById("auth-submit-label");
     const submitSpinner = document.getElementById("auth-submit-spinner");
     const profileBadge = document.getElementById("user-profile-badge");
+    const profileBadgeMobile = document.getElementById("user-profile-badge-mobile");
     const emailDisplay = document.getElementById("user-email-display");
+    const emailDisplayMobile = document.getElementById("user-email-display-mobile");
     const logoutBtn = document.getElementById("logout-btn");
+    const logoutMobileBtn = document.getElementById("logout-mobile-btn");
+    const openBtnMobile = document.getElementById("open-auth-modal-mobile-btn");
     const togglePwdBtn = document.getElementById("toggle-password-visibility-btn");
     const eyeIcon = document.getElementById("eye-icon");
 
@@ -1916,11 +1920,18 @@ function initSupabaseAuth() {
             window.currentUserToken = session.access_token;
 
             if (openBtn) openBtn.classList.add("hidden");
+            if (openBtnMobile) openBtnMobile.classList.add("hidden");
+
             if (profileBadge) {
                 profileBadge.classList.remove("hidden");
                 profileBadge.classList.add("flex");
             }
+            if (profileBadgeMobile) {
+                profileBadgeMobile.classList.remove("hidden");
+                profileBadgeMobile.classList.add("flex");
+            }
             if (emailDisplay) emailDisplay.textContent = session.user.email;
+            if (emailDisplayMobile) emailDisplayMobile.textContent = session.user.email;
 
             // Pre-fill email alert input
             const alertEmail = document.getElementById("alert-email-input");
@@ -1934,11 +1945,18 @@ function initSupabaseAuth() {
             window.currentUserToken = null;
 
             if (openBtn) openBtn.classList.remove("hidden");
+            if (openBtnMobile) openBtnMobile.classList.remove("hidden");
+
             if (profileBadge) {
                 profileBadge.classList.add("hidden");
                 profileBadge.classList.remove("flex");
             }
+            if (profileBadgeMobile) {
+                profileBadgeMobile.classList.add("hidden");
+                profileBadgeMobile.classList.remove("flex");
+            }
             if (emailDisplay) emailDisplay.textContent = "";
+            if (emailDisplayMobile) emailDisplayMobile.textContent = "";
 
             if (document.getElementById("portfolio-table-body")) loadPortfolio();
             if (document.getElementById("watchlist-table-body")) loadWatchlist();
@@ -2000,10 +2018,12 @@ function initSupabaseAuth() {
     });
 
     // Logout
-    logoutBtn?.addEventListener("click", async () => {
+    async function handleLogout() {
         await supabaseClient.auth.signOut();
         showGlobalToast("Logged out successfully.");
-    });
+    }
+    logoutBtn?.addEventListener("click", handleLogout);
+    logoutMobileBtn?.addEventListener("click", handleLogout);
 }
 
 // ==========================================
