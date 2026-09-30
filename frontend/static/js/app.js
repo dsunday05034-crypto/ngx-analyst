@@ -82,6 +82,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // 8. Initialize Stocks Made Simple & Beginner Guide Modals
     initBeginnerGuideModals();
+
+    // 9. Initialize Homepage Inline Newsletter Form
+    initInlineNewsletter();
 });
 
 // ==========================================
@@ -1598,18 +1601,44 @@ async function initOpportunityRadar() {
     }
 
     if (emailDirectBtn) {
-        emailDirectBtn.addEventListener("click", () => {
-            const modal = document.getElementById("email-alerts-modal");
-            const input = document.getElementById("alert-email-input");
-            if (modal) modal.classList.remove("hidden");
-            if (input) {
-                if (!input.value && window.currentUser && window.currentUser.email) {
-                    input.value = window.currentUser.email;
+        emailDirectBtn.addEventListener("click", async () => {
+            const email = (window.currentUser && window.currentUser.email) || (localStorage.getItem("ngx_subscribed_email") || "").trim();
+            if (!email) {
+                // If email unknown, open modal and focus on Top Stock Picks action
+                const modal = document.getElementById("email-alerts-modal");
+                const input = document.getElementById("alert-email-input");
+                const status = document.getElementById("email-status-message");
+                if (modal) modal.classList.remove("hidden");
+                if (status) {
+                    status.className = "text-xs py-2 px-3 rounded-lg bg-indigo-950/80 text-indigo-300 border border-indigo-800 block";
+                    status.textContent = "Enter your email address and click 'Top Stock Picks' to dispatch the report.";
                 }
-                if (typeof window.checkAlertEmailSubscribed === "function") {
-                    window.checkAlertEmailSubscribed(input.value.trim());
+                if (input) input.focus();
+                return;
+            }
+
+            // Directly send top stock picks to user's email!
+            emailDirectBtn.disabled = true;
+            const originalHTML = emailDirectBtn.innerHTML;
+            emailDirectBtn.innerHTML = `<span>⏳</span> Sending Top Picks...`;
+
+            try {
+                const res = await fetch("/api/email/send-opportunity-alert", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showGlobalToast(`🚀 High-conviction Top Picks report dispatched to ${email}!`);
+                } else {
+                    showGlobalToast(data.detail || "Could not dispatch report.", "error");
                 }
-                input.focus();
+            } catch (err) {
+                showGlobalToast("Network error dispatching top picks.", "error");
+            } finally {
+                emailDirectBtn.disabled = false;
+                emailDirectBtn.innerHTML = originalHTML;
             }
         });
     }
@@ -2071,6 +2100,91 @@ function initBeginnerGuideModals() {
     // Any button with .open-guide-trigger
     document.querySelectorAll(".open-guide-trigger").forEach(btn => {
         btn.addEventListener("click", showGuideModal);
+    });
+}
+
+// ==========================================
+// INLINE HOMEPAGE NEWSLETTER SUBSCRIPTION
+// ==========================================
+function initInlineNewsletter() {
+    const form = document.getElementById("inline-newsletter-form");
+    const input = document.getElementById("inline-newsletter-email");
+    const btn = document.getElementById("inline-newsletter-btn");
+    const msg = document.getElementById("inline-newsletter-msg");
+
+    if (!form || !input || !btn) return;
+
+    function setSubscribed() {
+        btn.innerHTML = "<span>✓</span> Subscribed";
+        btn.disabled = true;
+        btn.className = "px-5 py-3 bg-emerald-800 text-emerald-200 font-bold rounded-xl text-sm cursor-default opacity-80 flex items-center justify-center gap-1.5 whitespace-nowrap";
+    }
+
+    function resetSubscribed() {
+        btn.innerHTML = "<span>✓</span> Subscribe";
+        btn.disabled = false;
+        btn.className = "px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap";
+    }
+
+    const saved = (localStorage.getItem("ngx_subscribed_email") || "").toLowerCase().trim();
+    if (saved) {
+        input.value = saved;
+        setSubscribed();
+    } else if (window.currentUser && window.currentUser.email) {
+        input.value = window.currentUser.email;
+    }
+
+    input.addEventListener("input", (e) => {
+        const val = e.target.value.toLowerCase().trim();
+        const currentSaved = (localStorage.getItem("ngx_subscribed_email") || "").toLowerCase().trim();
+        if (currentSaved && val === currentSaved) {
+            setSubscribed();
+        } else {
+            resetSubscribed();
+            if (msg) msg.classList.add("hidden");
+        }
+    });
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = input.value.trim();
+        if (!email || !email.includes("@")) {
+            alert("Please enter a valid email address.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<span>⏳</span> Subscribing...`;
+
+        try {
+            const res = await fetch("/api/email/subscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                localStorage.setItem("ngx_subscribed_email", email.toLowerCase().trim());
+                setSubscribed();
+                if (msg) {
+                    msg.className = "text-xs mt-2.5 py-1.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block text-left";
+                    msg.textContent = `✓ Subscribed ${email}! Daily AI investment alerts will arrive in your inbox.`;
+                }
+                showGlobalToast(`✓ Successfully subscribed ${email} to NGX alerts!`);
+            } else {
+                resetSubscribed();
+                if (msg) {
+                    msg.className = "text-xs mt-2.5 py-1.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block text-left";
+                    msg.textContent = data.detail || "Subscription failed. Please check email.";
+                }
+            }
+        } catch (err) {
+            resetSubscribed();
+            if (msg) {
+                msg.className = "text-xs mt-2.5 py-1.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block text-left";
+                msg.textContent = "Network error. Please try again.";
+            }
+        }
     });
 }
 
