@@ -1078,17 +1078,53 @@ function initEmailAlertsModal() {
     const openBtn = document.getElementById("open-email-modal-btn");
     const closeBtn = document.getElementById("close-email-modal-btn");
     const form = document.getElementById("email-alert-form");
+    const subscribeBtn = document.getElementById("subscribe-email-btn");
     const sendNowBtn = document.getElementById("send-now-email-btn");
     const emailInput = document.getElementById("alert-email-input");
     const statusMsg = document.getElementById("email-status-message");
     const previewContainer = document.getElementById("email-preview-container");
     const previewBody = document.getElementById("email-preview-body");
 
+    function setSubscribedState() {
+        if (!subscribeBtn) return;
+        subscribeBtn.innerHTML = "<span>✓</span> Subscribed";
+        subscribeBtn.disabled = true;
+        subscribeBtn.className = "flex-1 py-2.5 bg-emerald-800 text-emerald-200 font-bold rounded-lg text-xs cursor-default opacity-80 flex items-center justify-center gap-1.5";
+    }
+
+    function resetSubscribedState() {
+        if (!subscribeBtn) return;
+        subscribeBtn.innerHTML = "<span>✓</span> Subscribe";
+        subscribeBtn.disabled = false;
+        subscribeBtn.className = "flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5";
+    }
+
+    function checkSubscribed(email) {
+        if (!email) {
+            resetSubscribedState();
+            return;
+        }
+        const saved = (localStorage.getItem("ngx_subscribed_email") || "").toLowerCase().trim();
+        if (saved && saved === email.toLowerCase().trim()) {
+            setSubscribedState();
+        } else {
+            resetSubscribedState();
+        }
+    }
+
+    window.checkAlertEmailSubscribed = checkSubscribed;
+
     if (openBtn && modal) {
         openBtn.addEventListener("click", () => {
             modal.classList.remove("hidden");
             if (statusMsg) statusMsg.classList.add("hidden");
-            emailInput?.focus();
+            if (emailInput) {
+                if (!emailInput.value && window.currentUser && window.currentUser.email) {
+                    emailInput.value = window.currentUser.email;
+                }
+                checkSubscribed(emailInput.value.trim());
+                emailInput?.focus();
+            }
         });
     }
     if (closeBtn && modal) {
@@ -1098,6 +1134,11 @@ function initEmailAlertsModal() {
     // Modal background close
     modal?.addEventListener("click", (e) => {
         if (e.target === modal) modal.classList.add("hidden");
+    });
+
+    // Reactively check subscription status as email changes
+    emailInput?.addEventListener("input", (e) => {
+        checkSubscribed(e.target.value.trim());
     });
 
     // Subscribe Form
@@ -1120,6 +1161,8 @@ function initEmailAlertsModal() {
                 if (res.ok) {
                     statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block";
                     statusMsg.textContent = `✓ Subscribed ${email}! You will receive daily AI investment alerts.`;
+                    localStorage.setItem("ngx_subscribed_email", email.toLowerCase().trim());
+                    setSubscribedState();
                 } else {
                     statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
                     statusMsg.textContent = data.detail || "Failed to subscribe. Please verify email format.";
@@ -1497,7 +1540,15 @@ async function initOpportunityRadar() {
             const modal = document.getElementById("email-alerts-modal");
             const input = document.getElementById("alert-email-input");
             if (modal) modal.classList.remove("hidden");
-            if (input) input.focus();
+            if (input) {
+                if (!input.value && window.currentUser && window.currentUser.email) {
+                    input.value = window.currentUser.email;
+                }
+                if (typeof window.checkAlertEmailSubscribed === "function") {
+                    window.checkAlertEmailSubscribed(input.value.trim());
+                }
+                input.focus();
+            }
         });
     }
 
@@ -1508,7 +1559,15 @@ window.triggerBreakoutEmailModal = function(ticker) {
     const modal = document.getElementById("email-alerts-modal");
     const input = document.getElementById("alert-email-input");
     if (modal) modal.classList.remove("hidden");
-    if (input) input.focus();
+    if (input) {
+        if (!input.value && window.currentUser && window.currentUser.email) {
+            input.value = window.currentUser.email;
+        }
+        if (typeof window.checkAlertEmailSubscribed === "function") {
+            window.checkAlertEmailSubscribed(input.value.trim());
+        }
+        input.focus();
+    }
 };
 
 // ==========================================
