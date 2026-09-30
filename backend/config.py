@@ -15,7 +15,7 @@ class Settings:
     SUPABASE_ANON_KEY: str = os.getenv("SUPABASE_ANON_KEY", "")
     
     # Autonomous Cron Secret
-    CRON_SECRET: str = os.getenv("CRON_SECRET", "ngx_analyst_secret_cron_token_2026")
+    CRON_SECRET: str = os.getenv("CRON_SECRET", "")
 
     @property
     def USE_MOCK_DATA(self) -> bool:

@@ -79,7 +79,7 @@ async def send_opportunity_alert(request: Request, payload: OpportunityAlertPayl
 async def cron_scan_and_alert(request: Request, key: Optional[str] = None) -> Dict[str, Any]:
     """Autonomous 24/7 Cloud Trigger: Scans NGX and dispatches breakout alerts to all active subscribers."""
     provided_key = request.headers.get("X-Cron-Key") or key
-    if provided_key != settings.CRON_SECRET:
+    if not settings.CRON_SECRET or provided_key != settings.CRON_SECRET:
         raise HTTPException(status_code=403, detail="Unauthorized cron trigger. Provide valid X-Cron-Key.")
 
     # 1. Scan market
