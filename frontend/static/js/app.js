@@ -957,7 +957,7 @@ async function loadPortfolio() {
         const pnl = s.total_pnl || 0;
         const pnlPct = s.total_pnl_percent || 0;
 
-        pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${formatNaira(pnl)}`;
+        pnlEl.textContent = `${pnl >= 0 ? '+ ' : '- '}${formatNaira(Math.abs(pnl))}`;
         pnlEl.className = `text-2xl font-extrabold font-mono ${pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
 
         pnlPctEl.textContent = `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`;
@@ -995,7 +995,7 @@ async function loadPortfolio() {
                 <td class="py-3.5 px-4 text-right font-mono font-black text-slate-900 text-sm">${formatNaira(h.current_value)}</td>
                 <td class="py-3.5 px-4 text-right">
                     <span class="font-mono font-black text-sm block ${h.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
-                        ${h.pnl >= 0 ? '+' : ''}${formatNaira(h.pnl)}
+                        ${h.pnl >= 0 ? '+ ' : '- '}${formatNaira(Math.abs(h.pnl))}
                     </span>
                     <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full inline-block mt-0.5 ${h.pnl >= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
                         ${h.pnl >= 0 ? '+' : ''}${Number(h.pnl_percent).toFixed(2)}%
