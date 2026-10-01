@@ -967,11 +967,15 @@ async function loadPortfolio() {
 
         const holdings = data.holdings || [];
         if (!holdings.length) {
+            const scrollWrapper = tbody.closest('.overflow-x-auto');
+            if (scrollWrapper) scrollWrapper.scrollLeft = 0;
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="py-12 text-center text-slate-400">
-                        <p class="text-base font-bold text-slate-700 mb-1">No stock positions logged yet</p>
-                        <p class="text-xs text-slate-500 mb-4">Click "Log New Position" above to add stocks like MTN, Dangote Cement, or GTCO.</p>
+                    <td colspan="7" class="py-12 px-4 text-center text-slate-400">
+                        <div class="max-w-md mx-auto">
+                            <p class="text-base font-bold text-slate-700 mb-1">No stock positions logged yet</p>
+                            <p class="text-xs text-slate-500 mb-4">Click "Log New Position" above to add stocks like MTN, Dangote Cement, or GTCO.</p>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -1292,11 +1296,15 @@ async function loadWatchlist() {
         if (countEl) countEl.textContent = list.length;
 
         if (!list.length) {
+            const scrollWrapper = tbody.closest('.overflow-x-auto');
+            if (scrollWrapper) scrollWrapper.scrollLeft = 0;
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="py-12 text-center text-slate-400">
-                        <p class="text-base font-bold text-slate-700 mb-1">Your watchlist is empty</p>
-                        <p class="text-xs text-slate-500">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
+                    <td colspan="7" class="py-12 px-4 text-center text-slate-400">
+                        <div class="max-w-md mx-auto">
+                            <p class="text-base font-bold text-slate-700 mb-1">Your watchlist is empty</p>
+                            <p class="text-xs text-slate-500">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
+                        </div>
                     </td>
                 </tr>
             `;
