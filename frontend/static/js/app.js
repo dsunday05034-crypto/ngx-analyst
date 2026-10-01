@@ -198,9 +198,29 @@ async function fetchMarketPulse() {
         // Populate Breadth
         const advVal = document.getElementById("adv-val");
         const decVal = document.getElementById("dec-val");
+        const breadthSub = document.getElementById("breadth-subtitle");
+        const ratioEl = document.getElementById("breadth-ratio-bar");
         if (advVal && snap.advancers !== undefined) {
-            advVal.textContent = `↑ ${snap.advancers} Advancers`;
-            decVal.textContent = `↓ ${snap.decliners} Decliners`;
+            const adv = Number(snap.advancers) || 0;
+            const dec = Number(snap.decliners) || 0;
+            advVal.textContent = `↑ ${adv} Advancers`;
+            decVal.textContent = `↓ ${dec} Decliners`;
+
+            if (adv === 0 && dec === 0) {
+                if (breadthSub) breadthSub.textContent = "Market closed (holiday / weekend)";
+                if (ratioEl) ratioEl.innerHTML = `<div class="bg-slate-300 h-full w-full"></div>`;
+            } else {
+                if (breadthSub) breadthSub.textContent = adv >= dec ? "Bullish session • Buyers in control" : "Cautious session • Sellers active";
+                if (ratioEl) {
+                    const total = adv + dec;
+                    const advPct = Math.round((adv / total) * 100);
+                    const decPct = 100 - advPct;
+                    ratioEl.innerHTML = `
+                        <div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${advPct}%"></div>
+                        <div class="bg-rose-400 h-full transition-all duration-500" style="width: ${decPct}%"></div>
+                    `;
+                }
+            }
         }
 
         // Populate Top Gainers
