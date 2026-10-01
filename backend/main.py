@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -40,6 +40,12 @@ templates = Jinja2Templates(directory=templates_dir)
 templates.env.globals["supabase_url"] = settings.SUPABASE_URL
 templates.env.globals["supabase_anon_key"] = settings.SUPABASE_ANON_KEY
 
+# Healthcheck for Render & Cloudflare monitors
+@app.get("/healthz")
+@app.head("/healthz")
+async def health_check():
+    return {"status": "ok"}
+
 # Routers
 app.include_router(stocks.router, prefix="/api/stocks", tags=["stocks"])
 app.include_router(analysis.router, prefix="/api/analyze", tags=["analysis"])
@@ -48,6 +54,10 @@ app.include_router(watchlist.router, prefix="/api/watchlist", tags=["watchlist"]
 app.include_router(email.router, prefix="/api/email", tags=["email"])
 
 # Web UI Routes
+@app.head("/")
+async def head_root():
+    return Response(status_code=200)
+
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
     return FileResponse(os.path.join(static_dir, "favicon.ico"))
