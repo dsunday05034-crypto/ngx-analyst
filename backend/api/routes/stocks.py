@@ -38,7 +38,7 @@ async def get_market_overview() -> Dict[str, Any]:
 
 @router.get("/compare/data")
 async def compare_stocks(tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
-    ticker_list = [t.strip().upper() for t in tickers.split(",") if t.strip()][:3]
+    ticker_list = [t.strip().upper() for t in tickers.split(",") if t.strip()][:4]
     results = []
 
     for t in ticker_list:
@@ -71,6 +71,78 @@ async def compare_stocks(tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
         })
 
     return {"comparison": results}
+
+@router.get("/targets-advisor/{ticker}")
+async def get_targets_advisor(ticker: str) -> Dict[str, Any]:
+    """
+    Calculates realistic target (resistance) and dip (support) alert suggestions
+    based on real market findings: live quote, 52-week channel, Bollinger Bands, and moving averages.
+    """
+    ticker = ticker.strip().upper()
+    price_info = await data_service.get_stock_price(ticker)
+    if not price_info or not price_info.get("price"):
+        raise HTTPException(status_code=404, detail=f"Stock data not found for {ticker}")
+
+    current_price = float(price_info.get("price", 0))
+    info = await data_service.get_company_info(ticker) or {}
+
+    # Extract technical indicators from historical OHLCV
+    try:
+        hist = await data_service.get_historical_data(ticker)
+        tech = tech_analyzer.get_full_analysis(hist)
+    except Exception:
+        tech = {}
+
+    bb = tech.get("bollinger_bands", {})
+    bb_upper = bb.get("upper")
+    bb_lower = bb.get("lower")
+    ma = tech.get("moving_averages", {})
+    sma50 = ma.get("sma50")
+
+    # 1. Target Alert (Resistance / Profit-Taking / Breakout level)
+    # Check if Upper Bollinger Band is within a realistic 4% to 28% upside band
+    if bb_upper and (current_price * 1.04 <= bb_upper <= current_price * 1.28):
+        target_price = round(bb_upper, 2)
+        target_pct = round(((target_price - current_price) / current_price) * 100, 1)
+        target_reason = f"Upper Bollinger volatility resistance band (+{target_pct}%)"
+    else:
+        target_price = round(current_price * 1.15, 2)
+        target_pct = 15.0
+        target_reason = "Standard +15.0% medium-term fair value resistance channel"
+
+    # 2. Dip Alert (Support / Key Value Entry level)
+    # Check if Lower Bollinger Band is within 4% to 22% downside support
+    if bb_lower and (current_price * 0.78 <= bb_lower <= current_price * 0.96):
+        dip_price = round(bb_lower, 2)
+        dip_pct = round(((dip_price - current_price) / current_price) * 100, 1)
+        dip_reason = f"Lower Bollinger band technical support level ({dip_pct}%)"
+    elif sma50 and (current_price * 0.82 <= sma50 <= current_price * 0.97):
+        dip_price = round(sma50, 2)
+        dip_pct = round(((dip_price - current_price) / current_price) * 100, 1)
+        dip_reason = f"50-day moving average institutional support line ({dip_pct}%)"
+    else:
+        dip_price = round(current_price * 0.915, 2)
+        dip_pct = -8.5
+        dip_reason = "Standard -8.5% pullback & value accumulation support level"
+
+    return {
+        "ticker": ticker,
+        "name": info.get("name", ticker),
+        "current_price": current_price,
+        "change": price_info.get("change", 0),
+        "target_alert": {
+            "price": target_price,
+            "percent": target_pct,
+            "reason": target_reason,
+            "type": "resistance"
+        },
+        "dip_alert": {
+            "price": dip_price,
+            "percent": dip_pct,
+            "reason": dip_reason,
+            "type": "support"
+        }
+    }
 
 @router.get("/{ticker}")
 async def get_stock(ticker: str) -> Dict[str, Any]:

@@ -61,7 +61,7 @@ async def stock_page(request: Request, ticker: str):
     return templates.TemplateResponse("analysis.html", {"request": request, "ticker": ticker.upper()})
 
 @app.get("/compare")
-async def compare_page(request: Request, tickers: str = "MTN,DANGCEM"):
+async def compare_page(request: Request, tickers: str = ""):
     return templates.TemplateResponse("compare.html", {"request": request, "tickers": tickers})
 
 @app.get("/portfolio")

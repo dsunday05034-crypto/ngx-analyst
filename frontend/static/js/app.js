@@ -658,6 +658,7 @@ function applyMAToggles() {
 function initComparePage() {
     const input = document.getElementById("compare-input");
     const runBtn = document.getElementById("run-compare-btn");
+    const backBtn = document.getElementById("back-to-showdowns-btn");
 
     if (runBtn) {
         runBtn.addEventListener("click", () => {
@@ -666,6 +667,25 @@ function initComparePage() {
         });
     }
 
+    if (input) {
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                const val = input.value.trim();
+                if (val) loadComparison(val);
+            }
+        });
+    }
+
+    // Showdown Cards Click
+    document.querySelectorAll(".showdown-card").forEach(card => {
+        card.addEventListener("click", function() {
+            const tickers = this.getAttribute("data-tickers");
+            if (input) input.value = tickers;
+            loadComparison(tickers);
+        });
+    });
+
+    // Preset Chips Click
     document.querySelectorAll(".preset-btn").forEach(btn => {
         btn.addEventListener("click", function() {
             const tickers = this.getAttribute("data-tickers");
@@ -674,18 +694,52 @@ function initComparePage() {
         });
     });
 
-    const initVal = typeof initialTickers !== 'undefined' && initialTickers ? initialTickers : "MTN,DANGCEM";
-    loadComparison(initVal);
+    // Back to Matchup Showdowns Button
+    if (backBtn) {
+        backBtn.addEventListener("click", () => {
+            const showdowns = document.getElementById("compare-showdowns");
+            const loading = document.getElementById("compare-loading");
+            const content = document.getElementById("compare-content");
+
+            if (showdowns) showdowns.classList.remove("hidden");
+            if (loading) loading.classList.add("hidden");
+            if (content) content.classList.add("hidden");
+            if (input) input.value = "";
+            window.history.pushState({}, '', '/compare');
+        });
+    }
+
+    // Initial load: Only load comparison if initialTickers is non-empty!
+    const initVal = typeof initialTickers !== 'undefined' ? initialTickers.trim() : "";
+    if (initVal) {
+        loadComparison(initVal);
+    } else {
+        const showdowns = document.getElementById("compare-showdowns");
+        const loading = document.getElementById("compare-loading");
+        const content = document.getElementById("compare-content");
+        if (showdowns) showdowns.classList.remove("hidden");
+        if (loading) loading.classList.add("hidden");
+        if (content) content.classList.add("hidden");
+    }
 }
 
 async function loadComparison(tickersStr) {
+    const showdowns = document.getElementById("compare-showdowns");
     const loading = document.getElementById("compare-loading");
     const content = document.getElementById("compare-content");
     const thead = document.querySelector("#compare-content table thead tr");
     const tbody = document.getElementById("compare-table-body");
+    const input = document.getElementById("compare-input");
 
+    if (input) input.value = tickersStr;
+    if (showdowns) showdowns.classList.add("hidden");
     if (loading) loading.classList.remove("hidden");
     if (content) content.classList.add("hidden");
+
+    // Update URL query string smoothly
+    try {
+        window.history.pushState({}, '', `/compare?tickers=${encodeURIComponent(tickersStr)}`);
+    } catch (e) {}
 
     try {
         const res = await fetch(`/api/stocks/compare/data?tickers=${encodeURIComponent(tickersStr)}`);
@@ -694,14 +748,22 @@ async function loadComparison(tickersStr) {
         const list = json.comparison || [];
 
         if (!list.length) {
-            loading.innerHTML = `<p class="text-red-400">No stock data found for ${tickersStr}. Please check tickers.</p>`;
+            loading.innerHTML = `
+                <div class="py-4 text-center">
+                    <p class="text-rose-600 font-bold text-sm">No stock data found for "${tickersStr}".</p>
+                    <p class="text-slate-500 text-xs mt-1">Please verify your stock symbols and try again.</p>
+                    <button onclick="document.getElementById('back-to-showdowns-btn').click()" class="mt-3 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors">
+                        ← Back to Matchup Showdowns
+                    </button>
+                </div>
+            `;
             return;
         }
 
         // Render table headers
         thead.innerHTML = `<th class="py-4 px-6 w-1/4">Metric</th>` + list.map(s => `
             <th class="py-4 px-6 text-center">
-                <a href="/stock/${s.ticker}" class="text-white hover:text-blue-400 font-bold text-base block group">
+                <a href="/stock/${s.ticker}" class="text-white hover:text-emerald-400 font-bold text-base block group">
                     ${s.ticker}
                 </a>
                 <span class="text-xs text-gray-400 block font-normal truncate max-w-[160px] mx-auto">${s.name}</span>
@@ -720,7 +782,7 @@ async function loadComparison(tickersStr) {
             { label: "Dividend Yield", render: s => `<span class="font-mono text-emerald-400">${Number(s.dividend_yield).toFixed(1)}%</span>` },
             { label: "Market Cap", render: s => `<span class="text-xs text-gray-300 font-mono">${formatTrillion(s.market_cap)}</span>` },
             { label: "Sector", render: s => `<span class="text-xs text-gray-400">${s.sector}</span>` },
-            { label: "Action", render: s => `<a href="/stock/${s.ticker}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold underline">Full Deep Dive →</a>` }
+            { label: "Action", render: s => `<a href="/stock/${s.ticker}" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold underline">Full Deep Dive →</a>` }
         ];
 
         tbody.innerHTML = rows.map(r => `
@@ -736,7 +798,14 @@ async function loadComparison(tickersStr) {
     } catch (e) {
         console.error("Comparison load error:", e);
         if (loading) {
-            loading.innerHTML = `<p class="text-red-400">Error loading comparison. Please verify your stock symbols.</p>`;
+            loading.innerHTML = `
+                <div class="py-4 text-center">
+                    <p class="text-rose-600 font-bold text-sm">Error loading comparison. Please verify your stock symbols.</p>
+                    <button onclick="document.getElementById('back-to-showdowns-btn').click()" class="mt-3 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors">
+                        ← Back to Matchup Showdowns
+                    </button>
+                </div>
+            `;
         }
     }
 }
@@ -1032,8 +1101,24 @@ async function runPortfolioAIDiagnosis() {
 function initWatchlistPage() {
     loadWatchlist();
 
-    // Live Ticker Autocomplete for Watchlist
-    setupTickerAutocomplete("watch-ticker", "watch-ticker-suggestions");
+    // Live Ticker Autocomplete for Watchlist with smart targets calculation
+    setupTickerAutocomplete("watch-ticker", "watch-ticker-suggestions", (stock) => {
+        fetchTargetsAdvisor(stock.ticker);
+    });
+
+    const watchInput = document.getElementById("watch-ticker");
+    if (watchInput) {
+        watchInput.addEventListener("change", () => {
+            const val = watchInput.value.trim();
+            if (val.length >= 2) fetchTargetsAdvisor(val);
+        });
+        watchInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                const val = watchInput.value.trim();
+                if (val.length >= 2) fetchTargetsAdvisor(val);
+            }
+        });
+    }
 
     const form = document.getElementById("add-watchlist-form");
     if (form) {
@@ -1051,6 +1136,11 @@ function initWatchlistPage() {
                 });
                 if (res.ok) {
                     form.reset();
+                    const advisor = document.getElementById("watch-advisor-container");
+                    if (advisor) {
+                        advisor.innerHTML = "";
+                        advisor.classList.add("hidden");
+                    }
                     loadWatchlist();
                 } else {
                     alert("Could not add stock to watchlist.");
@@ -1059,6 +1149,133 @@ function initWatchlistPage() {
                 alert("Network error adding to watchlist.");
             }
         });
+    }
+}
+
+async function fetchTargetsAdvisor(ticker) {
+    const container = document.getElementById("watch-advisor-container");
+    if (!container) return;
+
+    ticker = ticker.trim().toUpperCase();
+    if (!ticker) {
+        container.innerHTML = "";
+        container.classList.add("hidden");
+        return;
+    }
+
+    container.classList.remove("hidden");
+    container.innerHTML = `
+        <div class="flex items-center gap-2.5 py-3 px-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-slate-500">
+            <div class="animate-spin rounded-full h-4 w-4 border-2 border-emerald-600 border-t-transparent"></div>
+            <span>Calculating real NGX support & resistance targets for <strong class="text-slate-800 font-mono">${ticker}</strong>...</span>
+        </div>
+    `;
+
+    try {
+        const res = await fetch(`/api/stocks/targets-advisor/${encodeURIComponent(ticker)}`);
+        if (!res.ok) {
+            container.innerHTML = `
+                <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800">
+                    Could not calculate price targets for ${ticker}. Please verify ticker symbol.
+                </div>
+            `;
+            return;
+        }
+
+        const data = await res.json();
+        
+        container.innerHTML = `
+            <div class="bg-gradient-to-r from-emerald-50/60 to-slate-50 border border-emerald-200/80 rounded-2xl p-4 space-y-3 shadow-2xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-emerald-100/80">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-xs font-bold shadow-xs">💡</span>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-xs font-bold text-slate-900">Smart Alert Advisor</h4>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-emerald-100/80 text-emerald-800 rounded-full border border-emerald-200/60">Real NGX Findings</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Current Price: <strong class="font-mono text-slate-900 font-bold">₦${Number(data.current_price).toFixed(2)}</strong> 
+                                (${data.change >= 0 ? '+' : ''}${Number(data.change).toFixed(2)}%) • Support/Resistance based on real volatility bands
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" id="apply-both-advisor-btn" class="self-start sm:self-auto text-xs font-bold text-white bg-[#0c1611] hover:bg-[#16241c] px-3.5 py-1.5 rounded-xl transition-all shadow-2xs flex items-center gap-1.5">
+                        <span>⚡ Apply Both</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Target Alert (Resistance / Fair Value) -->
+                    <button type="button" id="apply-target-advisor-btn" class="p-3 text-left rounded-xl bg-white border border-emerald-200 hover:border-emerald-500 hover:shadow-xs transition-all group flex items-start justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">🎯 Suggested Target Above</span>
+                            <div class="text-base font-extrabold font-mono text-slate-900 group-hover:text-emerald-700 mt-0.5">
+                                ₦${Number(data.target_alert.price).toFixed(2)} 
+                                <span class="text-xs font-semibold text-emerald-600">(+${Number(data.target_alert.percent).toFixed(1)}%)</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-snug">${data.target_alert.reason}</p>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 group-hover:bg-emerald-600 group-hover:text-white transition-colors ml-2 flex-shrink-0">
+                            Apply
+                        </span>
+                    </button>
+
+                    <!-- Dip Alert (Support / Pullback Entry) -->
+                    <button type="button" id="apply-dip-advisor-btn" class="p-3 text-left rounded-xl bg-white border border-rose-200 hover:border-rose-500 hover:shadow-xs transition-all group flex items-start justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider block">📉 Suggested Dip Below</span>
+                            <div class="text-base font-extrabold font-mono text-slate-900 group-hover:text-rose-700 mt-0.5">
+                                ₦${Number(data.dip_alert.price).toFixed(2)} 
+                                <span class="text-xs font-semibold text-rose-600">(${Number(data.dip_alert.percent).toFixed(1)}%)</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-snug">${data.dip_alert.reason}</p>
+                        </div>
+                        <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 group-hover:bg-rose-600 group-hover:text-white transition-colors ml-2 flex-shrink-0">
+                            Apply
+                        </span>
+                    </button>
+                </div>
+            </div>
+        `;
+
+        // Wire click handlers to auto-fill inputs
+        document.getElementById("apply-target-advisor-btn")?.addEventListener("click", () => {
+            const highInput = document.getElementById("watch-target-high");
+            if (highInput) {
+                highInput.value = data.target_alert.price;
+                highInput.classList.add("ring-2", "ring-emerald-500");
+                setTimeout(() => highInput.classList.remove("ring-2", "ring-emerald-500"), 800);
+            }
+        });
+
+        document.getElementById("apply-dip-advisor-btn")?.addEventListener("click", () => {
+            const lowInput = document.getElementById("watch-target-low");
+            if (lowInput) {
+                lowInput.value = data.dip_alert.price;
+                lowInput.classList.add("ring-2", "ring-rose-500");
+                setTimeout(() => lowInput.classList.remove("ring-2", "ring-rose-500"), 800);
+            }
+        });
+
+        document.getElementById("apply-both-advisor-btn")?.addEventListener("click", () => {
+            const highInput = document.getElementById("watch-target-high");
+            const lowInput = document.getElementById("watch-target-low");
+            if (highInput) {
+                highInput.value = data.target_alert.price;
+                highInput.classList.add("ring-2", "ring-emerald-500");
+                setTimeout(() => highInput.classList.remove("ring-2", "ring-emerald-500"), 800);
+            }
+            if (lowInput) {
+                lowInput.value = data.dip_alert.price;
+                lowInput.classList.add("ring-2", "ring-rose-500");
+                setTimeout(() => lowInput.classList.remove("ring-2", "ring-rose-500"), 800);
+            }
+        });
+
+    } catch (e) {
+        console.error("Targets advisor fetch error:", e);
+        container.classList.add("hidden");
     }
 }
 
@@ -1172,19 +1389,19 @@ function setupTickerAutocomplete(inputId, dropdownId, onSelect) {
                 if (!res.ok) return;
                 const items = await res.json();
                 if (!items || !items.length) {
-                    dropdown.innerHTML = `<div class="p-3 text-xs text-gray-400 text-center">No NGX stock matching "${query}"</div>`;
+                    dropdown.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">No NGX stock matching "${query}"</div>`;
                     dropdown.classList.remove("hidden");
                     return;
                 }
 
                 dropdown.innerHTML = items.map(item => `
-                    <div class="p-2.5 hover:bg-slate-800 cursor-pointer flex justify-between items-center transition-colors select-none item-suggestion" 
+                    <div class="p-3 hover:bg-slate-50 cursor-pointer flex justify-between items-center transition-colors select-none item-suggestion border-b border-slate-100 last:border-0" 
                          data-ticker="${item.ticker}" data-name="${item.name || ''}" data-price="${item.price || ''}">
                         <div>
-                            <span class="font-bold text-white text-sm block">${item.ticker}</span>
-                            <span class="text-xs text-gray-400 block truncate max-w-[220px]">${item.name || ''}</span>
+                            <span class="font-bold text-slate-900 text-sm block">${item.ticker}</span>
+                            <span class="text-xs text-slate-500 block truncate max-w-[220px] font-medium">${item.name || ''}</span>
                         </div>
-                        ${item.price ? `<span class="font-mono text-xs font-semibold text-emerald-400">₦${Number(item.price).toFixed(2)}</span>` : ''}
+                        ${item.price ? `<span class="font-mono text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">₦${Number(item.price).toFixed(2)}</span>` : ''}
                     </div>
                 `).join("");
 
