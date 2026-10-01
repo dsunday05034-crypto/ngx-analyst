@@ -363,8 +363,27 @@ function populateUI(data) {
     }
 
     if (document.getElementById('compare-btn')) {
-        const alt = data.ticker.toUpperCase() === 'MTNN' || data.ticker.toUpperCase() === 'MTN' ? 'DANGCEM' : 'MTN';
-        document.getElementById('compare-btn').href = `/compare?tickers=${data.ticker},${alt}`;
+        const t = (data.ticker || '').toUpperCase();
+        const sector = (data.company_info?.sector || '').toLowerCase();
+        let peer = "GTCO";
+
+        if (sector.includes("bank") || sector.includes("financial")) {
+            peer = (t === "GTCO") ? "ZENITHBANK" : "GTCO";
+        } else if (sector.includes("industrial") || sector.includes("cement") || sector.includes("building")) {
+            peer = (t === "DANGCEM") ? "BUACEMENT" : "DANGCEM";
+        } else if (sector.includes("telecom") || sector.includes("ict") || sector.includes("tech")) {
+            peer = (t === "MTNN" || t === "MTN") ? "AIRTELAFRI" : "MTNN";
+        } else if (sector.includes("consumer") || sector.includes("food") || sector.includes("beverage")) {
+            peer = (t === "NESTLE") ? "NB" : "NESTLE";
+        } else if (sector.includes("oil") || sector.includes("energy") || sector.includes("petroleum")) {
+            peer = (t === "SEPLAT") ? "OANDO" : "SEPLAT";
+        } else if (sector.includes("agric") || sector.includes("palm") || sector.includes("plant")) {
+            peer = (t === "PRESCO") ? "OKOMUOIL" : "PRESCO";
+        } else {
+            peer = (t === "MTNN" || t === "MTN") ? "AIRTELAFRI" : (t === "GTCO" ? "ZENITHBANK" : "GTCO");
+        }
+
+        document.getElementById('compare-btn').href = `/compare?tickers=${t},${peer}`;
     }
 
     const changeEl = document.getElementById('stock-change');
