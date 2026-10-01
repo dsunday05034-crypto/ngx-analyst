@@ -1,12 +1,16 @@
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.templating import Jinja2Templates
 from typing import List, Dict, Any, Union
+import asyncio
+import logging
 from ...services.ngx_data import NGXDataService
 from ...services.technical import TechnicalAnalyzer
 from ...services.fundamental import FundamentalAnalyzer
 from ...services.ai_analyst import AIAnalyst
 from ...config import settings
 import os
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 data_service = NGXDataService(api_key=settings.NGN_MARKET_API_KEY, use_mock_data=settings.USE_MOCK_DATA)
@@ -39,36 +43,46 @@ async def get_market_overview() -> Dict[str, Any]:
 @router.get("/compare/data")
 async def compare_stocks(tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
     ticker_list = [t.strip().upper() for t in tickers.split(",") if t.strip()][:4]
-    results = []
 
-    for t in ticker_list:
-        info = await data_service.get_company_info(t)
-        price = await data_service.get_stock_price(t)
-        if not info or not price:
-            continue
+    async def fetch_stock_item(t: str):
         try:
-            hist = await data_service.get_historical_data(t)
-            tech = tech_analyzer.get_full_analysis(hist)
-        except Exception:
-            tech = {"score": 50, "rsi": {"value": 50, "signal": "neutral"}}
-        fund = fund_analyzer.analyze(info)
-        ai = await ai_analyst.analyze_stock(t, price, tech, fund, info)
+            info = await data_service.get_company_info(t)
+            price = await data_service.get_stock_price(t)
+            if not info or not price:
+                return None
+            current_p = float(price.get("price", 100.0))
+            try:
+                hist = await data_service.get_historical_data(t, base_price=current_p)
+                tech = tech_analyzer.get_full_analysis(hist)
+            except Exception:
+                tech = {"score": 50, "rsi": {"value": 50, "signal": "neutral"}}
+            fund = fund_analyzer.analyze(info)
 
-        results.append({
-            "ticker": info.get("ticker", t),
-            "name": info.get("name", t),
-            "sector": info.get("sector", "Unknown"),
-            "price": price.get("price", 0),
-            "change": price.get("change", 0),
-            "market_cap": info.get("market_cap", 0),
-            "pe_ratio": info.get("pe_ratio", 0),
-            "dividend_yield": info.get("dividend_yield", 0),
-            "tech_score": tech.get("score", 50),
-            "rsi": tech.get("rsi", {}).get("value", 50),
-            "fund_score": fund.get("score", 50),
-            "verdict": ai.get("verdict", "HOLD"),
-            "confidence": ai.get("confidence", 50)
-        })
+            # Instant composite verdict based on technical and fundamental health scores
+            ai = ai_analyst._get_mock_analysis(t, price, tech, fund)
+
+            return {
+                "ticker": info.get("ticker", t),
+                "name": info.get("name", t),
+                "sector": info.get("sector", "Unknown"),
+                "price": price.get("price", 0),
+                "change": price.get("change", 0),
+                "market_cap": info.get("market_cap", 0),
+                "pe_ratio": info.get("pe_ratio", 0),
+                "dividend_yield": info.get("dividend_yield", 0),
+                "tech_score": tech.get("score", 50),
+                "rsi": tech.get("rsi", {}).get("value", 50),
+                "fund_score": fund.get("score", 50),
+                "verdict": ai.get("verdict", "HOLD"),
+                "confidence": ai.get("confidence", 50)
+            }
+        except Exception as e:
+            logger.warning(f"Error fetching comparison stock {t}: {e}")
+            return None
+
+    tasks = [fetch_stock_item(t) for t in ticker_list]
+    fetched = await asyncio.gather(*tasks)
+    results = [item for item in fetched if item is not None]
 
     return {"comparison": results}
 

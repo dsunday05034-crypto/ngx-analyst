@@ -198,20 +198,18 @@
                         </svg>
                     </button>
                     
-                    <!-- Mobile Brand Logo -->
+                    <!-- Mobile Brand Logo & Name -->
                     <a href="/" class="lg:hidden flex items-center gap-1.5 shrink-0" title="NGX Analyst Home">
                         <img src="/static/logo.png" alt="NGX Analyst" class="w-7 h-7 rounded-lg object-cover ring-1 ring-emerald-500/40">
-                        <span class="font-extrabold text-xs text-slate-900 tracking-tight hidden md:inline">NGX Analyst</span>
+                        <span class="font-extrabold text-xs text-slate-900 tracking-tight">NGX Analyst</span>
                     </a>
 
-                    <!-- Dynamic Page Title (Prominently displayed on Desktop & Mobile) -->
-                    <div class="min-w-0 flex items-center gap-2">
-                        <span class="text-slate-300 font-normal lg:hidden text-xs">/</span>
+                    <!-- Dynamic Page Title (Prominently displayed on Desktop & Tablet) -->
+                    <div class="min-w-0 hidden sm:flex items-center gap-2">
                         <h1 class="text-sm sm:text-xl lg:text-2xl font-extrabold text-slate-900 tracking-tight truncate flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 lg:hidden shrink-0"></span>
                             {% block page_title %}Dashboard{% endblock %}
                         </h1>
-                        <p class="text-xs text-slate-500 font-medium truncate hidden sm:block">
+                        <p class="text-xs text-slate-500 font-medium truncate hidden md:block">
                             {% block page_subtitle %}Live Nigerian Stock Exchange summary, AI convictions, and Bamboo trading bridge{% endblock %}
                         </p>
                     </div>

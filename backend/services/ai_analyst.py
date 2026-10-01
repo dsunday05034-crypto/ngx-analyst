@@ -2,6 +2,7 @@ import google.generativeai as genai
 import json
 import re
 import logging
+import asyncio
 from typing import Dict, Any, Optional
 from ..config import settings
 
@@ -91,7 +92,10 @@ Respond ONLY with a valid JSON object matching this schema:
 }}
 Do not include markdown codeblocks or text outside the JSON object.
 """
-            response = await self.model.generate_content_async(prompt)
+            response = await asyncio.wait_for(
+                self.model.generate_content_async(prompt),
+                timeout=4.0
+            )
             raw_text = response.text.strip()
             
             # Clean possible markdown formatting

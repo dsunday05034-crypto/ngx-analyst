@@ -6,6 +6,21 @@
 {% block content %}
 <div class="space-y-6">
 
+    <!-- Dashboard Title Banner (Prominent on Mobile & Desktop) -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                    <span>📊</span> Dashboard
+                </h1>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100 inline-flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live NGX
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">Live Nigerian Stock Exchange summary, market pulse & AI convictions</p>
+        </div>
+    </div>
+
     <!-- TOP BENTO ROW: 4 STAT CARDS -->
     <div id="market-pulse-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         

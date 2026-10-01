@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import httpx
 import logging
+import time
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional
 from ..config import settings
@@ -26,6 +27,7 @@ class NGXDataService:
         self.use_mock_data = use_mock_data
         self.base_url = settings.NGN_MARKET_BASE_URL
         self.headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        self._company_cache: Dict[str, Any] = {}
         
         self.mock_stocks = {
             "MTNN": {"name": "MTN Nigeria Communications Plc", "sector": "ICT", "price": 863.00, "change": 1.2, "market_cap": 18119168368889, "high_52wk": 915.0, "low_52wk": 422.0},
@@ -50,8 +52,15 @@ class NGXDataService:
             return None
             
         resolved = self._resolve_ticker(ticker)
+        now = time.time()
+        if hasattr(self, "_company_cache") and resolved in self._company_cache:
+            cached_data, cached_time = self._company_cache[resolved]
+            if now - cached_time < 60:
+                return cached_data
+
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
+            timeout_cfg = httpx.Timeout(4.0, connect=2.0)
+            async with httpx.AsyncClient(timeout=timeout_cfg) as client:
                 response = await client.get(
                     f"{self.base_url}/companies",
                     params={"search": resolved},
@@ -61,12 +70,21 @@ class NGXDataService:
                     result = response.json()
                     if result.get("success") and result.get("data", {}).get("data"):
                         companies = result["data"]["data"]
+                        matched = None
                         # Match exact symbol first, then prefix/contains
                         for c in companies:
                             if c.get("symbol", "").upper() in [resolved, ticker.upper()]:
-                                return c
+                                matched = c
+                                break
                         # If no exact match, return first search result
-                        return companies[0]
+                        if not matched and companies:
+                            matched = companies[0]
+
+                        if matched:
+                            if not hasattr(self, "_company_cache"):
+                                self._company_cache = {}
+                            self._company_cache[resolved] = (matched, now)
+                            return matched
         except Exception as e:
             logger.warning(f"Failed to fetch {ticker} from NGN Market API: {e}")
         return None
@@ -167,12 +185,13 @@ class NGXDataService:
             }
         return None
 
-    async def get_historical_data(self, ticker: str, period_days: int = 200) -> pd.DataFrame:
+    async def get_historical_data(self, ticker: str, period_days: int = 200, base_price: Optional[float] = None) -> pd.DataFrame:
         resolved = self._resolve_ticker(ticker)
         
-        # Get live price if available
-        price_info = await self.get_stock_price(ticker)
-        base_price = price_info["price"] if price_info else 100.0
+        # Get live price if not already provided
+        if base_price is None:
+            price_info = await self.get_stock_price(ticker)
+            base_price = price_info["price"] if price_info else 100.0
 
         # Anchor price series realistically
         dates = [datetime.now() - timedelta(days=i) for i in range(period_days)]
@@ -206,6 +225,12 @@ class NGXDataService:
 
     async def get_market_overview(self) -> Dict[str, Any]:
         """Fetch NGX daily snapshot, top gainers, top losers, and top market cap stocks."""
+        now = time.time()
+        if hasattr(self, "_market_overview_cache"):
+            cached_res, cached_t = self._market_overview_cache
+            if now - cached_t < 60:
+                return cached_res
+
         snapshot = {
             "asi": 252971.56,
             "asi_change": 404.72,
@@ -221,6 +246,7 @@ class NGXDataService:
         gainers = []
         losers = []
         top_caps = []
+        popular_stocks = {}
 
         if not self.use_mock_data and self.api_key:
             try:
@@ -333,11 +359,13 @@ class NGXDataService:
                 {"ticker": "BUAFOODS", "name": "BUA Foods Plc", "price": 760.6, "change": 0.0, "market_cap": 13690800000000, "sector": "Consumer Goods"},
             ]
 
-        return {
+        result = {
             "snapshot": snapshot,
             "top_gainers": gainers,
             "top_losers": losers,
             "top_market_cap": top_caps,
             "popular_stocks": popular_stocks
         }
+        self._market_overview_cache = (result, now)
+        return result
 
