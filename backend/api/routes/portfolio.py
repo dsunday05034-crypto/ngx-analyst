@@ -144,7 +144,7 @@ async def get_portfolio_ai_brief(request: Request) -> Dict[str, Any]:
         return {
             "risk_profile": "No Holdings",
             "diversification_score": 0,
-            "executive_summary": "Your portfolio is currently empty. Add your Nigerian stock positions above to generate an automated Gemini AI portfolio diagnosis.",
+            "executive_summary": "Your portfolio is currently empty. Add your Nigerian stock positions above to generate an automated AI portfolio diagnosis.",
             "top_recommendations": ["Log your current stock holdings to get customized advice."],
             "sector_allocation": {}
         }

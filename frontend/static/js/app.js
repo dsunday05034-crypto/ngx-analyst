@@ -900,9 +900,9 @@ async function loadPortfolio() {
         if (!holdings.length) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="py-12 text-center text-gray-400">
-                        <p class="text-base font-semibold text-gray-300 mb-1">No stock positions logged yet</p>
-                        <p class="text-xs text-gray-500 mb-4">Click "Log New Position" above to add stocks like MTN, Dangote Cement, or GTCO.</p>
+                    <td colspan="7" class="py-12 text-center text-slate-400">
+                        <p class="text-base font-bold text-slate-700 mb-1">No stock positions logged yet</p>
+                        <p class="text-xs text-slate-500 mb-4">Click "Log New Position" above to add stocks like MTN, Dangote Cement, or GTCO.</p>
                     </td>
                 </tr>
             `;
@@ -910,30 +910,30 @@ async function loadPortfolio() {
         }
 
         tbody.innerHTML = holdings.map(h => `
-            <tr class="hover:bg-slate-750 transition-colors">
+            <tr class="hover:bg-slate-50/80 transition-colors">
                 <td class="py-3.5 px-6">
-                    <a href="/stock/${h.ticker}" class="font-bold text-white hover:text-blue-400 text-sm block">
+                    <a href="/stock/${h.ticker}" class="font-extrabold text-slate-900 hover:text-emerald-700 text-sm block">
                         ${h.ticker}
                     </a>
-                    <span class="text-xs text-gray-400 truncate max-w-[200px] block">${h.name}</span>
+                    <span class="text-xs text-slate-500 font-medium truncate max-w-[200px] block">${h.name}</span>
                 </td>
-                <td class="py-3.5 px-4 text-right font-mono text-gray-200">${Number(h.shares).toLocaleString()}</td>
-                <td class="py-3.5 px-4 text-right font-mono text-gray-300">₦${Number(h.buy_price).toFixed(2)}</td>
+                <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-800 text-sm">${Number(h.shares).toLocaleString()}</td>
+                <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-600 text-sm">₦${Number(h.buy_price).toFixed(2)}</td>
                 <td class="py-3.5 px-4 text-right">
-                    <span class="font-mono text-white font-semibold block">₦${Number(h.current_price).toFixed(2)}</span>
-                    <span class="text-xs font-semibold ${h.day_change >= 0 ? 'text-emerald-400' : 'text-red-400'}">${h.day_change >= 0 ? '+' : ''}${Number(h.day_change).toFixed(2)}%</span>
+                    <span class="font-mono text-slate-900 font-bold block text-sm">₦${Number(h.current_price).toFixed(2)}</span>
+                    <span class="text-[11px] font-bold ${h.day_change >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${h.day_change >= 0 ? '+' : ''}${Number(h.day_change).toFixed(2)}%</span>
                 </td>
-                <td class="py-3.5 px-4 text-right font-mono font-bold text-white">${formatNaira(h.current_value)}</td>
+                <td class="py-3.5 px-4 text-right font-mono font-black text-slate-900 text-sm">${formatNaira(h.current_value)}</td>
                 <td class="py-3.5 px-4 text-right">
-                    <span class="font-mono font-bold text-sm block ${h.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+                    <span class="font-mono font-black text-sm block ${h.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
                         ${h.pnl >= 0 ? '+' : ''}${formatNaira(h.pnl)}
                     </span>
-                    <span class="text-xs font-bold px-1.5 py-0.2 rounded inline-block ${h.pnl >= 0 ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800' : 'bg-red-950/60 text-red-400 border border-red-800'}">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full inline-block mt-0.5 ${h.pnl >= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
                         ${h.pnl >= 0 ? '+' : ''}${Number(h.pnl_percent).toFixed(2)}%
                     </span>
                 </td>
                 <td class="py-3.5 px-4 text-center">
-                    <button class="delete-holding-btn text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 px-2 py-1 rounded transition-colors" data-id="${h.id}">
+                    <button class="delete-holding-btn text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors border border-rose-200/80" data-id="${h.id}">
                         ✕ Delete
                     </button>
                 </td>
@@ -966,12 +966,12 @@ async function runPortfolioAIDiagnosis() {
     container.innerHTML = `
         <div class="flex items-center gap-3 py-6 justify-center text-gray-400 text-sm">
             <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-purple-500"></div>
-            <span>Evaluating sector concentration and macroeconomic risks with Gemini AI...</span>
+            <span>Evaluating sector concentration and macroeconomic risks with AI Analyst...</span>
         </div>
     `;
 
     try {
-        const res = await fetch("/api/portfolio/ai-brief");
+        const res = await fetch("/api/portfolio/ai-brief", { headers: getAuthHeaders() });
         if (!res.ok) throw new Error("Diagnosis failed");
         const brief = await res.json();
 
@@ -1077,9 +1077,9 @@ async function loadWatchlist() {
         if (!list.length) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="py-12 text-center text-gray-400">
-                        <p class="text-base font-semibold text-gray-300 mb-1">Your watchlist is empty</p>
-                        <p class="text-xs text-gray-500">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
+                    <td colspan="7" class="py-12 text-center text-slate-400">
+                        <p class="text-base font-bold text-slate-700 mb-1">Your watchlist is empty</p>
+                        <p class="text-xs text-slate-500">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
                     </td>
                 </tr>
             `;
@@ -1087,43 +1087,43 @@ async function loadWatchlist() {
         }
 
         tbody.innerHTML = list.map(item => {
-            let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-700 text-gray-300">Tracking</span>`;
+            let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tracking</span>`;
             if (item.alert_status === "ALERT_HIGH") {
-                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-700 animate-pulse">🎯 Target Hit!</span>`;
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-300 animate-pulse">🎯 Target Hit!</span>`;
             } else if (item.alert_status === "ALERT_LOW") {
-                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-950/80 text-blue-400 border border-blue-700 animate-pulse">📉 Dip Reached!</span>`;
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-300 animate-pulse">📉 Dip Reached!</span>`;
             }
 
             return `
-                <tr class="hover:bg-slate-750 transition-colors">
+                <tr class="hover:bg-slate-50/80 transition-colors">
                     <td class="py-3.5 px-6">
-                        <a href="/stock/${item.ticker}" class="font-bold text-white hover:text-blue-400 text-sm block">
+                        <a href="/stock/${item.ticker}" class="font-extrabold text-slate-900 hover:text-emerald-700 text-sm block">
                             ${item.ticker}
                         </a>
-                        <span class="text-xs text-gray-400 truncate max-w-[200px] block">${item.name}</span>
+                        <span class="text-xs text-slate-500 font-medium truncate max-w-[200px] block">${item.name}</span>
                     </td>
-                    <td class="py-3.5 px-4 text-right font-mono font-bold text-white">
+                    <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm">
                         ₦${Number(item.price).toFixed(2)}
                     </td>
                     <td class="py-3.5 px-4 text-right">
-                        <span class="text-xs font-bold ${item.change >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+                        <span class="text-xs font-bold ${item.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
                             ${item.change >= 0 ? '+' : ''}${Number(item.change).toFixed(2)}%
                         </span>
                     </td>
-                    <td class="py-3.5 px-4 text-center font-mono text-xs text-gray-300">
+                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-slate-700">
                         ${item.target_price_high ? `₦${Number(item.target_price_high).toFixed(2)}` : '—'}
                     </td>
-                    <td class="py-3.5 px-4 text-center font-mono text-xs text-gray-300">
+                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-slate-700">
                         ${item.target_price_low ? `₦${Number(item.target_price_low).toFixed(2)}` : '—'}
                     </td>
                     <td class="py-3.5 px-4 text-center">
                         ${statusBadge}
                     </td>
                     <td class="py-3.5 px-4 text-center space-x-2">
-                        <a href="/stock/${item.ticker}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold underline">
-                            Analyze
+                        <a href="/stock/${item.ticker}" class="text-xs text-emerald-700 hover:text-emerald-800 font-bold">
+                            Analyze →
                         </a>
-                        <button class="delete-watchlist-btn text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded transition-colors" data-ticker="${item.ticker}">
+                        <button class="delete-watchlist-btn text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition-colors border border-rose-200/80" data-ticker="${item.ticker}">
                             ✕ Remove
                         </button>
                     </td>
