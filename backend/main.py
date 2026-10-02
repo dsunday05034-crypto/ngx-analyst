@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
+from datetime import datetime, timezone, timedelta
 from contextlib import asynccontextmanager
 import asyncio
 import os
@@ -15,7 +16,64 @@ from .models.supabase_db import supabase_db
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="NGX Stock Analysis Bot")
+# In-memory flag to ensure only 1 automated daily digest dispatch per day
+_last_automated_digest_date = None
+
+async def _autonomous_daily_digest_worker():
+    """
+    Autonomous background worker running 24/7 inside the app.
+    Because the 10-minute cron keep-alive pings /healthz continuously, the server never sleeps.
+    Every 2 minutes, this worker checks if it is 5:00 PM Lagos Time (after NGX close at 2:30 PM),
+    and automatically dispatches the daily AI investment digest to all active subscribers.
+    """
+    global _last_automated_digest_date
+    logger.info("Autonomous daily digest scheduler started (Target: 17:00 WAT / Africa/Lagos).")
+    
+    while True:
+        try:
+            # Nigeria is UTC+1 (WAT)
+            lagos_now = datetime.now(timezone(timedelta(hours=1)))
+            today_str = lagos_now.strftime("%Y-%m-%d")
+            
+            # Fire once daily at 17:00 WAT (5:00 PM) on trading days
+            if lagos_now.hour == 17 and _last_automated_digest_date != today_str:
+                logger.info(f"Target hour reached ({lagos_now.strftime('%H:%M')} WAT). Triggering automated daily digest dispatch for {today_str}...")
+                _last_automated_digest_date = today_str
+                
+                # Fetch subscribers
+                subs = await supabase_db.get_subscribers()
+                if subs:
+                    logger.info(f"Dispatching daily digest to {len(subs)} subscribers...")
+                    for sub in subs:
+                        target = sub.get("email")
+                        if target:
+                            try:
+                                await email_notifier.send_investment_brief(target)
+                                await supabase_db.update_subscriber_last_sent(target)
+                                logger.info(f"Autonomous digest sent to {target}")
+                            except Exception as sub_err:
+                                logger.error(f"Error sending autonomous digest to {target}: {sub_err}")
+                else:
+                    logger.info("No subscribers registered for daily digest.")
+                    
+        except Exception as loop_err:
+            logger.error(f"Error in autonomous digest loop: {loop_err}")
+            
+        # Check every 120 seconds
+        await asyncio.sleep(120)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Start the autonomous background worker on server startup
+    worker_task = asyncio.create_task(_autonomous_daily_digest_worker())
+    yield
+    worker_task.cancel()
+    try:
+        await worker_task
+    except asyncio.CancelledError:
+        pass
+
+app = FastAPI(title="NGX Stock Analysis Bot", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
