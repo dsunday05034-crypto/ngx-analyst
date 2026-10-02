@@ -13,7 +13,7 @@ from ..config import settings
 from .ngx_data import NGXDataService
 from .ai_analyst import AIAnalyst
 from .opportunity_scanner import opportunity_scanner
-from ..models import database as db
+from ..models.supabase_db import supabase_db
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +79,7 @@ class EmailNotifier:
                     res = await client.post(url, json=payload, headers=headers)
                     if res.status_code in (200, 201):
                         data = res.json()
-                        db.update_subscriber_last_sent(recipient)
+                        await supabase_db.update_subscriber_last_sent(recipient)
                         return {
                             "success": True,
                             "provider": "resend",
@@ -113,7 +113,7 @@ class EmailNotifier:
                     server.login(self.smtp_user, self.smtp_password)
                     server.sendmail(self.sender_email, [recipient], msg.as_string())
 
-                db.update_subscriber_last_sent(recipient)
+                await supabase_db.update_subscriber_last_sent(recipient)
                 return {
                     "success": True,
                     "provider": "smtp",
@@ -124,7 +124,7 @@ class EmailNotifier:
                 logger.error(f"Failed to send email via SMTP: {e}")
 
         # 3. Fallback: Simulated in-app dispatch
-        db.update_subscriber_last_sent(recipient)
+        await supabase_db.update_subscriber_last_sent(recipient)
         logger.info(f"Simulated email delivery to {recipient} (add RESEND_API_KEY to .env for direct live delivery)")
         return {
             "success": True,
