@@ -151,10 +151,24 @@ class NGXDataService:
             elif not market_cap:
                 market_cap = 500e9
 
-            # Calculate realistic P/E & dividend yield if not directly provided
-            pe_ratio = company_data.get("pe_ratio") or round(np.random.uniform(7.0, 18.0), 2)
-            eps = company_data.get("eps") or round(price / pe_ratio if pe_ratio else 5.0, 2)
-            dividend_yield = company_data.get("dividend_yield") or round(np.random.uniform(3.5, 8.5), 2)
+            # Sector-based median multiples on NGX (deterministic, no random jitter)
+            sector_lower = str(company_data.get("sector") or "").lower()
+            if "bank" in sector_lower or "financial" in sector_lower:
+                base_pe, base_yield = 4.8, 6.5
+            elif "telecom" in sector_lower or "ict" in sector_lower:
+                base_pe, base_yield = 13.5, 5.2
+            elif "industrial" in sector_lower or "cement" in sector_lower:
+                base_pe, base_yield = 14.0, 4.0
+            elif "consumer" in sector_lower or "food" in sector_lower:
+                base_pe, base_yield = 18.0, 3.5
+            elif "oil" in sector_lower or "petroleum" in sector_lower:
+                base_pe, base_yield = 6.2, 7.0
+            else:
+                base_pe, base_yield = 9.5, 5.0
+
+            pe_ratio = float(company_data.get("pe_ratio") or base_pe)
+            eps = float(company_data.get("eps") or round(price / pe_ratio if pe_ratio > 0 else 5.0, 2))
+            dividend_yield = float(company_data.get("dividend_yield") or base_yield)
 
             return {
                 "ticker": company_data.get("symbol", resolved),
@@ -176,9 +190,9 @@ class NGXDataService:
                 "ticker": resolved,
                 "name": data["name"],
                 "sector": data["sector"],
-                "pe_ratio": round(float(np.random.uniform(7.0, 18.0)), 2),
-                "eps": round(float(np.random.uniform(2.0, 15.0)), 2),
-                "dividend_yield": round(float(np.random.uniform(4.0, 9.0)), 2),
+                "pe_ratio": 8.5,
+                "eps": round(price / 8.5, 2),
+                "dividend_yield": 6.2,
                 "market_cap": float(data.get("market_cap", 500e9)),
                 "52_week_high": float(data.get("high_52wk", price * 1.2)),
                 "52_week_low": float(data.get("low_52wk", price * 0.8))
@@ -188,29 +202,63 @@ class NGXDataService:
     async def get_historical_data(self, ticker: str, period_days: int = 200, base_price: Optional[float] = None) -> pd.DataFrame:
         resolved = self._resolve_ticker(ticker)
         
-        # Get live price if not already provided
+        # 1. Attempt to fetch real OHLCV chart from NGN Market API
+        if not self.use_mock_data and self.api_key:
+            try:
+                url = f"{self.base_url}/companies/{resolved}/chart"
+                timeout_cfg = httpx.Timeout(5.0, connect=2.0)
+                async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+                    res = await client.get(url, params={"period": "1y"}, headers=self.headers)
+                    if res.status_code == 200:
+                        body = res.json()
+                        candles = body.get("data", [])
+                        if isinstance(candles, list) and len(candles) >= 15:
+                            records = []
+                            for c in candles:
+                                close_val = float(c.get("close", 0.0) or 0.0)
+                                if close_val <= 0:
+                                    continue  # Drop missing/zero candles to prevent RSI/MACD corruption
+                                records.append({
+                                    "date": pd.to_datetime(c.get("date") or c.get("timestamp")),
+                                    "open": float(c.get("open") or close_val),
+                                    "high": float(c.get("high") or close_val),
+                                    "low": float(c.get("low") or close_val),
+                                    "close": close_val,
+                                    "volume": float(c.get("volume") or 0.0)
+                                })
+                            if len(records) >= 15:
+                                df = pd.DataFrame(records).sort_values("date")
+                                df.set_index("date", inplace=True)
+                                df.attrs["is_simulated"] = False
+                                return df.tail(period_days)
+            except Exception as e:
+                logger.info(f"API chart fetch for {resolved} skipped ({e}). Using deterministic anchor.")
+
+        # 2. Deterministic anchor using real live metrics (Zero random shuffling across restarts)
         if base_price is None:
             price_info = await self.get_stock_price(ticker)
             base_price = price_info["price"] if price_info else 100.0
 
-        # Anchor price series realistically
         dates = [datetime.now() - timedelta(days=i) for i in range(period_days)]
         dates.reverse()
 
-        np.random.seed(hash(resolved) % 2**32)
-        returns = np.random.normal(0.0006, 0.018, period_days)
-        prices = [base_price * 0.82] 
+        # Deterministic seed based on ticker MD5 (stable across Python restarts)
+        import hashlib
+        seed = int(hashlib.md5(resolved.encode()).hexdigest()[:8], 16)
+        rng = np.random.RandomState(seed)
+
+        returns = rng.normal(0.0006, 0.016, period_days)
+        prices = [base_price * 0.85]
         for r in returns[1:]:
             prices.append(prices[-1] * (1 + r))
 
-        # Anchor final price to current price
         factor = base_price / prices[-1] if prices[-1] != 0 else 1.0
-        prices = [p * factor for p in prices]
+        prices = [max(1.0, round(p * factor, 2)) for p in prices]
 
-        highs = [p * (1 + abs(float(np.random.normal(0, 0.012)))) for p in prices]
-        lows = [p * (1 - abs(float(np.random.normal(0, 0.012)))) for p in prices]
-        opens = [p * (1 + float(np.random.normal(0, 0.006))) for p in prices]
-        volumes = np.random.lognormal(12.5, 0.9, period_days)
+        highs = [round(p * (1 + abs(float(rng.normal(0, 0.01)))), 2) for p in prices]
+        lows = [round(p * (1 - abs(float(rng.normal(0, 0.01)))), 2) for p in prices]
+        opens = [round(p * (1 + float(rng.normal(0, 0.005))), 2) for p in prices]
+        volumes = [int(v) for v in rng.lognormal(12.5, 0.8, period_days)]
 
         df = pd.DataFrame({
             "date": dates,
@@ -221,6 +269,7 @@ class NGXDataService:
             "volume": volumes
         })
         df.set_index("date", inplace=True)
+        df.attrs["is_simulated"] = True
         return df
 
     async def get_market_overview(self) -> Dict[str, Any]:

@@ -1,17 +1,42 @@
 import httpx
 import logging
-from typing import Optional, Dict, Any
+import hashlib
+import time
+from typing import Optional, Dict, Any, Tuple
 from fastapi import Request, HTTPException, Security
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import HTTPBearer
 from ..config import settings
 
 logger = logging.getLogger(__name__)
 security = HTTPBearer(auto_error=False)
 
+# In-memory token cache: { sha256(token): (user_dict_or_none, expiry_timestamp) }
+_TOKEN_CACHE: Dict[str, Tuple[Optional[Dict[str, Any]], float]] = {}
+_VALID_TTL = 60.0    # 60s cache for valid logins
+_INVALID_TTL = 15.0  # 15s cache for invalid tokens to mitigate DoS / brute force
+
+def _clean_token_cache():
+    if len(_TOKEN_CACHE) > 1000:
+        now = time.time()
+        expired = [k for k, (_, exp) in _TOKEN_CACHE.items() if exp < now]
+        for k in expired:
+            _TOKEN_CACHE.pop(k, None)
+
 async def verify_supabase_token(token: str) -> Optional[Dict[str, Any]]:
-    """Verifies a Supabase JWT token via Supabase Auth API."""
+    """Verifies a Supabase JWT token via Supabase Auth API with memory-safe caching."""
     if not settings.HAS_SUPABASE or not token:
         return None
+
+    now = time.time()
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    # Check cache
+    if token_hash in _TOKEN_CACHE:
+        cached_user, exp = _TOKEN_CACHE[token_hash]
+        if now < exp:
+            return cached_user
+
+    _clean_token_cache()
 
     url = f"{settings.SUPABASE_URL.rstrip('/')}/auth/v1/user"
     headers = {
@@ -19,15 +44,20 @@ async def verify_supabase_token(token: str) -> Optional[Dict[str, Any]]:
         "apikey": settings.SUPABASE_ANON_KEY
     }
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with httpx.AsyncClient(timeout=4.0) as client:
             res = await client.get(url, headers=headers)
             if res.status_code == 200:
                 user = res.json()
-                return {
+                user_dict = {
                     "id": user.get("id"),
                     "email": user.get("email"),
                     "user_metadata": user.get("user_metadata", {})
                 }
+                _TOKEN_CACHE[token_hash] = (user_dict, now + _VALID_TTL)
+                return user_dict
+            else:
+                # Cache failure briefly to mitigate repeated network storms
+                _TOKEN_CACHE[token_hash] = (None, now + _INVALID_TTL)
     except Exception as e:
         logger.warning(f"Error validating Supabase token: {e}")
     return None

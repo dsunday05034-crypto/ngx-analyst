@@ -1,4 +1,5 @@
 import os
+from typing import List
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -7,18 +8,29 @@ class Settings:
     NGN_MARKET_API_KEY: str = os.getenv("NGN_MARKET_API_KEY", "")
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     RESEND_API_KEY: str = os.getenv("RESEND_API_KEY", "")
-    RESEND_FROM_EMAIL: str = os.getenv("RESEND_FROM_EMAIL", "onboarding@resend.dev")
+    RESEND_FROM_EMAIL: str = os.getenv("RESEND_FROM_EMAIL", "alerts@danielsunday.name.ng")
     NGN_MARKET_BASE_URL: str = 'https://api.ngnmarket.com/v1'
     
     # Supabase Cloud Database & Auth
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
     SUPABASE_ANON_KEY: str = os.getenv("SUPABASE_ANON_KEY", "")
+    SUPABASE_SERVICE_ROLE_KEY: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    
+    # Security & Tokens
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "ngx-analyst-secure-token-secret-2026")
     
     # Autonomous Cron Secret
     CRON_SECRET: str = os.getenv("CRON_SECRET", "")
 
-    # Guest AI Quota Limit (Free tier analyses per day)
+    # Guest AI Quota Limit (Free tier distinct stocks per day)
     GUEST_DAILY_AI_LIMIT: int = int(os.getenv("GUEST_DAILY_AI_LIMIT", "3"))
+
+    # Allowed CORS Origins
+    ALLOWED_ORIGINS: List[str] = [
+        "https://analyst.danielsunday.name.ng",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000"
+    ]
 
     @property
     def USE_MOCK_DATA(self) -> bool:

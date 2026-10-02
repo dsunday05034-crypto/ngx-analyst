@@ -3,6 +3,8 @@ import os
 import json
 import logging
 import httpx
+import hmac
+import hashlib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from datetime import datetime
@@ -26,9 +28,37 @@ class EmailNotifier:
         self.data_service = NGXDataService(api_key=settings.NGN_MARKET_API_KEY, use_mock_data=settings.USE_MOCK_DATA)
         self.ai_analyst = AIAnalyst()
 
+    def _inject_email_footer(self, recipient: str, html_content: str) -> str:
+        clean_email = recipient.strip().lower()
+        token = hmac.new(
+            settings.SECRET_KEY.encode(),
+            clean_email.encode(),
+            hashlib.sha256
+        ).hexdigest()[:16]
+        unsub_url = f"https://analyst.danielsunday.name.ng/unsubscribe?email={clean_email}&token={token}"
+
+        footer_html = f"""
+        <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #1e293b; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; line-height: 1.6; color: #64748b;">
+            <p style="margin-bottom: 8px;">
+                <strong>Regulatory Disclaimer:</strong> NGX Analyst is an automated financial research and algorithmic analysis tool designed strictly for informational and educational purposes. It does not constitute financial, investment, or trading advice under the Nigerian Investments and Securities Act (ISA) or SEC regulations. Market data may be delayed.
+            </p>
+            <p style="margin-bottom: 8px;">
+                You received this email because you subscribed to daily market updates for <strong>{clean_email}</strong>.
+            </p>
+            <p style="margin-top: 12px;">
+                <a href="{unsub_url}" style="color: #10b981; text-decoration: underline; font-weight: bold;">Unsubscribe from daily digests</a> &bull; 
+                <a href="https://analyst.danielsunday.name.ng" style="color: #94a3b8; text-decoration: none;">NGX Analyst Platform</a>
+            </p>
+        </div>
+        """
+        if "</body>" in html_content:
+            return html_content.replace("</body>", f"{footer_html}</body>")
+        return html_content + footer_html
+
     async def _dispatch_email(self, recipient: str, subject: str, html_content: str) -> Dict[str, Any]:
         """Dispatches email using Resend API first, then SMTP fallback, or simulation."""
         recipient = recipient.strip().lower()
+        html_content = self._inject_email_footer(recipient, html_content)
 
         # 1. Try Resend if API key is configured
         if settings.RESEND_API_KEY and settings.RESEND_API_KEY.strip() and settings.RESEND_API_KEY != "your_resend_api_key_here":

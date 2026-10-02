@@ -1,5 +1,5 @@
-from fastapi import FastAPI, Request, Response
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, Request, Response, HTTPException, Query
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +7,8 @@ from datetime import datetime, timezone, timedelta
 from contextlib import asynccontextmanager
 import asyncio
 import os
+import hmac
+import hashlib
 import logging
 from .api.routes import stocks, analysis, portfolio, watchlist, email
 from .config import settings
@@ -16,55 +18,86 @@ from .models.supabase_db import supabase_db
 
 logger = logging.getLogger(__name__)
 
-# In-memory flag to ensure only 1 automated daily digest dispatch per day
-_last_automated_digest_date = None
+# Nigeria is UTC+1 (WAT)
+WAT = timezone(timedelta(hours=1))
+
+async def _dispatch_daily_digest_batch(trigger_source: str = "autonomous_worker"):
+    """
+    Dispatches the daily AI closing digest to subscribers safely:
+    - Skips weekends (Saturday/Sunday).
+    - Checks per-subscriber last_sent_date for idempotency across container restarts.
+    - Enforces 0.6s rate-limit delay to respect Resend 2 req/sec limit.
+    - Limits total sends to 85/day to stay safely under Resend free plan cap (100/day).
+    """
+    lagos_now = datetime.now(WAT)
+    today_str = lagos_now.strftime("%Y-%m-%d")
+
+    if lagos_now.weekday() >= 5:
+        logger.info(f"[{trigger_source}] Weekend detected (Day {lagos_now.weekday()}). NGX market is closed. Skipping digest.")
+        return {"status": "skipped", "reason": "market_closed_weekend"}
+
+    subs = await supabase_db.get_subscribers()
+    if not subs:
+        logger.info(f"[{trigger_source}] No active subscribers found.")
+        return {"status": "no_subscribers", "sent": 0}
+
+    logger.info(f"[{trigger_source}] Initiating daily digest dispatch for {today_str} to up to {len(subs)} subscribers...")
+    sent_count = 0
+    max_daily_quota = 85  # Safety buffer under Resend 100/day limit
+
+    for sub in subs:
+        if sent_count >= max_daily_quota:
+            logger.warning(f"[{trigger_source}] Reached daily sending cap ({max_daily_quota}). Halting dispatch.")
+            break
+
+        target = sub.get("email")
+        last_date = sub.get("last_sent_date")
+
+        if not target:
+            continue
+
+        # Idempotency check per subscriber
+        if last_date == today_str:
+            continue
+
+        try:
+            res = await email_notifier.send_investment_brief(target)
+            if res.get("success"):
+                await supabase_db.update_subscriber_last_sent(target, date_str=today_str)
+                sent_count += 1
+                logger.info(f"[{trigger_source}] Digest sent to {target} ({sent_count}/{len(subs)})")
+        except Exception as e:
+            logger.error(f"[{trigger_source}] Failed dispatch to {target}: {e}")
+        finally:
+            # Enforce delay on both success and failure to respect Resend 2/sec rate limit
+            await asyncio.sleep(0.6)
+
+    return {"status": "completed", "sent": sent_count, "date": today_str}
 
 async def _autonomous_daily_digest_worker():
     """
-    Autonomous background worker running 24/7 inside the app.
-    Because the 10-minute cron keep-alive pings /healthz continuously, the server never sleeps.
-    Every 2 minutes, this worker checks if it is 5:00 PM Lagos Time (after NGX close at 2:30 PM),
-    and automatically dispatches the daily AI investment digest to all active subscribers.
+    Autonomous background worker running 24/7.
+    Checks time every 2 minutes. When 17:00 WAT on a trading day arrives, triggers dispatch.
     """
-    global _last_automated_digest_date
-    logger.info("Autonomous daily digest scheduler started (Target: 17:00 WAT / Africa/Lagos).")
-    
+    logger.info("Autonomous daily digest scheduler active (Target: 17:00 WAT, Monday - Friday).")
+    _last_run_date = None
+
     while True:
         try:
-            # Nigeria is UTC+1 (WAT)
-            lagos_now = datetime.now(timezone(timedelta(hours=1)))
+            lagos_now = datetime.now(WAT)
             today_str = lagos_now.strftime("%Y-%m-%d")
-            
-            # Fire once daily at 17:00 WAT (5:00 PM) on trading days
-            if lagos_now.hour == 17 and _last_automated_digest_date != today_str:
-                logger.info(f"Target hour reached ({lagos_now.strftime('%H:%M')} WAT). Triggering automated daily digest dispatch for {today_str}...")
-                _last_automated_digest_date = today_str
-                
-                # Fetch subscribers
-                subs = await supabase_db.get_subscribers()
-                if subs:
-                    logger.info(f"Dispatching daily digest to {len(subs)} subscribers...")
-                    for sub in subs:
-                        target = sub.get("email")
-                        if target:
-                            try:
-                                await email_notifier.send_investment_brief(target)
-                                await supabase_db.update_subscriber_last_sent(target)
-                                logger.info(f"Autonomous digest sent to {target}")
-                            except Exception as sub_err:
-                                logger.error(f"Error sending autonomous digest to {target}: {sub_err}")
-                else:
-                    logger.info("No subscribers registered for daily digest.")
-                    
-        except Exception as loop_err:
-            logger.error(f"Error in autonomous digest loop: {loop_err}")
-            
-        # Check every 120 seconds
+
+            # Fire at 17:00 WAT (5:00 PM) on trading days
+            if lagos_now.hour == 17 and lagos_now.weekday() < 5 and _last_run_date != today_str:
+                _last_run_date = today_str
+                await _dispatch_daily_digest_batch(trigger_source="scheduler")
+        except Exception as err:
+            logger.error(f"Error in autonomous digest loop: {err}")
+
         await asyncio.sleep(120)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Start the autonomous background worker on server startup
     worker_task = asyncio.create_task(_autonomous_daily_digest_worker())
     yield
     worker_task.cancel()
@@ -75,15 +108,15 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="NGX Stock Analysis Bot", lifespan=lifespan)
 
+# Strict CORS Whitelist
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Forwarded-For", "X-Cron-Secret"],
 )
 
-# Ensure directories exist
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 static_dir = os.path.join(base_dir, "frontend", "static")
 templates_dir = os.path.join(base_dir, "frontend", "templates")
@@ -94,15 +127,68 @@ os.makedirs(templates_dir, exist_ok=True)
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 templates = Jinja2Templates(directory=templates_dir)
 
-# Register Supabase keys globally in Jinja2
 templates.env.globals["supabase_url"] = settings.SUPABASE_URL
 templates.env.globals["supabase_anon_key"] = settings.SUPABASE_ANON_KEY
 
-# Healthcheck for Render & Cloudflare monitors
+# Healthcheck
 @app.get("/healthz")
 @app.head("/healthz")
 async def health_check():
     return {"status": "ok"}
+
+# External Cron Trigger for 100% Reliable Digest Dispatching (e.g. via cron-job.org)
+@app.post("/api/cron/dispatch-digest")
+@app.get("/api/cron/dispatch-digest")
+async def trigger_cron_digest(request: Request, secret: Optional[str] = Query(None)):
+    auth_secret = secret or request.headers.get("X-Cron-Secret")
+    if settings.CRON_SECRET and auth_secret != settings.CRON_SECRET:
+        raise HTTPException(status_code=403, detail="Unauthorized cron trigger")
+
+    result = await _dispatch_daily_digest_batch(trigger_source="external_cron_endpoint")
+    return result
+
+# 1-Click Unsubscribe Endpoint
+@app.get("/unsubscribe", response_class=HTMLResponse)
+async def unsubscribe_page(email: str = Query(...), token: Optional[str] = Query(None)):
+    clean_email = email.strip().lower()
+
+    # Verify HMAC token
+    expected_token = hmac.new(
+        settings.SECRET_KEY.encode(),
+        clean_email.encode(),
+        hashlib.sha256
+    ).hexdigest()[:16]
+
+    if token and token != expected_token:
+        raise HTTPException(status_code=400, detail="Invalid unsubscribe token")
+
+    success = await supabase_db.unsubscribe(clean_email)
+
+    return f"""
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Unsubscribed | NGX Analyst</title>
+        <link rel="stylesheet" href="/static/css/styles.css">
+    </head>
+    <body class="bg-[#0c1611] text-white flex items-center justify-center min-h-screen p-4 font-sans">
+        <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center shadow-2xl">
+            <div class="w-14 h-14 rounded-full bg-emerald-950 border border-emerald-700/60 flex items-center justify-center mx-auto mb-4 text-2xl">
+                🛡️
+            </div>
+            <h1 class="text-xl font-bold mb-2">Unsubscribed Successfully</h1>
+            <p class="text-sm text-gray-400 mb-6">
+                <strong>{clean_email}</strong> has been removed from all automated daily market digests and opportunity radar emails.
+            </p>
+            <a href="/" class="inline-block px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all">
+                Return to Homepage
+            </a>
+        </div>
+    </body>
+    </html>
+    """
 
 # Routers
 app.include_router(stocks.router, prefix="/api/stocks", tags=["stocks"])
