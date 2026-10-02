@@ -74,6 +74,10 @@ async def get_current_user_optional(request: Request) -> Optional[Dict[str, Any]
     if not token:
         return None
 
+    token = token.strip().strip('"').strip("'")
+    if not token or token in ("undefined", "null", "None"):
+        return None
+
     return await verify_supabase_token(token)
 
 async def get_current_user_required(request: Request) -> Dict[str, Any]:

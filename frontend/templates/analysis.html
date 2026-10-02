@@ -244,6 +244,20 @@
                     </div>
                 </div>
             </div>
+            <div class="p-6 flex-grow hidden" id="fund-locked-container">
+                <div class="py-10 px-4 text-center flex flex-col items-center justify-center bg-slate-900/40 rounded-xl border border-slate-700/60">
+                    <div class="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl mb-3">
+                        🔒
+                    </div>
+                    <h4 class="text-white font-bold text-sm mb-1">Financial Health Models Locked</h4>
+                    <p class="text-xs text-gray-400 max-w-xs mb-4">
+                        Detailed P/E valuations, EPS trend history, dividend yield security, and balance sheet health scores are reserved for active members.
+                    </p>
+                    <button type="button" onclick="window.openAuthModal('Sign in for free to unlock comprehensive financial health analysis.')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors">
+                        Sign In to Unlock Fundamentals
+                    </button>
+                </div>
+            </div>
         </div>
 
     </div>
@@ -287,6 +301,21 @@
 
         <div class="relative w-full h-[320px]" id="chart-canvas-container">
             <canvas id="priceChart"></canvas>
+        </div>
+
+        <div class="hidden" id="chart-locked-container">
+            <div class="h-full min-h-[260px] flex flex-col items-center justify-center bg-slate-900/60 rounded-lg border border-slate-700/60 p-6 text-center">
+                <div class="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl mb-3">
+                    📊
+                </div>
+                <h4 class="text-white font-bold text-base mb-1">Interactive Price & Volume Chart Locked</h4>
+                <p class="text-xs text-gray-400 max-w-sm mb-4">
+                    200-day historical candle data, 20 & 50-day moving average overlays, and volume trend signals are gated once guest analysis limit is reached.
+                </p>
+                <button type="button" onclick="window.openAuthModal('Sign in to view interactive stock charts and historical price trends.')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors">
+                    Sign In for Free Chart Access
+                </button>
+            </div>
         </div>
 
         <!-- Plain English Chart Tip -->
@@ -376,6 +405,20 @@
                     <div id="tech-bb-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2">Neutral</div>
                 </div>
                 <p class="text-[10px] text-gray-400 border-t border-slate-800 pt-2">Price trampoline between recent highs & lows</p>
+        </div>
+
+        <div class="p-6 hidden" id="tech-locked-container">
+            <div class="py-10 px-4 text-center flex flex-col items-center justify-center bg-slate-900/40 rounded-xl border border-slate-700/60">
+                <div class="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl mb-3">
+                    ⚡
+                </div>
+                <h4 class="text-white font-bold text-base mb-1">Technical Momentum Indicators Gated</h4>
+                <p class="text-xs text-gray-400 max-w-md mb-4">
+                    RSI momentum index, MACD trend divergence, SMA crossovers, and Bollinger volatility channels are locked for guest users after 3 daily checks.
+                </p>
+                <button type="button" onclick="window.openAuthModal('Sign in to view real-time technical indicators and momentum analysis.')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors shadow-lg">
+                    Unlock All Technical Indicators
+                </button>
             </div>
         </div>
     </div>

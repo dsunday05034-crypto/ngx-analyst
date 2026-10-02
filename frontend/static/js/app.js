@@ -16,10 +16,47 @@ if (typeof window.supabase !== "undefined" && window.SUPABASE_URL && window.SUPA
     }
 }
 
+function getStoredToken() {
+    if (window.currentUserToken) return window.currentUserToken;
+    if (typeof localStorage !== "undefined") {
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && (key.startsWith("sb-") && key.endsWith("-auth-token"))) {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(key));
+                    if (parsed && parsed.access_token) {
+                        window.currentUserToken = parsed.access_token;
+                        if (parsed.user) window.currentUser = parsed.user;
+                        return parsed.access_token;
+                    }
+                } catch (e) {}
+            }
+        }
+    }
+    if (typeof document !== "undefined" && document.cookie) {
+        const match = document.cookie.match(/sb-access-token=([^;]+)/);
+        if (match && match[1]) {
+            const token = match[1].trim();
+            if (token && token !== "undefined" && token !== "null") {
+                window.currentUserToken = token;
+                return token;
+            }
+        }
+    }
+    return null;
+}
+
+// Synchronously prime auth token
+getStoredToken();
+if (window.currentUserToken && typeof document !== "undefined") {
+    document.cookie = `sb-access-token=${window.currentUserToken}; path=/; max-age=604800; SameSite=Lax`;
+}
+
 function getAuthHeaders() {
     const headers = { "Content-Type": "application/json" };
-    if (window.currentUserToken) {
-        headers["Authorization"] = `Bearer ${window.currentUserToken}`;
+    const token = getStoredToken();
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
     }
     return headers;
 }
@@ -566,10 +603,28 @@ function populateUI(data) {
     
     // Gating for Guest Quota Exhaustion
     const isLocked = Boolean(data.is_locked || (ai && ai.limit_reached));
+    window._lastAnalysisWasLocked = isLocked;
+
+    const grCard = document.getElementById('golden-rule-card');
+    const fundMetrics = document.getElementById('fund-metrics-container');
+    const fundLocked = document.getElementById('fund-locked-container');
+    const chartCanvas = document.getElementById('chart-canvas-container');
+    const chartLocked = document.getElementById('chart-locked-container');
+    const chartTip = document.getElementById('chart-tip');
+    const techGrid = document.getElementById('tech-grid');
+    const techLocked = document.getElementById('tech-locked-container');
+
     if (isLocked) {
         if (grCard) grCard.classList.add('hidden');
+        if (fundMetrics) fundMetrics.classList.add('hidden');
+        if (fundLocked) fundLocked.classList.remove('hidden');
+        if (chartCanvas) chartCanvas.classList.add('hidden');
+        if (chartLocked) chartLocked.classList.remove('hidden');
+        if (chartTip) chartTip.classList.add('hidden');
+        if (techGrid) techGrid.classList.add('hidden');
+        if (techLocked) techLocked.classList.remove('hidden');
 
-        // Lock Fundamentals
+        // Lock badges
         const fScore = document.getElementById('fund-score-badge');
         if (fScore) {
             fScore.textContent = "🔒";
@@ -582,46 +637,7 @@ function populateUI(data) {
             fundLabel.textContent = "Members Only";
             fundLabel.className = "text-[10px] text-amber-400 font-semibold block";
         }
-        const fundContainer = document.getElementById('fund-metrics-container');
-        if (fundContainer) {
-            fundContainer.innerHTML = `
-                <div class="py-10 px-4 text-center flex flex-col items-center justify-center bg-slate-900/40 rounded-xl border border-slate-700/60">
-                    <div class="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl mb-3">
-                        🔒
-                    </div>
-                    <h4 class="text-white font-bold text-sm mb-1">Financial Health Models Locked</h4>
-                    <p class="text-xs text-gray-400 max-w-xs mb-4">
-                        Detailed P/E valuations, EPS trend history, dividend yield security, and balance sheet health scores are reserved for active members.
-                    </p>
-                    <button type="button" onclick="window.openAuthModal('Sign in for free to unlock comprehensive financial health analysis.')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors">
-                        Sign In to Unlock Fundamentals
-                    </button>
-                </div>
-            `;
-        }
 
-        // Lock Chart
-        const chartContainer = document.getElementById('chart-canvas-container');
-        if (chartContainer) {
-            chartContainer.innerHTML = `
-                <div class="h-full min-h-[260px] flex flex-col items-center justify-center bg-slate-900/60 rounded-lg border border-slate-700/60 p-6 text-center">
-                    <div class="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl mb-3">
-                        📊
-                    </div>
-                    <h4 class="text-white font-bold text-base mb-1">Interactive Price & Volume Chart Locked</h4>
-                    <p class="text-xs text-gray-400 max-w-sm mb-4">
-                        200-day historical candle data, 20 & 50-day moving average overlays, and volume trend signals are gated once guest analysis limit is reached.
-                    </p>
-                    <button type="button" onclick="window.openAuthModal('Sign in to view interactive stock charts and historical price trends.')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors">
-                        Sign In for Free Chart Access
-                    </button>
-                </div>
-            `;
-        }
-        const chartTip = document.getElementById('chart-tip');
-        if (chartTip) chartTip.classList.add('hidden');
-
-        // Lock Technicals
         const tScore = document.getElementById('tech-score-badge');
         if (tScore) {
             tScore.textContent = "🔒";
@@ -634,26 +650,19 @@ function populateUI(data) {
             techLabel.textContent = "Members Only";
             techLabel.className = "text-[10px] text-amber-400 font-semibold block";
         }
-        const techGrid = document.getElementById('tech-grid');
-        if (techGrid) {
-            techGrid.innerHTML = `
-                <div class="col-span-full py-10 px-4 text-center flex flex-col items-center justify-center bg-slate-900/40 rounded-xl border border-slate-700/60">
-                    <div class="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl mb-3">
-                        ⚡
-                    </div>
-                    <h4 class="text-white font-bold text-base mb-1">Technical Momentum Indicators Gated</h4>
-                    <p class="text-xs text-gray-400 max-w-md mb-4">
-                        RSI momentum index, MACD trend divergence, SMA crossovers, and Bollinger volatility channels are locked for guest users after 3 daily checks.
-                    </p>
-                    <button type="button" onclick="window.openAuthModal('Sign in to view real-time technical indicators and momentum analysis.')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors shadow-lg">
-                        Unlock All Technical Indicators
-                    </button>
-                </div>
-            `;
-        }
 
         return;
     }
+
+    // Unlocked State: ensure all active metric containers are visible
+    if (grCard) grCard.classList.remove('hidden');
+    if (fundMetrics) fundMetrics.classList.remove('hidden');
+    if (fundLocked) fundLocked.classList.add('hidden');
+    if (chartCanvas) chartCanvas.classList.remove('hidden');
+    if (chartLocked) chartLocked.classList.add('hidden');
+    if (chartTip) chartTip.classList.remove('hidden');
+    if (techGrid) techGrid.classList.remove('hidden');
+    if (techLocked) techLocked.classList.add('hidden');
 
     // Fundamentals
     const fund = data.fundamental_analysis;
@@ -2612,9 +2621,17 @@ function initSupabaseAuth() {
             // Reload user's private data if on portfolio or watchlist
             if (document.getElementById("portfolio-table-body")) loadPortfolio();
             if (document.getElementById("watchlist-table-body")) loadWatchlist();
+
+            // Immediately unlock / refresh analysis page
+            if (typeof currentTicker !== "undefined") {
+                fetchAnalysisData(currentTicker);
+            }
         } else {
             window.currentUser = null;
             window.currentUserToken = null;
+            if (typeof document !== "undefined") {
+                document.cookie = "sb-access-token=; path=/; max-age=0; SameSite=Lax";
+            }
 
             if (openBtn) openBtn.classList.remove("hidden");
             if (openBtnMobile) openBtnMobile.classList.remove("hidden");
@@ -2632,6 +2649,10 @@ function initSupabaseAuth() {
 
             if (document.getElementById("portfolio-table-body")) loadPortfolio();
             if (document.getElementById("watchlist-table-body")) loadWatchlist();
+
+            if (typeof currentTicker !== "undefined") {
+                fetchAnalysisData(currentTicker);
+            }
         }
     });
 
@@ -2660,8 +2681,14 @@ function initSupabaseAuth() {
 
                 if (data.session) {
                     // Already confirmed or auto-authenticated
+                    window.currentUser = data.session.user;
+                    window.currentUserToken = data.session.access_token;
+                    document.cookie = `sb-access-token=${data.session.access_token}; path=/; max-age=604800; SameSite=Lax`;
                     modal?.classList.add("hidden");
                     showGlobalToast("Welcome to NGX Analyst! Your account is active.");
+                    if (typeof currentTicker !== "undefined") {
+                        fetchAnalysisData(currentTicker);
+                    }
                 } else {
                     // Show dedicated verification instruction screen inside modal
                     if (form) form.classList.add("hidden");
@@ -2677,8 +2704,16 @@ function initSupabaseAuth() {
                     password
                 });
                 if (error) throw error;
+                if (data.session) {
+                    window.currentUser = data.session.user;
+                    window.currentUserToken = data.session.access_token;
+                    document.cookie = `sb-access-token=${data.session.access_token}; path=/; max-age=604800; SameSite=Lax`;
+                }
                 modal?.classList.add("hidden");
                 showGlobalToast("Welcome back! Signed in successfully.");
+                if (typeof currentTicker !== "undefined") {
+                    fetchAnalysisData(currentTicker);
+                }
             }
         } catch (err) {
             statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
@@ -2691,8 +2726,14 @@ function initSupabaseAuth() {
 
     // Logout
     async function handleLogout() {
+        document.cookie = "sb-access-token=; path=/; max-age=0; SameSite=Lax";
+        window.currentUser = null;
+        window.currentUserToken = null;
         await supabaseClient.auth.signOut();
         showGlobalToast("Logged out successfully.");
+        if (typeof currentTicker !== "undefined") {
+            fetchAnalysisData(currentTicker);
+        }
     }
     logoutBtn?.addEventListener("click", handleLogout);
     logoutMobileBtn?.addEventListener("click", handleLogout);
