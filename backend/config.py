@@ -17,6 +17,9 @@ class Settings:
     # Autonomous Cron Secret
     CRON_SECRET: str = os.getenv("CRON_SECRET", "")
 
+    # Guest AI Quota Limit (Free tier analyses per day)
+    GUEST_DAILY_AI_LIMIT: int = int(os.getenv("GUEST_DAILY_AI_LIMIT", "3"))
+
     @property
     def USE_MOCK_DATA(self) -> bool:
         return not (

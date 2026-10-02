@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from typing import Dict, Any
 import numpy as np
 from ...services.ngx_data import NGXDataService
@@ -6,7 +6,9 @@ from ...services.technical import TechnicalAnalyzer
 from ...services.fundamental import FundamentalAnalyzer
 from ...services.ai_analyst import AIAnalyst
 from ...services.dip_safety import DipSafetyAnalyzer
+from ...services.rate_limiter import guest_rate_limiter
 from ...config import settings
+from ..auth import get_current_user_optional
 
 router = APIRouter()
 data_service = NGXDataService(api_key=settings.NGN_MARKET_API_KEY, use_mock_data=settings.USE_MOCK_DATA)
@@ -15,17 +17,19 @@ fund_analyzer = FundamentalAnalyzer()
 ai_analyst = AIAnalyst()
 
 @router.get("/{ticker}")
-async def analyze_stock(ticker: str) -> Dict[str, Any]:
+async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
+    ticker_clean = ticker.strip().upper()
+
     # 1. Get fundamental info
-    company_info = await data_service.get_company_info(ticker)
+    company_info = await data_service.get_company_info(ticker_clean)
     if not company_info:
         raise HTTPException(status_code=404, detail="Stock not found")
         
-    price_info = await data_service.get_stock_price(ticker)
+    price_info = await data_service.get_stock_price(ticker_clean)
     
     # 2. Get historical data
     try:
-        hist_data = await data_service.get_historical_data(ticker)
+        hist_data = await data_service.get_historical_data(ticker_clean)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
         
@@ -38,8 +42,59 @@ async def analyze_stock(ticker: str) -> Dict[str, Any]:
     # 5. Evaluate Dip Safety & Falling Knife Detection (Golden Rule)
     dip_safety = DipSafetyAnalyzer.evaluate(company_info, price_info, tech_analysis, fund_analysis)
 
-    # 6. Get AI Verdict
-    ai_verdict = await ai_analyst.analyze_stock(ticker, price_info, tech_analysis, fund_analysis, company_info)
+    # 6. Check User Authentication & Guest Daily Quota
+    user = await get_current_user_optional(request)
+
+    if user:
+        # Authenticated member: Unlimited AI access
+        ai_verdict = await ai_analyst.analyze_stock(ticker_clean, price_info, tech_analysis, fund_analysis, company_info)
+        ai_verdict["limit_reached"] = False
+        ai_verdict["quota_info"] = {
+            "is_authenticated": True,
+            "limit_reached": False,
+            "limit": None,
+            "used": None,
+            "remaining": None
+        }
+    else:
+        # Unauthenticated guest: Check distinct daily ticker quota (soft limit)
+        client_ip = guest_rate_limiter.get_client_ip(request)
+        quota = guest_rate_limiter.consume_stock_quota(client_ip, ticker_clean, limit=settings.GUEST_DAILY_AI_LIMIT)
+
+        if not quota["allowed"]:
+            ai_verdict = {
+                "verdict": "LIMIT_REACHED",
+                "confidence": 0,
+                "limit_reached": True,
+                "quota_info": {
+                    "is_authenticated": False,
+                    "limit_reached": True,
+                    "limit": quota["limit"],
+                    "used": quota["used"],
+                    "remaining": 0
+                },
+                "reasoning": f"You've reached your free guest limit of {settings.GUEST_DAILY_AI_LIMIT} stock analyses today. Sign in or create a free account to unlock unlimited AI market verdicts, private cloud portfolio tracking, and real-time price alerts on all NGX stocks.",
+                "key_points": [
+                    f"Daily free limit reached ({quota['limit']} of {quota['limit']} stocks analyzed today)",
+                    "Members enjoy 100% unlimited AI analysis across all NGX equities",
+                    "Includes instant access to private portfolio and watchlist alerts"
+                ],
+                "risks": [
+                    "Guest sessions do not persist private portfolio holdings",
+                    "Create an account to keep your analysis history and custom price targets"
+                ]
+            }
+        else:
+            ai_verdict = await ai_analyst.analyze_stock(ticker_clean, price_info, tech_analysis, fund_analysis, company_info)
+            ai_verdict["limit_reached"] = False
+            ai_verdict["quota_info"] = {
+                "is_authenticated": False,
+                "limit_reached": False,
+                "limit": quota["limit"],
+                "used": quota["used"],
+                "remaining": quota["remaining"],
+                "already_unlocked": quota.get("already_unlocked", False)
+            }
     
     # 7. Extract structured chart data for Chart.js
     dates = [d.strftime("%Y-%m-%d") for d in hist_data.index]
@@ -61,7 +116,7 @@ async def analyze_stock(ticker: str) -> Dict[str, Any]:
     }
 
     return {
-        "ticker": ticker,
+        "ticker": ticker_clean,
         "company_info": company_info,
         "price_info": price_info,
         "technical_analysis": tech_analysis,

@@ -24,6 +24,23 @@ function getAuthHeaders() {
     return headers;
 }
 
+window.openAuthModal = function(promptText = null, isSignup = false) {
+    const modal = document.getElementById("auth-modal");
+    if (!modal) return;
+    const tabSignin = document.getElementById("auth-tab-signin");
+    const tabSignup = document.getElementById("auth-tab-signup");
+    if (isSignup && tabSignup) tabSignup.click();
+    else if (!isSignup && tabSignin) tabSignin.click();
+    const statusMsg = document.getElementById("auth-status-msg");
+    if (promptText && statusMsg) {
+        statusMsg.textContent = promptText;
+        statusMsg.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-950/80 border border-emerald-700/80 text-emerald-300 block mb-3 text-center";
+        statusMsg.classList.remove("hidden");
+    }
+    modal.classList.remove("hidden");
+    document.getElementById("auth-email-input")?.focus();
+};
+
 document.addEventListener("DOMContentLoaded", function() {
     // 0. Initialize Supabase Auth
     initSupabaseAuth();
@@ -287,7 +304,7 @@ async function fetchMarketPulse() {
 // ==========================================
 async function fetchAnalysisData(ticker) {
     try {
-        const response = await fetch(`/api/analyze/${ticker}`);
+        const response = await fetch(`/api/analyze/${ticker}`, { headers: getAuthHeaders() });
         if (!response.ok) {
             throw new Error(`Error: ${response.status}`);
         }
@@ -394,13 +411,43 @@ function populateUI(data) {
     // AI Verdict
     const ai = data.ai_recommendation;
     const verdictBadge = document.getElementById('ai-verdict-badge');
-    verdictBadge.textContent = ai.verdict;
-    verdictBadge.className = `px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider ${getSignalColorClass(ai.verdict, true)}`;
-    
-    document.getElementById('ai-confidence-val').textContent = `${ai.confidence}%`;
-    const confBar = document.getElementById('ai-confidence-bar');
-    confBar.style.width = `${ai.confidence}%`;
-    confBar.className = `h-2.5 rounded-full transition-all duration-1000 ${getScoreColorClass(ai.confidence)}`;
+    const quotaIndicator = document.getElementById('ai-quota-indicator');
+
+    // Quota indicator banner/pill
+    if (quotaIndicator) {
+        if (ai.quota_info) {
+            if (ai.quota_info.is_authenticated) {
+                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1.5 text-emerald-400 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Member: Unlimited AI Diagnoses</span>`;
+                quotaIndicator.classList.remove("hidden");
+            } else if (ai.quota_info.limit_reached) {
+                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-amber-400 font-semibold">🔒 Guest Limit Reached (${ai.quota_info.limit}/${ai.quota_info.limit}) • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="underline text-emerald-400 font-bold ml-1 hover:text-emerald-300">Sign in for unlimited</a></span>`;
+                quotaIndicator.classList.remove("hidden");
+            } else {
+                const rem = ai.quota_info.remaining;
+                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-slate-400 font-medium">Guest Preview: <strong class="text-white">${rem} of ${ai.quota_info.limit}</strong> free daily analyses left • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in or create a free account for unlimited AI analyses across all NGX stocks.')" class="underline text-emerald-400 font-bold ml-1 hover:text-emerald-300">Sign in for unlimited</a></span>`;
+                quotaIndicator.classList.remove("hidden");
+            }
+        } else {
+            quotaIndicator.classList.add("hidden");
+        }
+    }
+
+    if (ai.limit_reached) {
+        verdictBadge.textContent = "FREE LIMIT REACHED";
+        verdictBadge.className = "px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700 shadow-sm";
+        document.getElementById('ai-confidence-val').textContent = "--";
+        const confBar = document.getElementById('ai-confidence-bar');
+        confBar.style.width = "100%";
+        confBar.className = "h-2.5 rounded-full bg-amber-600/70";
+    } else {
+        verdictBadge.textContent = ai.verdict;
+        verdictBadge.className = `px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider ${getSignalColorClass(ai.verdict, true)}`;
+        
+        document.getElementById('ai-confidence-val').textContent = `${ai.confidence}%`;
+        const confBar = document.getElementById('ai-confidence-bar');
+        confBar.style.width = `${ai.confidence}%`;
+        confBar.className = `h-2.5 rounded-full transition-all duration-1000 ${getScoreColorClass(ai.confidence)}`;
+    }
     
     // Golden Rule of Dips & Falling Knife Shield
     const dip = data.dip_safety;
@@ -462,7 +509,12 @@ function populateUI(data) {
     const vUpper = String(ai.verdict || "").toUpperCase();
 
     if (takeawayDesc && takeawayTitle) {
-        if (vUpper.includes("BUY")) {
+        if (ai.limit_reached) {
+            if (takeawayIcon) takeawayIcon.textContent = "🔒";
+            takeawayTitle.textContent = "Daily AI Limit Reached (3 of 3 Stocks Used)";
+            takeawayTitle.className = "text-xs font-bold text-amber-400 uppercase tracking-wider";
+            takeawayDesc.innerHTML = `You have used your 3 free guest analyses for today. <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="text-emerald-400 font-bold underline hover:text-emerald-300">Sign in or create a free account</a> to get unlimited AI recommendations, portfolio tracking, and price target alerts.`;
+        } else if (vUpper.includes("BUY")) {
             if (takeawayIcon) takeawayIcon.textContent = "🟢";
             takeawayTitle.textContent = "Beginner's Takeaway: Attractive Buying Opportunity";
             takeawayTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wider";
@@ -480,7 +532,25 @@ function populateUI(data) {
         }
     }
 
-    document.getElementById('ai-reasoning').textContent = ai.reasoning;
+    if (ai.limit_reached) {
+        document.getElementById('ai-reasoning').innerHTML = `
+            <div class="my-2 p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-emerald-500/40 shadow-xl text-center">
+                <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center mx-auto mb-3 text-2xl">
+                    ✨
+                </div>
+                <h3 class="text-base font-extrabold text-white mb-1.5">Free Daily Limit Reached (3 of 3 Stocks)</h3>
+                <p class="text-xs text-gray-300 max-w-md mx-auto mb-4 leading-relaxed">
+                    You've analyzed 3 free stocks today. Create a free account or sign in to unlock <strong>unlimited AI market verdicts</strong>, private cloud portfolio tracking, and real-time alerts.
+                </p>
+                <button type="button" onclick="window.openAuthModal('Sign in or create a free account for unlimited AI analyses.')" 
+                    class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-950/50 transition-all inline-flex items-center gap-2">
+                    <span>🚀</span> Sign In for Unlimited AI Analysis
+                </button>
+            </div>
+        `;
+    } else {
+        document.getElementById('ai-reasoning').textContent = ai.reasoning;
+    }
     
     const keyPointsUl = document.getElementById('ai-key-points');
     keyPointsUl.innerHTML = '';
@@ -974,9 +1044,18 @@ async function setupWatchlistButton(ticker) {
     }
 
     btn.addEventListener("click", async () => {
+        if (!window.currentUser && !window.currentUserToken) {
+            window.openAuthModal(`Sign in or create a free account to add ${ticker} to your personal watchlist.`);
+            return;
+        }
+
         try {
             if (isWatched) {
                 const delRes = await fetch(`/api/watchlist/${ticker}`, { method: "DELETE", headers: getAuthHeaders() });
+                if (delRes.status === 401) {
+                    window.openAuthModal("Please sign in to manage your watchlist.");
+                    return;
+                }
                 if (delRes.ok) {
                     isWatched = false;
                     updateWatchlistBtnUI(false);
@@ -987,6 +1066,10 @@ async function setupWatchlistButton(ticker) {
                     headers: getAuthHeaders(),
                     body: JSON.stringify({ ticker: ticker })
                 });
+                if (postRes.status === 401) {
+                    window.openAuthModal(`Sign in or create a free account to add ${ticker} to your personal watchlist.`);
+                    return;
+                }
                 if (postRes.ok) {
                     isWatched = true;
                     updateWatchlistBtnUI(true);
@@ -1026,6 +1109,10 @@ function initPortfolioPage() {
 
     if (openBtn && modal) {
         openBtn.addEventListener("click", () => {
+            if (!window.currentUser && !window.currentUserToken) {
+                window.openAuthModal("Sign in or create a free account to log positions and track your portfolio securely.");
+                return;
+            }
             modal.classList.remove("hidden");
             const suggestions = document.getElementById("hold-ticker-suggestions");
             if (suggestions) suggestions.classList.add("hidden");
@@ -1050,6 +1137,10 @@ function initPortfolioPage() {
     if (form) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
+            if (!window.currentUser && !window.currentUserToken) {
+                window.openAuthModal("Sign in to save your position to your private portfolio.");
+                return;
+            }
             const ticker = document.getElementById("hold-ticker").value.trim();
             const shares = parseFloat(document.getElementById("hold-shares").value);
             const price = parseFloat(document.getElementById("hold-price").value);
@@ -1062,12 +1153,18 @@ function initPortfolioPage() {
                     headers: getAuthHeaders(),
                     body: JSON.stringify({ ticker, shares, buy_price: price, buy_date: date, notes })
                 });
+                if (res.status === 401) {
+                    modal.classList.add("hidden");
+                    window.openAuthModal("Please sign in to save your position to the cloud.");
+                    return;
+                }
                 if (res.ok) {
                     form.reset();
                     modal.classList.add("hidden");
                     loadPortfolio();
                 } else {
-                    alert("Failed to save position. Please verify ticker.");
+                    const errData = await res.json().catch(() => ({}));
+                    alert(errData.detail || "Failed to save position. Please verify ticker.");
                 }
             } catch (err) {
                 alert("Network error saving position.");
@@ -1077,7 +1174,13 @@ function initPortfolioPage() {
 
     // Run AI Portfolio Diagnosis
     if (runAiBtn) {
-        runAiBtn.addEventListener("click", runPortfolioAIDiagnosis);
+        runAiBtn.addEventListener("click", () => {
+            if (!window.currentUser && !window.currentUserToken) {
+                window.openAuthModal("Sign in to run an automated AI health diagnosis on your portfolio.");
+                return;
+            }
+            runPortfolioAIDiagnosis();
+        });
     }
 }
 
@@ -1089,6 +1192,8 @@ async function loadPortfolio() {
         const data = await res.json();
 
         const s = data.summary || {};
+        const isAuthenticated = !!(s.is_authenticated || window.currentUser || window.currentUserToken);
+
         document.getElementById("port-total-val").textContent = formatNaira(s.total_value || 0);
         document.getElementById("port-cost-val").textContent = formatNaira(s.total_cost || 0);
         
@@ -1106,6 +1211,32 @@ async function loadPortfolio() {
         document.getElementById("port-holdings-count").textContent = s.holdings_count || 0;
 
         const holdings = data.holdings || [];
+
+        if (!isAuthenticated) {
+            const scrollWrapper = tbody.closest('.overflow-x-auto');
+            if (scrollWrapper) scrollWrapper.scrollLeft = 0;
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="py-12 px-4 text-center">
+                        <div class="max-w-md mx-auto py-8 px-6 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-sm text-center">
+                            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-3 text-xl">
+                                🔒
+                            </div>
+                            <h3 class="text-base font-bold text-slate-800 mb-1.5">Sign In to Track Your Investments</h3>
+                            <p class="text-xs text-slate-600 mb-5 leading-relaxed">
+                                Your portfolio is stored safely in your private cloud account. Sign in to log your holdings, calculate real-time gains with live NGX prices, and receive automated AI portfolio health advice across all your devices.
+                            </p>
+                            <button type="button" onclick="window.openAuthModal('Sign in or create a free account to track your investment portfolio.')" 
+                                class="px-5 py-2.5 bg-[#0c1611] hover:bg-[#16241c] text-white font-bold text-xs rounded-xl shadow-sm transition-all inline-flex items-center gap-2">
+                                <span>🔑</span> Sign In / Create Free Account
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
         if (!holdings.length) {
             const scrollWrapper = tbody.closest('.overflow-x-auto');
             if (scrollWrapper) scrollWrapper.scrollLeft = 0;
@@ -1306,6 +1437,10 @@ function initWatchlistPage() {
     if (form) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
+            if (!window.currentUser && !window.currentUserToken) {
+                window.openAuthModal("Sign in or create a free account to save stocks to your personal watchlist.");
+                return;
+            }
             const ticker = document.getElementById("watch-ticker").value.trim();
             const targetHigh = parseFloat(document.getElementById("watch-target-high").value) || undefined;
             const targetLow = parseFloat(document.getElementById("watch-target-low").value) || undefined;
@@ -1316,6 +1451,10 @@ function initWatchlistPage() {
                     headers: getAuthHeaders(),
                     body: JSON.stringify({ ticker, target_high: targetHigh, target_low: targetLow })
                 });
+                if (res.status === 401) {
+                    window.openAuthModal("Please sign in to save stocks to your personal watchlist.");
+                    return;
+                }
                 if (res.ok) {
                     form.reset();
                     const advisor = document.getElementById("watch-advisor-container");
@@ -1325,7 +1464,8 @@ function initWatchlistPage() {
                     }
                     loadWatchlist();
                 } else {
-                    alert("Could not add stock to watchlist.");
+                    const errData = await res.json().catch(() => ({}));
+                    alert(errData.detail || "Could not add stock to watchlist.");
                 }
             } catch (err) {
                 alert("Network error adding to watchlist.");
@@ -1470,8 +1610,34 @@ async function loadWatchlist() {
         if (!res.ok) throw new Error("Failed to load watchlist");
         const data = await res.json();
         const list = data.watchlist || [];
+        const isAuthenticated = !!(data.is_authenticated || window.currentUser || window.currentUserToken);
 
         if (countEl) countEl.textContent = list.length;
+
+        if (!isAuthenticated) {
+            const scrollWrapper = tbody.closest('.overflow-x-auto');
+            if (scrollWrapper) scrollWrapper.scrollLeft = 0;
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="py-12 px-4 text-center">
+                        <div class="max-w-md mx-auto py-8 px-6 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-sm text-center">
+                            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-3 text-xl">
+                                ⭐
+                            </div>
+                            <h3 class="text-base font-bold text-slate-800 mb-1.5">Sign In to Save Your Watchlist</h3>
+                            <p class="text-xs text-slate-600 mb-5 leading-relaxed">
+                                Set custom target high and dip buy alerts on your favorite NGX stocks. Your watchlist is securely saved to your personal account so you never miss an entry.
+                            </p>
+                            <button type="button" onclick="window.openAuthModal('Sign in or create a free account to save your watchlist.')" 
+                                class="px-5 py-2.5 bg-[#0c1611] hover:bg-[#16241c] text-white font-bold text-xs rounded-xl shadow-sm transition-all inline-flex items-center gap-2">
+                                <span>🔑</span> Sign In / Create Free Account
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
 
         if (!list.length) {
             const scrollWrapper = tbody.closest('.overflow-x-auto');
@@ -2255,6 +2421,18 @@ function initSupabaseAuth() {
         modal?.classList.remove("hidden");
         emailInput?.focus();
     });
+
+    window.openAuthModal = function(promptText = null, isSignup = false) {
+        resetModalViews();
+        setTab(isSignup);
+        if (promptText && statusMsg) {
+            statusMsg.textContent = promptText;
+            statusMsg.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-950/80 border border-emerald-700/80 text-emerald-300 block mb-3 text-center";
+            statusMsg.classList.remove("hidden");
+        }
+        modal?.classList.remove("hidden");
+        emailInput?.focus();
+    };
 
     closeBtn?.addEventListener("click", () => modal?.classList.add("hidden"));
     modal?.addEventListener("click", (e) => {

@@ -33,7 +33,21 @@ def _extract_token(request: Request) -> Optional[str]:
 @router.get("/")
 async def get_portfolio(request: Request) -> Dict[str, Any]:
     user = await get_current_user_optional(request)
-    user_id = user["id"] if user else None
+    if not user:
+        return {
+            "summary": {
+                "total_value": 0.0,
+                "total_cost": 0.0,
+                "total_pnl": 0.0,
+                "total_pnl_percent": 0.0,
+                "holdings_count": 0,
+                "is_authenticated": False,
+                "user_email": None
+            },
+            "holdings": []
+        }
+
+    user_id = user["id"]
     token = _extract_token(request)
 
     raw_items = await supabase_db.get_portfolio_items(user_id=user_id, user_token=token)
@@ -152,7 +166,13 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
 @router.post("/")
 async def add_holding(request: Request, payload: PortfolioItemCreate) -> Dict[str, Any]:
     user = await get_current_user_optional(request)
-    user_id = user["id"] if user else None
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required. Please sign in to save holdings to your private cloud portfolio."
+        )
+
+    user_id = user["id"]
     token = _extract_token(request)
 
     ticker_clean = payload.ticker.strip().upper()
@@ -179,7 +199,13 @@ async def add_holding(request: Request, payload: PortfolioItemCreate) -> Dict[st
 @router.delete("/{item_id}")
 async def remove_holding(request: Request, item_id: str) -> Dict[str, Any]:
     user = await get_current_user_optional(request)
-    user_id = user["id"] if user else None
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required. Please sign in to manage your portfolio."
+        )
+
+    user_id = user["id"]
     token = _extract_token(request)
 
     success = await supabase_db.delete_portfolio_item(item_id=item_id, user_id=user_id, user_token=token)

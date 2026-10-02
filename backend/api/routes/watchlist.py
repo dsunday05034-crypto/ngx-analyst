@@ -24,7 +24,15 @@ def _extract_token(request: Request) -> Optional[str]:
 @router.get("/")
 async def get_watchlist(request: Request) -> Dict[str, Any]:
     user = await get_current_user_optional(request)
-    user_id = user["id"] if user else None
+    if not user:
+        return {
+            "watchlist": [],
+            "count": 0,
+            "is_authenticated": False,
+            "user_email": None
+        }
+
+    user_id = user["id"]
     token = _extract_token(request)
 
     raw_items = await supabase_db.get_watchlist_items(user_id=user_id, user_token=token)
@@ -65,15 +73,21 @@ async def get_watchlist(request: Request) -> Dict[str, Any]:
     return {
         "watchlist": enriched,
         "count": len(enriched),
-        "is_authenticated": user is not None,
-        "user_email": user["email"] if user else None
+        "is_authenticated": True,
+        "user_email": user.get("email")
     }
 
 @router.post("")
 @router.post("/")
 async def add_to_watchlist(request: Request, payload: WatchlistItemCreate) -> Dict[str, Any]:
     user = await get_current_user_optional(request)
-    user_id = user["id"] if user else None
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required. Please sign in to save stocks to your personal watchlist."
+        )
+
+    user_id = user["id"]
     token = _extract_token(request)
 
     ticker_clean = payload.ticker.strip().upper()
@@ -95,7 +109,13 @@ async def add_to_watchlist(request: Request, payload: WatchlistItemCreate) -> Di
 @router.delete("/{ticker}")
 async def remove_from_watchlist(request: Request, ticker: str) -> Dict[str, Any]:
     user = await get_current_user_optional(request)
-    user_id = user["id"] if user else None
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required. Please sign in to manage your watchlist."
+        )
+
+    user_id = user["id"]
     token = _extract_token(request)
 
     deleted = await supabase_db.delete_watchlist_item(ticker=ticker, user_id=user_id, user_token=token)
@@ -106,9 +126,12 @@ async def remove_from_watchlist(request: Request, ticker: str) -> Dict[str, Any]
 @router.get("/status/{ticker}")
 async def check_status(request: Request, ticker: str) -> Dict[str, Any]:
     user = await get_current_user_optional(request)
-    user_id = user["id"] if user else None
+    if not user:
+        return {"ticker": ticker.upper(), "watched": False, "is_authenticated": False}
+
+    user_id = user["id"]
     token = _extract_token(request)
 
     items = await supabase_db.get_watchlist_items(user_id=user_id, user_token=token)
     is_watched = any(item.get("ticker", "").upper() == ticker.upper() for item in items)
-    return {"ticker": ticker.upper(), "watched": is_watched}
+    return {"ticker": ticker.upper(), "watched": is_watched, "is_authenticated": True}
