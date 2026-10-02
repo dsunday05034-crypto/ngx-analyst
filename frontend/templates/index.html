@@ -6,45 +6,41 @@
 {% block content %}
 <div class="space-y-6">
 
-    <!-- Dashboard Title Banner (Prominent on Mobile & Desktop) -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1">
-        <div>
-            <div class="flex items-center gap-2">
-                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                    <span>📊</span> Dashboard
-                </h1>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100 inline-flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live NGX
-                </span>
-            </div>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">Live Nigerian Stock Exchange summary, market pulse & AI convictions</p>
+    <!-- Market Status Banner -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 inline-flex items-center gap-1.5 shadow-2xs">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live NGX Market Pulse
+            </span>
+            <span class="text-xs text-slate-400 font-medium hidden sm:inline">•</span>
+            <p class="text-xs text-slate-500 font-medium">Real-time Nigerian equities overview, AI radar & institutional convictions</p>
         </div>
     </div>
 
     <!-- TOP BENTO ROW: 4 STAT CARDS -->
     <div id="market-pulse-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        <!-- CARD 1: ASI (Dark Obsidian Card with Mini Green Trend Bars) -->
-        <div class="bg-[#0c1611] rounded-2xl p-5 border border-emerald-950/60 text-white shadow-sm relative overflow-hidden flex flex-col justify-between dark-bento-card">
+        <!-- CARD 1: ASI (Crisp White Card with Mini Green Trend Bars) -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 relative overflow-hidden flex flex-col justify-between bento-card">
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">All-Share Index (ASI)</span>
-                    <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="asi">ℹ️</button>
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">All-Share Index (ASI)</span>
+                    <button type="button" class="term-help-btn text-xs text-emerald-600 hover:text-emerald-700" data-term="asi">ℹ️</button>
                 </div>
-                <div class="text-2xl lg:text-3xl font-extrabold font-mono text-white tracking-tight" id="asi-val">Loading...</div>
-                <div class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800/60 mt-1.5" id="asi-change">
+                <div class="text-2xl lg:text-3xl font-extrabold font-mono text-slate-900 tracking-tight" id="asi-val">Loading...</div>
+                <div class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 mt-1.5" id="asi-change">
                     +0.00%
                 </div>
             </div>
-            <div class="flex items-end justify-between mt-4 pt-3 border-t border-emerald-950/60">
-                <span class="text-[11px] text-gray-400">Market Thermometer</span>
+            <div class="flex items-end justify-between mt-4 pt-3 border-t border-slate-100">
+                <span class="text-[11px] text-slate-500">Market Thermometer</span>
                 <!-- Mini Vertical Green Bars (AeuxGlobal accent) -->
                 <div class="flex items-end gap-1 h-6 opacity-90">
-                    <span class="w-1.5 h-2.5 bg-emerald-800/80 rounded-full"></span>
-                    <span class="w-1.5 h-4 bg-emerald-700 rounded-full"></span>
-                    <span class="w-1.5 h-3 bg-emerald-600 rounded-full"></span>
-                    <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
-                    <span class="w-1.5 h-6 bg-emerald-400 rounded-full animate-pulse"></span>
+                    <span class="w-1.5 h-2.5 bg-emerald-300 rounded-full"></span>
+                    <span class="w-1.5 h-4 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-3 bg-emerald-500 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-emerald-600 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-emerald-500 rounded-full animate-pulse"></span>
                 </div>
             </div>
         </div>

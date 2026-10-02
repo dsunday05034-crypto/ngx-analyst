@@ -205,28 +205,26 @@
                     </a>
 
                     <!-- Dynamic Page Title (Prominently displayed on Desktop & Tablet) -->
-                    <div class="min-w-0 hidden sm:flex items-center gap-2">
-                        <h1 class="text-sm sm:text-xl lg:text-2xl font-extrabold text-slate-900 tracking-tight truncate flex items-center gap-1.5">
+                    <div class="min-w-0 hidden sm:flex items-center">
+                        <h1 class="text-sm sm:text-base lg:text-lg font-black text-slate-900 tracking-tight whitespace-nowrap flex items-center gap-2">
                             {% block page_title %}Dashboard{% endblock %}
                         </h1>
-                        <p class="text-xs text-slate-500 font-medium truncate hidden md:block">
-                            {% block page_subtitle %}Live Nigerian Stock Exchange summary, AI convictions, and Bamboo trading bridge{% endblock %}
-                        </p>
                     </div>
                 </div>
 
                 <!-- Right Header Actions (Responsive buttons) -->
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" class="open-guide-trigger inline-flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-all shadow-xs" title="60-Sec Beginner's Guide">
+                    <button type="button" class="open-guide-trigger inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-all shadow-xs" title="60-Sec Beginner's Guide">
                         <span>💡</span>
-                        <span class="hidden sm:inline ml-1.5">60-Sec Guide</span>
+                        <span class="hidden md:inline ml-1.5">60-Sec Guide</span>
+                        <span class="inline md:hidden ml-1">Guide</span>
                     </button>
 
                     <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#0c1611] hover:bg-[#14241c] text-white text-xs font-bold transition-all shadow-sm">
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#0c1611] hover:bg-[#14241c] text-white text-xs font-bold transition-all shadow-sm">
                         <span>🌿</span>
-                        <span class="hidden sm:inline">Trade on Bamboo ↗</span>
-                        <span class="sm:hidden text-[11px]">Bamboo ↗</span>
+                        <span class="hidden md:inline">Trade on Bamboo ↗</span>
+                        <span class="inline md:hidden">Bamboo ↗</span>
                     </a>
                 </div>
             </header>

@@ -191,7 +191,7 @@ async function fetchMarketPulse() {
             asiVal.textContent = Number(snap.asi).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const change = snap.asi_change_percent || 0;
             asiChange.textContent = `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
-            asiChange.className = `text-sm font-semibold px-2 py-0.5 rounded ${change >= 0 ? 'bg-emerald-900/60 text-emerald-400' : 'bg-red-900/60 text-red-400'}`;
+            asiChange.className = `inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${change >= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-rose-50 text-rose-700 border border-rose-100'}`;
         }
 
         // Populate Market Cap
