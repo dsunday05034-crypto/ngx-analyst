@@ -5,6 +5,7 @@ from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone, timedelta
 from contextlib import asynccontextmanager
+from typing import Optional
 import asyncio
 import os
 import hmac
