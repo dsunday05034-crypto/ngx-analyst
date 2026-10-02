@@ -72,7 +72,7 @@ class DipSafetyAnalyzer:
                 "There is no price pullback today. Per the Golden Rule, avoid chasing prices near short-term resistance; "
                 "patience pays to wait for a healthy pullback to support before deploying fresh capital."
             )
-            action_plan = "Add to Bamboo Watchlist. Wait for a natural pullback or consolidation before buying."
+            action_plan = "Add to Watchlist. Wait for a natural pullback to support before buying on Bamboo."
             knife_risk_score = 15  # Low knife risk
 
         elif is_falling_knife:
