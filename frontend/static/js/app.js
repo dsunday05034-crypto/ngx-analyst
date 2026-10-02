@@ -866,7 +866,22 @@ async function loadComparison(tickersStr) {
         const rows = [
             { label: "Current Price", render: s => `<span class="font-mono font-bold text-white">₦${Number(s.price).toFixed(2)}</span>` },
             { label: "24h Price Change", render: s => `<span class="font-bold ${s.change >= 0 ? 'text-emerald-400' : 'text-red-400'}">${s.change >= 0 ? '+' : ''}${Number(s.change).toFixed(2)}%</span>` },
-            { label: "Investment Horizon", render: s => {
+            { label: "AI Final Verdict (Today's Call)", render: s => {
+                const actionText = s.verdict_action || (
+                    s.verdict === 'BUY' ? 'Attractive entry today. Safe to accumulate.' :
+                    (s.verdict === 'SELL' ? 'Overvalued or weak momentum. Consider trimming.' :
+                    'Hold existing shares for dividends. Wait for a dip before adding fresh cash.')
+                );
+                return `
+                    <div class="inline-flex flex-col items-center">
+                        <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider ${getSignalColorClass(s.verdict, true)}">
+                            ${s.verdict} (${s.confidence}%)
+                        </span>
+                        <span class="text-[11px] text-gray-300 mt-1.5 max-w-[210px] leading-tight block text-center font-medium">${actionText}</span>
+                    </div>
+                `;
+            }},
+            { label: "Asset Time Horizon", render: s => {
                 const isLong = (s.horizon_type === "LONG_TERM") || (Number(s.dividend_yield) >= 5.0);
                 const isShort = s.horizon_type === "SHORT_TERM";
                 const badgeClass = isLong 
@@ -875,14 +890,14 @@ async function loadComparison(tickersStr) {
                 return `
                     <div class="inline-flex flex-col items-center">
                         <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${badgeClass}">
-                            ${s.horizon_badge || (isLong ? '🏛️ Buy & Hold (Long-Term)' : '⚡ Short-Term Swing')}
+                            ${s.horizon_badge || (isLong ? '🏛️ Long-Term Core' : '⚡ Short-Term Swing')}
                         </span>
                         <span class="text-[10px] text-gray-400 font-mono mt-1">${s.horizon_term || (isLong ? '1 - 3+ Years' : '2 - 8 Weeks')}</span>
                     </div>
                 `;
             }},
-            { label: "Bamboo Strategy", render: s => `
-                <span class="text-xs text-gray-300 leading-snug block max-w-[210px] mx-auto text-center">${s.horizon_strategy || 'Accumulate and hold for compounding on Bamboo.'}</span>
+            { label: "Horizon Strategy", render: s => `
+                <span class="text-xs text-gray-300 leading-snug block max-w-[210px] mx-auto text-center">${s.horizon_strategy || 'Core wealth compounder. Keep for dividends.'}</span>
             `},
             { label: "Dip Safety (Golden Rule)", render: s => {
                 const dip = s.dip_safety || {};
@@ -900,7 +915,6 @@ async function loadComparison(tickersStr) {
                     </div>
                 `;
             }},
-            { label: "Gemini AI Verdict", render: s => `<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase ${getSignalColorClass(s.verdict, true)}">${s.verdict} (${s.confidence}%)</span>` },
             { label: "Technical Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.tech_score)}">${Math.round(s.tech_score)}</span>` },
             { label: "RSI (14)", render: s => `<span class="font-mono text-gray-200">${Number(s.rsi).toFixed(1)}</span>` },
             { label: "Fundamental Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.fund_score)}">${Math.round(s.fund_score)}</span>` },
@@ -1720,7 +1734,7 @@ function initEmailAlertsModal() {
             sendNowBtn.disabled = true;
             sendNowBtn.innerHTML = `<span>⏳</span> Generating...`;
             statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-purple-950/80 text-purple-300 border border-purple-800 block";
-            statusMsg.textContent = "Gemini AI is analyzing live NGX gainers and generating your investment brief...";
+            statusMsg.textContent = "AI Analyst is scanning live NGX gainers and generating your investment brief...";
 
             try {
                 const res = await fetch("/api/email/send-brief", {

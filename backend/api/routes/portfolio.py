@@ -87,7 +87,7 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
 
         if is_long_compounder:
             h_type = "LONG_TERM"
-            h_label = "🏛️ Buy & Hold (Long Term)"
+            h_label = "🏛️ Long-Term Core"
             h_strategy = "Core wealth compounder. Keep holding for dividend payouts and multi-year organic growth on Bamboo."
             h_badge_color = "bg-emerald-50 text-emerald-700 border-emerald-200"
         elif pnl_pct >= 25.0:
