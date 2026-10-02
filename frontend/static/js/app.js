@@ -17,39 +17,53 @@ if (typeof window.supabase !== "undefined" && window.SUPABASE_URL && window.SUPA
 }
 
 function getStoredToken() {
-    if (window.currentUserToken) return window.currentUserToken;
-    if (typeof localStorage !== "undefined") {
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && (key.startsWith("sb-") && key.endsWith("-auth-token"))) {
-                try {
-                    const parsed = JSON.parse(localStorage.getItem(key));
-                    if (parsed && parsed.access_token) {
-                        window.currentUserToken = parsed.access_token;
-                        if (parsed.user) window.currentUser = parsed.user;
-                        return parsed.access_token;
-                    }
-                } catch (e) {}
+    try {
+        if (window.currentUserToken) return window.currentUserToken;
+        if (typeof window !== "undefined" && typeof window.localStorage !== "undefined") {
+            const ls = window.localStorage;
+            for (let i = 0; i < ls.length; i++) {
+                const key = ls.key(i);
+                if (key && key.startsWith("sb-") && key.endsWith("-auth-token")) {
+                    try {
+                        const parsed = JSON.parse(ls.getItem(key));
+                        if (parsed && parsed.access_token) {
+                            window.currentUserToken = parsed.access_token;
+                            if (parsed.user) window.currentUser = parsed.user;
+                            return parsed.access_token;
+                        }
+                    } catch (inner) {}
+                }
             }
         }
+    } catch (lsErr) {
+        // Storage access blocked or restricted (e.g. Brave Shields / Private Mode)
     }
-    if (typeof document !== "undefined" && document.cookie) {
-        const match = document.cookie.match(/sb-access-token=([^;]+)/);
-        if (match && match[1]) {
-            const token = match[1].trim();
-            if (token && token !== "undefined" && token !== "null") {
-                window.currentUserToken = token;
-                return token;
+
+    try {
+        if (typeof document !== "undefined" && document.cookie) {
+            const match = document.cookie.match(/sb-access-token=([^;]+)/);
+            if (match && match[1]) {
+                const token = match[1].trim();
+                if (token && token !== "undefined" && token !== "null") {
+                    window.currentUserToken = token;
+                    return token;
+                }
             }
         }
+    } catch (cookieErr) {
+        // Cookie access blocked
     }
     return null;
 }
 
-// Synchronously prime auth token
-getStoredToken();
-if (window.currentUserToken && typeof document !== "undefined") {
-    document.cookie = `sb-access-token=${window.currentUserToken}; path=/; max-age=604800; SameSite=Lax`;
+// Safely prime auth token without throwing
+try {
+    getStoredToken();
+    if (window.currentUserToken && typeof document !== "undefined") {
+        document.cookie = `sb-access-token=${window.currentUserToken}; path=/; max-age=604800; SameSite=Lax`;
+    }
+} catch (e) {
+    // Non-blocking
 }
 
 function getAuthHeaders() {
@@ -78,69 +92,98 @@ window.openAuthModal = function(promptText = null, isSignup = false) {
     document.getElementById("auth-email-input")?.focus();
 };
 
-document.addEventListener("DOMContentLoaded", function() {
+function initApp() {
     // 0. Initialize Supabase Auth
-    initSupabaseAuth();
+    try {
+        initSupabaseAuth();
+    } catch (e) {
+        console.warn("Supabase auth init error:", e);
+    }
 
     // 1. Show/hide search results dropdowns on HTMX load
-    document.body.addEventListener("htmx:afterSwap", function(evt) {
-        const target = evt.detail.target;
-        if (target.id === "search-results" || target.id === "hero-search-results") {
-            const hasContent = target.innerHTML.trim().length > 0;
-            target.classList.toggle("hidden", !hasContent);
-        }
-    });
-
-    // Close dropdowns when clicking outside
-    document.addEventListener("click", function(e) {
-        const dropdowns = ["search-results", "hero-search-results"];
-        dropdowns.forEach(id => {
-            const el = document.getElementById(id);
-            if (el && !el.contains(e.target) && !e.target.closest(`[hx-target="#${id}"]`)) {
-                el.classList.add("hidden");
+    try {
+        document.body.addEventListener("htmx:afterSwap", function(evt) {
+            const target = evt.detail.target;
+            if (target.id === "search-results" || target.id === "hero-search-results") {
+                const hasContent = target.innerHTML.trim().length > 0;
+                target.classList.toggle("hidden", !hasContent);
             }
         });
-    });
+
+        document.addEventListener("click", function(e) {
+            const dropdowns = ["search-results", "hero-search-results"];
+            dropdowns.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && !el.contains(e.target) && !e.target.closest(`[hx-target="#${id}"]`)) {
+                    el.classList.add("hidden");
+                }
+            });
+        });
+    } catch (e) {
+        console.warn("Search dropdown error:", e);
+    }
 
     // 2. Check if we are on the Home Page (Market Pulse & Opportunity Radar)
     if (document.getElementById("market-pulse-section")) {
-        fetchMarketPulse();
-        initMarketTrendChart();
+        try {
+            fetchMarketPulse();
+        } catch (e) {
+            console.warn("Market pulse fetch error:", e);
+        }
+        try {
+            initMarketTrendChart();
+        } catch (e) {
+            console.warn("Market trend chart error:", e);
+        }
     }
     if (document.getElementById("opportunity-radar-section")) {
-        initOpportunityRadar();
+        try {
+            initOpportunityRadar();
+        } catch (e) {
+            console.warn("Opportunity radar error:", e);
+        }
     }
 
     // 3. Check if we are on the Analysis Page
     if (typeof currentTicker !== 'undefined') {
-        fetchAnalysisData(currentTicker);
-        setupWatchlistButton(currentTicker);
+        try {
+            fetchAnalysisData(currentTicker);
+            setupWatchlistButton(currentTicker);
+        } catch (e) {
+            console.warn("Analysis data error:", e);
+        }
     }
 
     // 4. Check if we are on the Compare Page
     if (document.getElementById("compare-table-body")) {
-        initComparePage();
+        try { initComparePage(); } catch (e) { console.warn("Compare page error:", e); }
     }
 
     // 5. Check if we are on the Portfolio Page
     if (document.getElementById("portfolio-table-body")) {
-        initPortfolioPage();
+        try { initPortfolioPage(); } catch (e) { console.warn("Portfolio page error:", e); }
     }
 
     // 6. Check if we are on the Watchlist Page
     if (document.getElementById("watchlist-table-body")) {
-        initWatchlistPage();
+        try { initWatchlistPage(); } catch (e) { console.warn("Watchlist page error:", e); }
     }
 
     // 7. Initialize Global Email Alerts Modal
-    initEmailAlertsModal();
+    try { initEmailAlertsModal(); } catch (e) {}
 
     // 8. Initialize Stocks Made Simple & Beginner Guide Modals
-    initBeginnerGuideModals();
+    try { initBeginnerGuideModals(); } catch (e) {}
 
     // 9. Initialize Homepage Inline Newsletter Form
-    initInlineNewsletter();
-});
+    try { initInlineNewsletter(); } catch (e) {}
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+} else {
+    initApp();
+}
 
 // ==========================================
 // HOME PAGE: AEUXGLOBAL MOMENTUM BAR CHART
