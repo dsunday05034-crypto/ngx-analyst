@@ -5,6 +5,7 @@ from ...services.ngx_data import NGXDataService
 from ...services.technical import TechnicalAnalyzer
 from ...services.fundamental import FundamentalAnalyzer
 from ...services.ai_analyst import AIAnalyst
+from ...services.dip_safety import DipSafetyAnalyzer
 from ...config import settings
 
 router = APIRouter()
@@ -34,10 +35,13 @@ async def analyze_stock(ticker: str) -> Dict[str, Any]:
     # 4. Perform Fundamental Analysis
     fund_analysis = fund_analyzer.analyze(company_info)
     
-    # 5. Get AI Verdict
+    # 5. Evaluate Dip Safety & Falling Knife Detection (Golden Rule)
+    dip_safety = DipSafetyAnalyzer.evaluate(company_info, price_info, tech_analysis, fund_analysis)
+
+    # 6. Get AI Verdict
     ai_verdict = await ai_analyst.analyze_stock(ticker, price_info, tech_analysis, fund_analysis, company_info)
     
-    # 6. Extract structured chart data for Chart.js
+    # 7. Extract structured chart data for Chart.js
     dates = [d.strftime("%Y-%m-%d") for d in hist_data.index]
     closes = [round(float(c), 2) for c in hist_data["close"]]
     volumes = [int(v) for v in hist_data["volume"]]
@@ -63,5 +67,6 @@ async def analyze_stock(ticker: str) -> Dict[str, Any]:
         "technical_analysis": tech_analysis,
         "fundamental_analysis": fund_analysis,
         "ai_recommendation": ai_verdict,
+        "dip_safety": dip_safety,
         "chart_data": chart_data
     }

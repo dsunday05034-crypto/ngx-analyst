@@ -7,6 +7,7 @@ from ...services.ngx_data import NGXDataService
 from ...services.technical import TechnicalAnalyzer
 from ...services.fundamental import FundamentalAnalyzer
 from ...services.ai_analyst import AIAnalyst
+from ...services.dip_safety import DipSafetyAnalyzer
 from ...config import settings
 import os
 
@@ -90,6 +91,9 @@ async def compare_stocks(tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
                 horizon_term = "Medium-Term Hold"
                 horizon_strategy = "Consolidation channel. Keep current shares for dividend payouts; wait for pullbacks before adding."
 
+            # Golden Rule Dip & Falling Knife Evaluation
+            dip_safety = DipSafetyAnalyzer.evaluate(info, price, tech, fund)
+
             return {
                 "ticker": info.get("ticker", t),
                 "name": info.get("name", t),
@@ -107,7 +111,10 @@ async def compare_stocks(tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
                 "horizon_type": horizon_type,
                 "horizon_badge": horizon_badge,
                 "horizon_term": horizon_term,
-                "horizon_strategy": horizon_strategy
+                "horizon_strategy": horizon_strategy,
+                "dip_safety": dip_safety,
+                "dip_badge": dip_safety.get("badge", "Neutral"),
+                "dip_action": dip_safety.get("action_plan", "")
             }
         except Exception as e:
             logger.warning(f"Error fetching comparison stock {t}: {e}")

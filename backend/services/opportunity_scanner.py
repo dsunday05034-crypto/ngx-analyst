@@ -158,6 +158,7 @@ class OpportunityScanner:
                     "category": "Defensive Compounder",
                     "horizon": "Long-Term Buy & Hold (1-3+ Years)",
                     "horizon_badge": "🏛️ Long-Term Compounder",
+                    "dip_safety": "💎 Golden Rule: Quality Compounder (Safe Dip Accumulation)",
                     "strategy": "Buy and keep for long term (1-3+ years) to compound high cash dividend payouts and 5G/MoMo fintech growth.",
                     "catalyst": "Market leader in mobile data and MoMo fintech expansion with strong cash-flow generation.",
                     "entry_target": "₦840.00 - ₦865.00",
@@ -170,6 +171,7 @@ class OpportunityScanner:
                     "category": "Dividend Champion",
                     "horizon": "Long-Term Buy & Hold (1-3+ Years)",
                     "horizon_badge": "🏛️ Long-Term Compounder",
+                    "dip_safety": "💎 Golden Rule: Dividend Fortress (Safe Dip Accumulation)",
                     "strategy": "Buy and keep for long term (1-3+ years) for high double-digit dividend yields and capital preservation.",
                     "catalyst": "Industry-leading Return on Equity (ROE), fortress balance sheet, and top-tier historical dividend payouts.",
                     "entry_target": "₦43.00 - ₦46.00",
@@ -182,6 +184,7 @@ class OpportunityScanner:
                     "category": "Industrial Value",
                     "horizon": "Short-Term Momentum Swing (2-8 Weeks)",
                     "horizon_badge": "⚡ Short-Term Swing",
+                    "dip_safety": "🚀 Golden Rule: Bullish Breakout (No Dip Active)",
                     "strategy": "Short-term swing play (2-8 weeks). Ride breakout momentum toward the ₦365 resistance target, then take profit.",
                     "catalyst": "Expanding plant capacity and resilient domestic infrastructure demand supporting revenue expansion.",
                     "entry_target": "₦295.00 - ₦310.00",
@@ -209,6 +212,7 @@ Analyze these NGX companies identified by the fundamental & market screener:
 Provide an actionable, institutional investment brief. Crucially specify the INVESTMENT HORIZON for every stock (whether to Buy and Keep for Long Term or Trade for Short-Term Momentum):
 - 12-Month Target Price (Fair Value)
 - Investment Horizon: "Long-Term Buy & Hold (1-3+ Years)" or "Short-Term Swing (2-8 Weeks)"
+- Golden Rule Dip Safety: "💎 Quality Dip (Safe Accumulation)" or "🚀 Momentum Breakout"
 - Clear Strategy: Exact advice on whether to hold for long-term dividends or take profits in the short term
 - Estimated Dividend Yield & Dividend Safety
 - Valuation (P/E & P/B attractiveness)
@@ -225,6 +229,7 @@ Respond ONLY with a valid JSON object matching this schema:
       "category": "<e.g. 💰 Dividend Champion, 🏛️ Undervalued Blue Chip, or 📈 Growth Compounder>",
       "horizon": "<'Long-Term Buy & Hold (1-3+ Years)' or 'Short-Term Swing (2-8 Weeks)'>",
       "horizon_badge": "<'🏛️ Long-Term Compounder' or '⚡ Short-Term Swing'>",
+      "dip_safety": "<'💎 Quality Dip (Safe Accumulation)' or '🚀 Momentum Breakout'>",
       "strategy": "<1 clear sentence: whether to keep for long-term dividend compounding or take profit in 2-8 weeks>",
       "catalyst": "<Clear fundamental investment thesis explaining why this company is worth buying>",
       "entry_target": "<Recommended accumulation range in Naira>",

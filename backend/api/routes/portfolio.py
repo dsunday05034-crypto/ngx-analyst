@@ -56,14 +56,34 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
 
         val = shares * current_price
         total_value += val
+        pnl = val - cost
+        pnl_pct = (pnl / cost * 100.0) if cost > 0 else 0.0
 
         # Determine holding investment horizon & strategy
         comp_info = await data_service.get_company_info(ticker) or {}
         div_y = float(comp_info.get("dividend_yield", 0.0) or 0.0)
         pe_v = float(comp_info.get("pe_ratio", 0.0) or 0.0)
+        eps_v = float(comp_info.get("eps", 0.0) or 0.0)
         sector_str = (comp_info.get("sector") or (live_info.get("sector", "") if live_info else "") or "").lower()
 
         is_long_compounder = (div_y >= 5.0) or (("bank" in sector_str or "financial" in sector_str or "telecom" in sector_str or "industrial" in sector_str) and (0 < pe_v <= 22))
+
+        # Golden Rule Dip / Falling Knife Assessment
+        is_falling_knife = False
+        dip_warning = ""
+        knife_badge = ""
+
+        if pnl_pct < -5.0 or day_change < -2.0:
+            if eps_v < 0 or pe_v < 0:
+                is_falling_knife = True
+                knife_badge = "🛑 Falling Knife Alert"
+                dip_warning = f"Falling knife risk: Negative earnings (EPS ₦{eps_v:.2f}). Avoid averaging down; consider stop-loss!"
+            elif is_long_compounder or eps_v > 2.0:
+                knife_badge = "💎 Quality Pullback"
+                dip_warning = f"Quality dip: Profitable business (EPS ₦{eps_v:.2f}, Yield {div_y:.1f}%). Safe to hold or accumulate on dips."
+            else:
+                knife_badge = "⚠️ Watch Support"
+                dip_warning = "Pullback in progress. Monitor support levels before deploying additional capital."
 
         if is_long_compounder:
             h_type = "LONG_TERM"
@@ -104,7 +124,10 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
             "horizon_type": h_type,
             "horizon_label": h_label,
             "horizon_strategy": h_strategy,
-            "horizon_badge_color": h_badge_color
+            "horizon_badge_color": h_badge_color,
+            "is_falling_knife": is_falling_knife,
+            "dip_warning": dip_warning,
+            "knife_badge": knife_badge
         })
 
     total_pnl = total_value - total_cost

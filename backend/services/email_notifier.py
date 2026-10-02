@@ -392,8 +392,11 @@ Do not include markdown codeblocks or text outside the JSON object.
 
                 <!-- Advice Box -->
                 <div style="background-color: #172554; border-left: 4px solid #3b82f6; padding: 14px; border-radius: 4px; margin: 16px 0;">
-                    <div style="font-size: 12px; font-weight: bold; color: #93c5fd; text-transform: uppercase; margin-bottom: 4px;">Strategist Golden Rule</div>
-                    <div style="font-size: 13px; color: #e2e8f0; line-height: 1.5;">{digest.get('parting_advice')}</div>
+                    <div style="font-size: 12px; font-weight: bold; color: #93c5fd; text-transform: uppercase; margin-bottom: 4px;">🛡️ Strategist Golden Rule of Dips</div>
+                    <div style="font-size: 13px; color: #e2e8f0; line-height: 1.5; margin-bottom: 6px;">
+                        "Only buy the dip on high-quality, profitable companies with positive earnings and dividends. Never buy a dip if a company is crashing from disappearing profits, fraud, or fundamental collapse—that is catching a falling knife."
+                    </div>
+                    <div style="font-size: 12px; color: #94a3b8; line-height: 1.4;">{digest.get('parting_advice')}</div>
                 </div>
 
                 <!-- Footer -->
@@ -427,6 +430,7 @@ Do not include markdown codeblocks or text outside the JSON object.
             div_yield = setup.get("dividend_yield") or "7.5%"
             category = setup.get("category") or opp.get("pattern", "Undervalued Blue Chip")
             catalyst = setup.get("catalyst") or (opp.get("reasons", ["Strong earnings growth and dominant market share"])[0])
+            dip_safety = setup.get("dip_safety") or "💎 Golden Rule: Quality Profitable Dip"
 
             cards_html += f"""
             <div style="background-color: #1e293b; border: 1px solid #3b82f6; border-radius: 10px; padding: 18px; margin-bottom: 16px;">
@@ -440,6 +444,10 @@ Do not include markdown codeblocks or text outside the JSON object.
                             12M Upside: {upside}
                         </span>
                     </div>
+                </div>
+
+                <div style="background-color: #064e3b26; border: 1px solid #059669; padding: 6px 10px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; color: #a7f3d0;">
+                    <strong style="color: #34d399;">🛡️ Golden Rule Shield:</strong> {dip_safety}
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; font-size: 13px;">

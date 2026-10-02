@@ -402,6 +402,59 @@ function populateUI(data) {
     confBar.style.width = `${ai.confidence}%`;
     confBar.className = `h-2.5 rounded-full transition-all duration-1000 ${getScoreColorClass(ai.confidence)}`;
     
+    // Golden Rule of Dips & Falling Knife Shield
+    const dip = data.dip_safety;
+    const grCard = document.getElementById('golden-rule-card');
+    const grIcon = document.getElementById('golden-rule-icon');
+    const grBadge = document.getElementById('golden-rule-badge');
+    const grScore = document.getElementById('golden-rule-knife-score');
+    const grBox = document.getElementById('golden-rule-box');
+    const grHead = document.getElementById('golden-rule-headline');
+    const grExp = document.getElementById('golden-rule-explanation');
+    const grAct = document.getElementById('golden-rule-action');
+
+    if (dip && grCard) {
+        if (grScore) grScore.textContent = `${dip.knife_risk_score} / 100`;
+        if (grHead) grHead.textContent = dip.headline;
+        if (grExp) grExp.textContent = dip.explanation;
+        if (grAct) grAct.textContent = dip.action_plan;
+
+        if (dip.status === 'FALLING_KNIFE') {
+            if (grIcon) grIcon.textContent = "🛑";
+            if (grBadge) {
+                grBadge.textContent = "🛑 Falling Knife Alert (High Risk)";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-rose-950 text-rose-300 border border-rose-700 animate-pulse";
+            }
+            grCard.className = "mb-5 p-4 rounded-xl border border-rose-800/80 bg-rose-950/20 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-rose-800/60 bg-rose-950/40";
+        } else if (dip.status === 'QUALITY_DIP') {
+            if (grIcon) grIcon.textContent = "💎";
+            if (grBadge) {
+                grBadge.textContent = "💎 Quality Dip (Safe Accumulation)";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-emerald-950 text-emerald-300 border border-emerald-700";
+            }
+            grCard.className = "mb-5 p-4 rounded-xl border border-emerald-800/80 bg-emerald-950/20 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-emerald-800/60 bg-emerald-950/40";
+        } else if (dip.status === 'SPECULATIVE_DIP') {
+            if (grIcon) grIcon.textContent = "⚠️";
+            if (grBadge) {
+                grBadge.textContent = "⚠️ Speculative Dip (Wait for Support)";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700";
+            }
+            grCard.className = "mb-5 p-4 rounded-xl border border-amber-800/80 bg-amber-950/20 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-amber-800/60 bg-amber-950/40";
+        } else {
+            // NO_DIP_RALLY
+            if (grIcon) grIcon.textContent = "🚀";
+            if (grBadge) {
+                grBadge.textContent = "🚀 Momentum Rally (No Dip Active)";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700";
+            }
+            grCard.className = "mb-5 p-4 rounded-xl border border-blue-800/80 bg-blue-950/20 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-blue-800/60 bg-blue-950/40";
+        }
+    }
+
     // Beginner Plain-English Takeaway Translation
     const takeawayDesc = document.getElementById('ai-takeaway-desc');
     const takeawayIcon = document.getElementById('ai-takeaway-icon');
@@ -831,6 +884,22 @@ async function loadComparison(tickersStr) {
             { label: "Bamboo Strategy", render: s => `
                 <span class="text-xs text-gray-300 leading-snug block max-w-[210px] mx-auto text-center">${s.horizon_strategy || 'Accumulate and hold for compounding on Bamboo.'}</span>
             `},
+            { label: "Dip Safety (Golden Rule)", render: s => {
+                const dip = s.dip_safety || {};
+                const isKnife = (dip.status === 'FALLING_KNIFE') || (s.dip_status === 'FALLING_KNIFE');
+                const isQual = (dip.status === 'QUALITY_DIP') || (s.dip_status === 'QUALITY_DIP');
+                const badgeClass = isKnife 
+                    ? "bg-rose-950 text-rose-300 border-rose-700 animate-pulse" 
+                    : (isQual ? "bg-emerald-950 text-emerald-300 border-emerald-700" : "bg-slate-800 text-slate-300 border-slate-700");
+                return `
+                    <div class="inline-flex flex-col items-center">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}">
+                            ${s.dip_badge || dip.badge || (isKnife ? '🛑 Falling Knife Risk' : (isQual ? '💎 Quality Dip' : '🛡️ Standard'))}
+                        </span>
+                        <span class="text-[10px] text-gray-400 mt-1 max-w-[200px] leading-tight block text-center">${s.dip_action || dip.action_plan || ''}</span>
+                    </div>
+                `;
+            }},
             { label: "Gemini AI Verdict", render: s => `<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase ${getSignalColorClass(s.verdict, true)}">${s.verdict} (${s.confidence}%)</span>` },
             { label: "Technical Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.tech_score)}">${Math.round(s.tech_score)}</span>` },
             { label: "RSI (14)", render: s => `<span class="font-mono text-gray-200">${Number(s.rsi).toFixed(1)}</span>` },
@@ -1046,10 +1115,19 @@ async function loadPortfolio() {
                         ${h.ticker}
                     </a>
                     <span class="text-xs text-slate-500 font-medium truncate max-w-[200px] block">${h.name}</span>
-                    <div class="mt-1">
+                    <div class="mt-1 flex flex-wrap items-center gap-1">
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${h.horizon_badge_color || 'bg-slate-100 text-slate-700 border-slate-200'}" title="${h.horizon_strategy || ''}">
                             ${h.horizon_label || '🏛️ Buy & Hold (Long Term)'}
                         </span>
+                        ${h.is_falling_knife ? `
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-100 text-rose-800 border border-rose-300 animate-pulse" title="${h.dip_warning || 'Falling Knife Risk: Negative earnings. Do not average down!'}">
+                                🛑 Falling Knife Alert
+                            </span>
+                        ` : (h.knife_badge ? `
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${h.knife_badge.includes('Quality') ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}" title="${h.dip_warning || ''}">
+                                ${h.knife_badge}
+                            </span>
+                        ` : '')}
                     </div>
                 </td>
                 <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-800 text-sm">${Number(h.shares).toLocaleString()}</td>
