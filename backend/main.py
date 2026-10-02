@@ -131,11 +131,12 @@ templates = Jinja2Templates(directory=templates_dir)
 templates.env.globals["supabase_url"] = settings.SUPABASE_URL
 templates.env.globals["supabase_anon_key"] = settings.SUPABASE_ANON_KEY
 
-# Healthcheck
+# Healthcheck & DB Keep-Alive
 @app.get("/healthz")
 @app.head("/healthz")
 async def health_check():
-    return {"status": "ok"}
+    db_ok = await supabase_db.ping()
+    return {"status": "ok", "database": "connected" if db_ok else "unreachable"}
 
 # External Cron Trigger for 100% Reliable Digest Dispatching (e.g. via cron-job.org)
 @app.post("/api/cron/dispatch-digest")

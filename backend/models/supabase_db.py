@@ -32,6 +32,23 @@ class SupabaseDB:
             "Prefer": "return=representation"
         }
 
+    async def ping(self) -> bool:
+        """
+        Lightweight keep-alive ping to Supabase.
+        Ensures the database receives activity periodically to prevent free-tier project pausing.
+        """
+        if not settings.HAS_SUPABASE:
+            return False
+        url = f"{self.rest_url}/email_subscribers"
+        params = {"select": "id", "limit": "1"}
+        try:
+            async with httpx.AsyncClient(timeout=4.0) as client:
+                res = await client.get(url, params=params, headers=self._admin_headers())
+                return res.status_code in (200, 206)
+        except Exception as e:
+            logger.warning(f"Supabase keep-alive ping error: {e}")
+            return False
+
     # ==========================================
     # PORTFOLIO
     # ==========================================
