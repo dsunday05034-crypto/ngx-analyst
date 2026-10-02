@@ -313,7 +313,7 @@ async function fetchAnalysisData(ticker) {
         populateUI(data);
 
         // Render Chart.js
-        if (data.chart_data && document.getElementById("priceChart")) {
+        if (data.chart_data && !data.is_locked && document.getElementById("priceChart")) {
             rawChartData = data.chart_data;
             renderChart(rawChartData, 200);
             setupChartControls();
@@ -564,6 +564,97 @@ function populateUI(data) {
         risksUl.innerHTML += `<li class="flex items-start"><svg class="w-4 h-4 text-amber-400 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><span>${pt}</span></li>`;
     });
     
+    // Gating for Guest Quota Exhaustion
+    const isLocked = Boolean(data.is_locked || (ai && ai.limit_reached));
+    if (isLocked) {
+        if (grCard) grCard.classList.add('hidden');
+
+        // Lock Fundamentals
+        const fScore = document.getElementById('fund-score-badge');
+        if (fScore) {
+            fScore.textContent = "🔒";
+            fScore.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-amber-900/60 text-amber-300 border border-amber-700 shadow-md";
+        }
+        const fundNum = document.getElementById('fund-score-num');
+        if (fundNum) fundNum.textContent = "-- / 100";
+        const fundLabel = document.getElementById('fund-score-label');
+        if (fundLabel) {
+            fundLabel.textContent = "Members Only";
+            fundLabel.className = "text-[10px] text-amber-400 font-semibold block";
+        }
+        const fundContainer = document.getElementById('fund-metrics-container');
+        if (fundContainer) {
+            fundContainer.innerHTML = `
+                <div class="py-10 px-4 text-center flex flex-col items-center justify-center bg-slate-900/40 rounded-xl border border-slate-700/60">
+                    <div class="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl mb-3">
+                        🔒
+                    </div>
+                    <h4 class="text-white font-bold text-sm mb-1">Financial Health Models Locked</h4>
+                    <p class="text-xs text-gray-400 max-w-xs mb-4">
+                        Detailed P/E valuations, EPS trend history, dividend yield security, and balance sheet health scores are reserved for active members.
+                    </p>
+                    <button type="button" onclick="window.openAuthModal('Sign in for free to unlock comprehensive financial health analysis.')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors">
+                        Sign In to Unlock Fundamentals
+                    </button>
+                </div>
+            `;
+        }
+
+        // Lock Chart
+        const chartContainer = document.getElementById('chart-canvas-container');
+        if (chartContainer) {
+            chartContainer.innerHTML = `
+                <div class="h-full min-h-[260px] flex flex-col items-center justify-center bg-slate-900/60 rounded-lg border border-slate-700/60 p-6 text-center">
+                    <div class="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl mb-3">
+                        📊
+                    </div>
+                    <h4 class="text-white font-bold text-base mb-1">Interactive Price & Volume Chart Locked</h4>
+                    <p class="text-xs text-gray-400 max-w-sm mb-4">
+                        200-day historical candle data, 20 & 50-day moving average overlays, and volume trend signals are gated once guest analysis limit is reached.
+                    </p>
+                    <button type="button" onclick="window.openAuthModal('Sign in to view interactive stock charts and historical price trends.')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors">
+                        Sign In for Free Chart Access
+                    </button>
+                </div>
+            `;
+        }
+        const chartTip = document.getElementById('chart-tip');
+        if (chartTip) chartTip.classList.add('hidden');
+
+        // Lock Technicals
+        const tScore = document.getElementById('tech-score-badge');
+        if (tScore) {
+            tScore.textContent = "🔒";
+            tScore.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-amber-900/60 text-amber-300 border border-amber-700 shadow-md";
+        }
+        const techNum = document.getElementById('tech-score-num');
+        if (techNum) techNum.textContent = "-- / 100";
+        const techLabel = document.getElementById('tech-score-label');
+        if (techLabel) {
+            techLabel.textContent = "Members Only";
+            techLabel.className = "text-[10px] text-amber-400 font-semibold block";
+        }
+        const techGrid = document.getElementById('tech-grid');
+        if (techGrid) {
+            techGrid.innerHTML = `
+                <div class="col-span-full py-10 px-4 text-center flex flex-col items-center justify-center bg-slate-900/40 rounded-xl border border-slate-700/60">
+                    <div class="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl mb-3">
+                        ⚡
+                    </div>
+                    <h4 class="text-white font-bold text-base mb-1">Technical Momentum Indicators Gated</h4>
+                    <p class="text-xs text-gray-400 max-w-md mb-4">
+                        RSI momentum index, MACD trend divergence, SMA crossovers, and Bollinger volatility channels are locked for guest users after 3 daily checks.
+                    </p>
+                    <button type="button" onclick="window.openAuthModal('Sign in to view real-time technical indicators and momentum analysis.')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors shadow-lg">
+                        Unlock All Technical Indicators
+                    </button>
+                </div>
+            `;
+        }
+
+        return;
+    }
+
     // Fundamentals
     const fund = data.fundamental_analysis;
     const fScore = document.getElementById('fund-score-badge');

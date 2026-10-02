@@ -62,6 +62,7 @@ async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
         quota = guest_rate_limiter.consume_stock_quota(client_ip, ticker_clean, limit=settings.GUEST_DAILY_AI_LIMIT)
 
         if not quota["allowed"]:
+            is_locked = True
             ai_verdict = {
                 "verdict": "LIMIT_REACHED",
                 "confidence": 0,
@@ -73,9 +74,9 @@ async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
                     "used": quota["used"],
                     "remaining": 0
                 },
-                "reasoning": f"You've reached your free guest limit of {settings.GUEST_DAILY_AI_LIMIT} stock analyses today. Sign in or create a free account to unlock unlimited AI market verdicts, private cloud portfolio tracking, and real-time price alerts on all NGX stocks.",
+                "reasoning": f"You've used all {settings.GUEST_DAILY_AI_LIMIT} of your free guest analyses today. Sign in or create a free account to unlock unlimited AI market verdicts, private cloud portfolio tracking, and real-time price alerts on all NGX stocks.",
                 "key_points": [
-                    f"Daily free limit reached ({quota['limit']} of {quota['limit']} stocks analyzed today)",
+                    f"Daily free limit reached ({quota['limit']} of {quota['limit']} analyses used today)",
                     "Members enjoy 100% unlimited AI analysis across all NGX equities",
                     "Includes instant access to private portfolio and watchlist alerts"
                 ],
@@ -84,7 +85,13 @@ async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
                     "Create an account to keep your analysis history and custom price targets"
                 ]
             }
+            # Lock out deep quantitative data so guests cannot view the full model for free
+            tech_analysis = None
+            fund_analysis = None
+            dip_safety = None
+            chart_data = None
         else:
+            is_locked = False
             ai_verdict = await ai_analyst.analyze_stock(ticker_clean, price_info, tech_analysis, fund_analysis, company_info)
             ai_verdict["limit_reached"] = False
             ai_verdict["quota_info"] = {
@@ -92,28 +99,48 @@ async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
                 "limit_reached": False,
                 "limit": quota["limit"],
                 "used": quota["used"],
-                "remaining": quota["remaining"],
-                "already_unlocked": quota.get("already_unlocked", False)
+                "remaining": quota["remaining"]
             }
-    
-    # 7. Extract structured chart data for Chart.js
-    dates = [d.strftime("%Y-%m-%d") for d in hist_data.index]
-    closes = [round(float(c), 2) for c in hist_data["close"]]
-    volumes = [int(v) for v in hist_data["volume"]]
-    
-    sma20_series = hist_data["close"].rolling(20).mean()
-    sma50_series = hist_data["close"].rolling(50).mean()
-    
-    sma20_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma20_series]
-    sma50_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma50_series]
 
-    chart_data = {
-        "dates": dates,
-        "prices": closes,
-        "volumes": volumes,
-        "sma20": sma20_vals,
-        "sma50": sma50_vals
-    }
+            # 7. Extract structured chart data for Chart.js
+            dates = [d.strftime("%Y-%m-%d") for d in hist_data.index]
+            closes = [round(float(c), 2) for c in hist_data["close"]]
+            volumes = [int(v) for v in hist_data["volume"]]
+            
+            sma20_series = hist_data["close"].rolling(20).mean()
+            sma50_series = hist_data["close"].rolling(50).mean()
+            
+            sma20_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma20_series]
+            sma50_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma50_series]
+
+            chart_data = {
+                "dates": dates,
+                "prices": closes,
+                "volumes": volumes,
+                "sma20": sma20_vals,
+                "sma50": sma50_vals
+            }
+
+    if user:
+        is_locked = False
+        # 7. Extract structured chart data for Chart.js
+        dates = [d.strftime("%Y-%m-%d") for d in hist_data.index]
+        closes = [round(float(c), 2) for c in hist_data["close"]]
+        volumes = [int(v) for v in hist_data["volume"]]
+        
+        sma20_series = hist_data["close"].rolling(20).mean()
+        sma50_series = hist_data["close"].rolling(50).mean()
+        
+        sma20_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma20_series]
+        sma50_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma50_series]
+
+        chart_data = {
+            "dates": dates,
+            "prices": closes,
+            "volumes": volumes,
+            "sma20": sma20_vals,
+            "sma50": sma50_vals
+        }
 
     return {
         "ticker": ticker_clean,
@@ -123,5 +150,6 @@ async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
         "fundamental_analysis": fund_analysis,
         "ai_recommendation": ai_verdict,
         "dip_safety": dip_safety,
-        "chart_data": chart_data
+        "chart_data": chart_data,
+        "is_locked": is_locked
     }

@@ -17,8 +17,8 @@ class GuestRateLimiter:
     Authenticated Supabase users bypass this entirely.
     """
     def __init__(self):
-        # Format: { "ip:YYYY-MM-DD": {"TICKER1", "TICKER2"} }
-        self._analyzed_stocks: Dict[str, Set[str]] = {}
+        # Format: { "ip:YYYY-MM-DD": ["TICKER1", "TICKER2"] }
+        self._analyzed_stocks: Dict[str, list] = {}
 
     def _today_str(self) -> str:
         return datetime.now(WAT).strftime("%Y-%m-%d")
@@ -56,13 +56,10 @@ class GuestRateLimiter:
 
     def consume_stock_quota(self, client_ip: str, ticker: str, limit: Optional[int] = None) -> Dict[str, Any]:
         """
-        Consumes quota for a ticker if not already unlocked today.
-        Returns:
-            allowed: bool
-            used: int (distinct stocks analyzed today)
-            remaining: int
-            limit: int
-            already_unlocked: bool (True if this ticker was already viewed today)
+        Consumes daily analysis quota for an unauthenticated guest.
+        Guests receive up to `limit` total stock analyses per calendar day (WAT).
+        Once `limit` (default 3) has been reached, ALL further analysis requests
+        (including re-visiting already viewed stocks) are locked until the user signs in.
         """
         if limit is None:
             limit = settings.GUEST_DAILY_AI_LIMIT
@@ -72,41 +69,29 @@ class GuestRateLimiter:
         key = f"{client_ip}:{today}"
         
         if key not in self._analyzed_stocks:
-            self._analyzed_stocks[key] = set()
+            self._analyzed_stocks[key] = []
 
-        stocks_set = self._analyzed_stocks[key]
-        clean_ticker = ticker.strip().upper()
+        calls_list = self._analyzed_stocks[key]
 
-        # If already analyzed today, grant free access
-        if clean_ticker in stocks_set:
-            used = len(stocks_set)
-            return {
-                "allowed": True,
-                "used": used,
-                "remaining": max(0, limit - used),
-                "limit": limit,
-                "already_unlocked": True
-            }
-
-        # Check if limit reached
-        if len(stocks_set) >= limit:
+        # If already at or over limit, lock down completely
+        if len(calls_list) >= limit:
             return {
                 "allowed": False,
-                "used": len(stocks_set),
+                "used": len(calls_list),
                 "remaining": 0,
-                "limit": limit,
-                "already_unlocked": False
+                "limit": limit
             }
 
-        # Consume quota for new ticker
-        stocks_set.add(clean_ticker)
-        used = len(stocks_set)
+        # Consume 1 analysis credit
+        clean_ticker = ticker.strip().upper()
+        calls_list.append(clean_ticker)
+        used = len(calls_list)
+
         return {
             "allowed": True,
             "used": used,
             "remaining": max(0, limit - used),
-            "limit": limit,
-            "already_unlocked": False
+            "limit": limit
         }
 
 guest_rate_limiter = GuestRateLimiter()
