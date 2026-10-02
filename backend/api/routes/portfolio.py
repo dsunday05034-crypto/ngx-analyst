@@ -57,8 +57,34 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
         val = shares * current_price
         total_value += val
 
-        pnl = val - cost
-        pnl_pct = (pnl / cost * 100.0) if cost > 0 else 0.0
+        # Determine holding investment horizon & strategy
+        comp_info = await data_service.get_company_info(ticker) or {}
+        div_y = float(comp_info.get("dividend_yield", 0.0) or 0.0)
+        pe_v = float(comp_info.get("pe_ratio", 0.0) or 0.0)
+        sector_str = (comp_info.get("sector") or (live_info.get("sector", "") if live_info else "") or "").lower()
+
+        is_long_compounder = (div_y >= 5.0) or (("bank" in sector_str or "financial" in sector_str or "telecom" in sector_str or "industrial" in sector_str) and (0 < pe_v <= 22))
+
+        if is_long_compounder:
+            h_type = "LONG_TERM"
+            h_label = "🏛️ Buy & Hold (Long Term)"
+            h_strategy = "Core wealth compounder. Keep holding for dividend payouts and multi-year organic growth on Bamboo."
+            h_badge_color = "bg-emerald-50 text-emerald-700 border-emerald-200"
+        elif pnl_pct >= 25.0:
+            h_type = "SHORT_TERM"
+            h_label = "⚡ Short-Term Gain (Take Profit?)"
+            h_strategy = f"Up {pnl_pct:+.1f}%. Consider taking partial profits or setting a trailing stop."
+            h_badge_color = "bg-amber-50 text-amber-700 border-amber-200"
+        elif abs(day_change) >= 2.0:
+            h_type = "SHORT_TERM"
+            h_label = "⚡ Tactical Swing / Volatile"
+            h_strategy = "High volatility momentum position. Monitor resistance targets before adding fresh cash."
+            h_badge_color = "bg-purple-50 text-purple-700 border-purple-200"
+        else:
+            h_type = "LONG_TERM"
+            h_label = "🏛️ Long-Term Core Hold"
+            h_strategy = "Stable core holding. Keep and compound on Bamboo."
+            h_badge_color = "bg-slate-100 text-slate-700 border-slate-200"
 
         enriched.append({
             "id": str(item["id"]),
@@ -74,7 +100,11 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
             "pnl": pnl,
             "pnl_percent": pnl_pct,
             "buy_date": item.get("buy_date"),
-            "notes": item.get("notes") or ""
+            "notes": item.get("notes") or "",
+            "horizon_type": h_type,
+            "horizon_label": h_label,
+            "horizon_strategy": h_strategy,
+            "horizon_badge_color": h_badge_color
         })
 
     total_pnl = total_value - total_cost

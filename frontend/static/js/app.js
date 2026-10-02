@@ -813,12 +813,30 @@ async function loadComparison(tickersStr) {
         const rows = [
             { label: "Current Price", render: s => `<span class="font-mono font-bold text-white">₦${Number(s.price).toFixed(2)}</span>` },
             { label: "24h Price Change", render: s => `<span class="font-bold ${s.change >= 0 ? 'text-emerald-400' : 'text-red-400'}">${s.change >= 0 ? '+' : ''}${Number(s.change).toFixed(2)}%</span>` },
+            { label: "Investment Horizon", render: s => {
+                const isLong = (s.horizon_type === "LONG_TERM") || (Number(s.dividend_yield) >= 5.0);
+                const isShort = s.horizon_type === "SHORT_TERM";
+                const badgeClass = isLong 
+                    ? "bg-emerald-950/80 text-emerald-300 border-emerald-700/60" 
+                    : (isShort ? "bg-purple-950/80 text-purple-300 border-purple-700/60" : "bg-slate-800 text-slate-300 border-slate-700");
+                return `
+                    <div class="inline-flex flex-col items-center">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${badgeClass}">
+                            ${s.horizon_badge || (isLong ? '🏛️ Buy & Hold (Long-Term)' : '⚡ Short-Term Swing')}
+                        </span>
+                        <span class="text-[10px] text-gray-400 font-mono mt-1">${s.horizon_term || (isLong ? '1 - 3+ Years' : '2 - 8 Weeks')}</span>
+                    </div>
+                `;
+            }},
+            { label: "Bamboo Strategy", render: s => `
+                <span class="text-xs text-gray-300 leading-snug block max-w-[210px] mx-auto text-center">${s.horizon_strategy || 'Accumulate and hold for compounding on Bamboo.'}</span>
+            `},
             { label: "Gemini AI Verdict", render: s => `<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase ${getSignalColorClass(s.verdict, true)}">${s.verdict} (${s.confidence}%)</span>` },
             { label: "Technical Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.tech_score)}">${Math.round(s.tech_score)}</span>` },
             { label: "RSI (14)", render: s => `<span class="font-mono text-gray-200">${Number(s.rsi).toFixed(1)}</span>` },
             { label: "Fundamental Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.fund_score)}">${Math.round(s.fund_score)}</span>` },
             { label: "P/E Ratio", render: s => `<span class="font-mono text-gray-200">${Number(s.pe_ratio).toFixed(1)}</span>` },
-            { label: "Dividend Yield", render: s => `<span class="font-mono text-emerald-400">${Number(s.dividend_yield).toFixed(1)}%</span>` },
+            { label: "Dividend Yield", render: s => `<span class="font-mono text-emerald-400 font-bold">${Number(s.dividend_yield).toFixed(1)}%</span>` },
             { label: "Market Cap", render: s => `<span class="text-xs text-gray-300 font-mono">${formatTrillion(s.market_cap)}</span>` },
             { label: "Sector", render: s => `<span class="text-xs text-gray-400">${s.sector}</span>` },
             { label: "Action", render: s => `<a href="/stock/${s.ticker}" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold underline">Full Deep Dive →</a>` }
@@ -1028,6 +1046,11 @@ async function loadPortfolio() {
                         ${h.ticker}
                     </a>
                     <span class="text-xs text-slate-500 font-medium truncate max-w-[200px] block">${h.name}</span>
+                    <div class="mt-1">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${h.horizon_badge_color || 'bg-slate-100 text-slate-700 border-slate-200'}" title="${h.horizon_strategy || ''}">
+                            ${h.horizon_label || '🏛️ Buy & Hold (Long Term)'}
+                        </span>
+                    </div>
                 </td>
                 <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-800 text-sm">${Number(h.shares).toLocaleString()}</td>
                 <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-600 text-sm">₦${Number(h.buy_price).toFixed(2)}</td>
@@ -1114,6 +1137,30 @@ async function runPortfolioAIDiagnosis() {
                 <div>
                     <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Executive Summary</h3>
                     <p class="text-sm text-gray-300 leading-relaxed whitespace-pre-line">${brief.executive_summary}</p>
+                </div>
+
+                <!-- Horizon & Capital Strategy Guidance -->
+                <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700/80">
+                    <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        <span>⏳</span> Horizon & Capital Strategy: Buy & Hold vs Short-Term
+                    </h3>
+                    <p class="text-xs text-gray-300 leading-relaxed mb-3">
+                        Use this portfolio discipline to maximize your compounding on Bamboo:
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 rounded-lg bg-slate-800/80 border border-emerald-900/50">
+                            <span class="font-extrabold text-emerald-400 block mb-1">🏛️ Long-Term Core Holds (1-3+ Yrs)</span>
+                            <p class="text-gray-300 text-[11px] leading-relaxed">
+                                Stocks with dividend yields &gt; 5% and solid balance sheets (e.g. GTCO, Zenith, MTNN, Dangote). <strong>Playbook:</strong> Keep and reinvest cash dividends. Dollar-cost average on market dips.
+                            </p>
+                        </div>
+                        <div class="p-3 rounded-lg bg-slate-800/80 border border-purple-900/50">
+                            <span class="font-extrabold text-purple-400 block mb-1">⚡ Short-Term Momentum Swings (2-8 Wks)</span>
+                            <p class="text-gray-300 text-[11px] leading-relaxed">
+                                Fast-moving or volatile breakout stocks. <strong>Playbook:</strong> Set target alerts on your Watchlist. When gains reach 15-25% or approach resistance, trim or lock in profits.
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Recommendations -->

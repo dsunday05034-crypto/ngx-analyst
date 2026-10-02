@@ -60,6 +60,35 @@ async def compare_stocks(tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
 
             # Instant composite verdict based on technical and fundamental health scores
             ai = ai_analyst._get_mock_analysis(t, price, tech, fund)
+            verdict = ai.get("verdict", "HOLD")
+
+            # Determine Investment Horizon: Long-term compounder vs Short-term swing
+            div_yield = float(info.get("dividend_yield", 0.0) or 0.0)
+            pe_val = float(info.get("pe_ratio", 0.0) or 0.0)
+            fund_score = float(fund.get("score", 50))
+            tech_score = float(tech.get("score", 50))
+            rsi_val = float(tech.get("rsi", {}).get("value", 50))
+
+            if div_yield >= 5.0 or (fund_score >= 65 and 0 < pe_val <= 18):
+                horizon_type = "LONG_TERM"
+                horizon_badge = "🏛️ Buy & Hold (Long Term)"
+                horizon_term = "1 - 3+ Years"
+                horizon_strategy = "Quality compounder. Keep long term on Bamboo to accumulate and reinvest cash dividends."
+            elif tech_score >= 65 or rsi_val >= 55 or abs(float(price.get("change", 0))) >= 1.5:
+                horizon_type = "SHORT_TERM"
+                horizon_badge = "⚡ Short-Term Momentum Swing"
+                horizon_term = "2 - 8 Weeks"
+                horizon_strategy = "Tactical momentum swing. Ride the technical breakout; lock in profit as price nears target."
+            elif verdict == "SELL":
+                horizon_type = "EXIT"
+                horizon_badge = "⚠️ Trim / Capital Preservation"
+                horizon_term = "Take Profit / Exit"
+                horizon_strategy = "Elevated valuation or deteriorating technicals. Avoid new buys or take profits."
+            else:
+                horizon_type = "HOLD"
+                horizon_badge = "⏳ Defensive Hold"
+                horizon_term = "Medium-Term Hold"
+                horizon_strategy = "Consolidation channel. Keep current shares for dividend payouts; wait for pullbacks before adding."
 
             return {
                 "ticker": info.get("ticker", t),
@@ -73,8 +102,12 @@ async def compare_stocks(tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
                 "tech_score": tech.get("score", 50),
                 "rsi": tech.get("rsi", {}).get("value", 50),
                 "fund_score": fund.get("score", 50),
-                "verdict": ai.get("verdict", "HOLD"),
-                "confidence": ai.get("confidence", 50)
+                "verdict": verdict,
+                "confidence": ai.get("confidence", 50),
+                "horizon_type": horizon_type,
+                "horizon_badge": horizon_badge,
+                "horizon_term": horizon_term,
+                "horizon_strategy": horizon_strategy
             }
         except Exception as e:
             logger.warning(f"Error fetching comparison stock {t}: {e}")

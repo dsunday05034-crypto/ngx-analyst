@@ -200,8 +200,20 @@ Do not include markdown codeblocks or text outside the JSON object.
                 "macro_summary": f"The NGX All-Share Index trades near {snap.get('asi', 252971):,.0f} points with {snap.get('advancers', 11)} advancers and {snap.get('decliners', 13)} decliners across the whole exchange.",
                 "decision_summary": {
                     "buy": [
-                        {"ticker": first_gainer, "reason": "Leading exchange gainers with high liquidity and institutional accumulation on Bamboo.", "target_price": f"₦{g1_price * 1.15:.2f}"},
-                        {"ticker": second_gainer, "reason": "Defensive market position with strong cash flows against macroeconomic inflation.", "target_price": f"₦{g2_price * 1.12:.2f}"}
+                        {
+                            "ticker": first_gainer,
+                            "horizon": "Long-Term Buy & Hold (1-3+ Years)",
+                            "strategy": "Buy and keep for 1-3+ years for compounding dividends and capital growth on Bamboo.",
+                            "reason": "Leading exchange gainers with high liquidity and institutional accumulation on Bamboo.",
+                            "target_price": f"₦{g1_price * 1.15:.2f}"
+                        },
+                        {
+                            "ticker": second_gainer,
+                            "horizon": "Long-Term Buy & Hold (1-3+ Years)",
+                            "strategy": "Buy and keep for long term; resilient domestic business with inflation-hedged cash flows.",
+                            "reason": "Defensive market position with strong cash flows against macroeconomic inflation.",
+                            "target_price": f"₦{g2_price * 1.12:.2f}"
+                        }
                     ],
                     "hold": [
                         {"ticker": first_cap, "reason": "Dominant blue-chip market share; hold current shares for capital preservation, but wait for price pullbacks before initiating new positions."},
@@ -215,6 +227,8 @@ Do not include markdown codeblocks or text outside the JSON object.
                     {
                         "ticker": first_gainer,
                         "action": "STRONG BUY",
+                        "horizon": "Long-Term Buy & Hold (1-3+ Yrs)",
+                        "strategy": "Buy and keep for long term (1-3+ years) to compound high cash dividend payouts.",
                         "target_range": f"₦{g1_price * 0.98:.2f} - ₦{g1_price * 1.02:.2f}",
                         "dividend_yield": "11.2%",
                         "catalysts": "Dominant return on equity, top-tier efficiency ratio, and aggressive capital buffer ahead of banking recapitalization.",
@@ -223,6 +237,8 @@ Do not include markdown codeblocks or text outside the JSON object.
                     {
                         "ticker": second_gainer,
                         "action": "ACCUMULATE",
+                        "horizon": "Long-Term Buy & Hold (1-3+ Yrs)",
+                        "strategy": "Buy and keep for multi-year compounding driven by mobile data and fintech volume expansion.",
                         "target_range": f"₦{g2_price * 0.98:.2f} - ₦{g2_price * 1.02:.2f}",
                         "dividend_yield": "7.5%",
                         "catalysts": "Sustained high-margin mobile broadband data growth and exponential digital wallet adoption through MoMo PSB.",
@@ -244,24 +260,30 @@ Do not include markdown codeblocks or text outside the JSON object.
         avoids = decision.get("avoid", [])
 
         buy_items_html = "".join([
-            f"""<div style="margin-bottom: 8px;">
-                <strong style="color: #34d399; font-size: 13px;">{b.get('ticker')}:</strong> 
-                <span style="color: #e2e8f0; font-size: 13px;">{b.get('reason')}</span>
-                {f'<span style="background-color: #064e3b; color: #6ee7b7; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">Target: {b.get("target_price")}</span>' if b.get('target_price') else ''}
+            f"""<div style="margin-bottom: 10px; padding: 6px 0; border-bottom: 1px solid #1e293b;">
+                <div style="margin-bottom: 4px;">
+                    <strong style="color: #34d399; font-size: 14px;">{b.get('ticker')}</strong> 
+                    <span style="background-color: #1e3a8a; color: #93c5fd; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">{b.get('horizon', '🏛️ Long-Term (1-3+ Yrs)')}</span>
+                    {f'<span style="background-color: #064e3b; color: #6ee7b7; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">Target: {b.get("target_price")}</span>' if b.get('target_price') else ''}
+                </div>
+                <div style="color: #cbd5e1; font-size: 12px; line-height: 1.4;">{b.get('reason')}</div>
+                <div style="color: #38bdf8; font-size: 11px; font-weight: 600; margin-top: 2px;">💡 Playbook: {b.get('strategy', 'Accumulate on Bamboo and hold for multi-year compounding.')}</div>
             </div>""" for b in buys
         ]) or "<div style='color: #94a3b8; font-size: 13px;'>No urgent buy ratings today. Accumulate selectively on dips.</div>"
 
         hold_items_html = "".join([
             f"""<div style="margin-bottom: 8px;">
                 <strong style="color: #fbbf24; font-size: 13px;">{h.get('ticker')}:</strong> 
-                <span style="color: #e2e8f0; font-size: 13px;">{h.get('reason')}</span>
+                <span style="background-color: #334155; color: #cbd5e1; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">⏳ Keep Holding</span>
+                <span style="color: #e2e8f0; font-size: 13px; margin-left: 4px;">{h.get('reason')}</span>
             </div>""" for h in holds
         ]) or "<div style='color: #94a3b8; font-size: 13px;'>Hold existing core dividend allocations.</div>"
 
         avoid_items_html = "".join([
             f"""<div style="margin-bottom: 8px;">
                 <strong style="color: #f87171; font-size: 13px;">{a.get('ticker')}:</strong> 
-                <span style="color: #e2e8f0; font-size: 13px;">{a.get('reason')}</span>
+                <span style="background-color: #450a0a; color: #fca5a5; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">⚠️ Avoid / Trim</span>
+                <span style="color: #e2e8f0; font-size: 13px; margin-left: 4px;">{a.get('reason')}</span>
             </div>""" for a in avoids
         ]) or "<div style='color: #94a3b8; font-size: 13px;'>Avoid speculative equities trading far above historical book value.</div>"
 
@@ -269,14 +291,20 @@ Do not include markdown codeblocks or text outside the JSON object.
         picks_html = ""
         for p in digest.get("top_picks", []):
             div_badge = f"""<span style="background-color: #581c87; color: #d8b4fe; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; margin-left: 6px;">Yield: {p.get('dividend_yield')}</span>""" if p.get('dividend_yield') else ""
+            horizon_badge = f"""<span style="background-color: #1e3a8a; color: #93c5fd; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; margin-left: 6px;">{p.get('horizon', '🏛️ Long-Term Buy & Hold (1-3+ Yrs)')}</span>"""
+            strategy_text = p.get('strategy') or ("Buy and keep for long term (1-3+ years) to compound cash dividends and organic growth on Bamboo." if "LONG" in p.get('horizon', 'LONG').upper() else "Short-term momentum swing (2-8 weeks). Take profit near target.")
             picks_html += f"""
             <div style="background-color: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-bottom: 14px;">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
                     <div>
                         <span style="font-size: 18px; font-weight: bold; color: #ffffff;">{p.get('ticker')}</span>
+                        {horizon_badge}
                         {div_badge}
                     </div>
                     <span style="background-color: #064e3b; color: #34d399; font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 12px;">{p.get('action')}</span>
+                </div>
+                <div style="color: #6ee7b7; font-size: 12px; font-weight: bold; margin-bottom: 6px; padding: 4px 8px; background-color: #064e3b33; border-radius: 6px; border: 1px solid #064e3b66;">
+                    🎯 Horizon Strategy: {strategy_text}
                 </div>
                 <div style="color: #94a3b8; font-size: 13px; margin-bottom: 8px;">
                     Accumulation Range: <strong style="color: #38bdf8;">{p.get('target_range')}</strong>
