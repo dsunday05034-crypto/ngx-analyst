@@ -186,10 +186,10 @@
         </aside>
 
         <!-- MAIN DASHBOARD CANVAS (Responsive Bento Canvas) -->
-        <div class="flex-1 bg-[#f4f7f5] flex flex-col min-w-0 overflow-x-hidden sm:rounded-r-[24px] lg:rounded-r-[32px]">
+        <div class="flex-1 bg-[#f4f7f5] flex flex-col min-w-0 sm:rounded-r-[24px] lg:rounded-r-[32px]">
             
-            <!-- TOP APP HEADER (Responsive on Mobile, Tablet & Desktop) -->
-            <header class="px-4 sm:px-8 py-3.5 sm:py-4 bg-white/85 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 flex items-center justify-between gap-3">
+            <!-- TOP APP HEADER (Smart Auto-Reveal Header) -->
+            <header id="top-app-header" class="px-4 sm:px-8 py-3.5 sm:py-4 bg-white/85 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 flex items-center justify-between gap-3 transition-transform duration-300 ease-in-out">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <!-- Mobile Hamburger Button -->
                     <button id="mobile-menu-btn" type="button" aria-label="Open Navigation Menu" class="lg:hidden p-2 text-slate-700 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors shrink-0">
@@ -720,6 +720,48 @@
 
             applyNav('.nav-item', desktopActive, desktopInactive);
             applyNav('.mobile-nav-item', mobileActive, mobileInactive);
+        })();
+
+        // Smart Auto-Reveal Top Header (Slides up on scroll down, slides down on scroll up)
+        (function initSmartHeader() {
+            const header = document.getElementById("top-app-header");
+            if (!header) return;
+
+            let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+            let ticking = false;
+
+            function onScroll() {
+                const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+                // Always reveal when near top or during iOS rubber-band overscroll
+                if (currentScrollY <= 20) {
+                    header.classList.remove("-translate-y-full");
+                    lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
+                    ticking = false;
+                    return;
+                }
+
+                const scrollDiff = currentScrollY - lastScrollY;
+
+                // Scrolling Down: slide header up to maximize screen space
+                if (scrollDiff > 8 && currentScrollY > 70) {
+                    header.classList.add("-translate-y-full");
+                }
+                // Scrolling Up: immediately reveal header
+                else if (scrollDiff < -8) {
+                    header.classList.remove("-translate-y-full");
+                }
+
+                lastScrollY = currentScrollY;
+                ticking = false;
+            }
+
+            window.addEventListener("scroll", () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(onScroll);
+                    ticking = true;
+                }
+            }, { passive: true });
         })();
     </script>
 </body>
