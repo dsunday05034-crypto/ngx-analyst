@@ -98,7 +98,11 @@ class SupabaseDB:
             return False
 
         url = f"{self.rest_url}/portfolio_items"
-        params = {"id": f"eq.{item_id}", "user_id": f"eq.{user_id}"}
+        clean_ids = item_id.strip()
+        if "," in clean_ids:
+            params = {"id": f"in.({clean_ids})", "user_id": f"eq.{user_id}"}
+        else:
+            params = {"id": f"eq.{clean_ids}", "user_id": f"eq.{user_id}"}
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
                 res = await client.delete(url, params=params, headers=self._headers(user_token))

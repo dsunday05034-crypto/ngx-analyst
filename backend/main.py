@@ -11,7 +11,7 @@ import os
 import hmac
 import hashlib
 import logging
-from .api.routes import stocks, analysis, portfolio, watchlist, email
+from .api.routes import stocks, analysis, portfolio, watchlist, email, planner
 from .config import settings
 from .services.opportunity_scanner import opportunity_scanner
 from .services.email_notifier import email_notifier
@@ -198,6 +198,7 @@ app.include_router(analysis.router, prefix="/api/analyze", tags=["analysis"])
 app.include_router(portfolio.router, prefix="/api/portfolio", tags=["portfolio"])
 app.include_router(watchlist.router, prefix="/api/watchlist", tags=["watchlist"])
 app.include_router(email.router, prefix="/api/email", tags=["email"])
+app.include_router(planner.router, prefix="/api/planner", tags=["planner"])
 
 # Web UI Routes
 @app.head("/")
@@ -227,3 +228,7 @@ async def portfolio_page(request: Request):
 @app.get("/watchlist")
 async def watchlist_page(request: Request):
     return templates.TemplateResponse("watchlist.html", {"request": request})
+
+@app.get("/planner")
+async def planner_page(request: Request):
+    return templates.TemplateResponse("planner.html", {"request": request})

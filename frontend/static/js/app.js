@@ -177,6 +177,11 @@ function initApp() {
 
     // 9. Initialize Homepage Inline Newsletter Form
     try { initInlineNewsletter(); } catch (e) {}
+
+    // 10. Check if we are on the Investment Planner Page
+    if (document.getElementById("planner-amount-input")) {
+        try { initInvestmentPlanner(); } catch (e) { console.warn("Investment planner error:", e); }
+    }
 }
 
 if (document.readyState === "loading") {
@@ -1453,14 +1458,18 @@ async function loadPortfolio() {
             return;
         }
 
-        tbody.innerHTML = holdings.map(h => `
+        tbody.innerHTML = holdings.map(h => {
+            const hasMultipleLots = h.lots_count && h.lots_count > 1;
+            const lots = h.lots || [];
+
+            return `
             <tr class="hover:bg-slate-50/80 transition-colors">
                 <td class="py-3.5 px-6">
                     <a href="/stock/${h.ticker}" class="font-extrabold text-slate-900 hover:text-emerald-700 text-sm block">
                         ${h.ticker}
                     </a>
                     <span class="text-xs text-slate-500 font-medium truncate max-w-[200px] block">${h.name}</span>
-                    <div class="mt-1 flex flex-wrap items-center gap-1">
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${h.horizon_badge_color || 'bg-slate-100 text-slate-700 border-slate-200'}" title="${h.horizon_strategy || ''}">
                             ${h.horizon_label || '🏛️ Buy & Hold (Long Term)'}
                         </span>
@@ -1473,10 +1482,15 @@ async function loadPortfolio() {
                                 ${h.knife_badge}
                             </span>
                         ` : '')}
+                        ${hasMultipleLots ? `
+                            <button type="button" class="toggle-lots-btn text-[10px] text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 transition-all touch-manipulation" data-ticker="${h.ticker}">
+                                <span>📦</span> ${h.lots_count} Buys Logged <span class="lots-caret text-[9px]">▼</span>
+                            </button>
+                        ` : ''}
                     </div>
                 </td>
                 <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-800 text-sm">${Number(h.shares).toLocaleString()}</td>
-                <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-600 text-sm">₦${Number(h.buy_price).toFixed(2)}</td>
+                <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-600 text-sm" title="Volume-Weighted Average Price">₦${Number(h.buy_price).toFixed(2)}</td>
                 <td class="py-3.5 px-4 text-right">
                     <span class="font-mono text-slate-900 font-bold block text-sm">₦${Number(h.current_price).toFixed(2)}</span>
                     <span class="text-[11px] font-bold ${h.day_change >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${h.day_change >= 0 ? '+' : ''}${Number(h.day_change).toFixed(2)}%</span>
@@ -1491,18 +1505,85 @@ async function loadPortfolio() {
                     </span>
                 </td>
                 <td class="py-3.5 px-4 text-center">
-                    <button class="delete-holding-btn text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors border border-rose-200/80" data-id="${h.id}">
+                    <button class="delete-holding-btn text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors border border-rose-200/80" data-id="${h.id}" title="Remove all ${h.ticker} holdings">
                         ✕ Delete
                     </button>
                 </td>
             </tr>
-        `).join("");
+            ${hasMultipleLots ? `
+            <tr id="lots-drawer-${h.ticker}" class="hidden bg-slate-50/90 border-b border-slate-200/80 transition-all">
+                <td colspan="7" class="py-3 px-6">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <span class="text-emerald-600">📜</span> Purchase History for ${h.ticker} (${h.lots_count} lots)
+                            </span>
+                            <span class="text-[11px] text-slate-500">Weighted Average: <strong class="font-mono text-slate-900">₦${Number(h.buy_price).toFixed(2)}</strong></span>
+                        </div>
+                        <div class="divide-y divide-slate-100 text-xs">
+                            ${lots.map((lot, idx) => `
+                                <div class="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-[10px] shrink-0">${idx + 1}</span>
+                                        <div>
+                                            <span class="font-bold text-slate-900 font-mono">${Number(lot.shares).toLocaleString()} shares</span>
+                                            <span class="text-slate-400 mx-1">@</span>
+                                            <span class="font-mono font-semibold text-slate-700">₦${Number(lot.buy_price).toFixed(2)}</span>
+                                            ${lot.buy_date ? `<span class="text-[10px] text-slate-400 ml-2">(${lot.buy_date})</span>` : ''}
+                                            ${lot.notes ? `<span class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded ml-1.5">${lot.notes}</span>` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3 self-end sm:self-auto">
+                                        <span class="font-mono font-bold text-slate-800 text-xs">Total: ₦${Number(lot.cost).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                        <button class="delete-lot-btn text-[10px] font-bold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-0.5 rounded border border-rose-200 transition-colors" data-lot-id="${lot.id}">
+                                            ✕ Remove Lot
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            ` : ''}
+            `;
+        }).join("");
 
-        // Attach delete events
+        // Attach lot toggle events
+        document.querySelectorAll(".toggle-lots-btn").forEach(btn => {
+            btn.addEventListener("click", function() {
+                const ticker = this.getAttribute("data-ticker");
+                const drawer = document.getElementById(`lots-drawer-${ticker}`);
+                const caret = this.querySelector(".lots-caret");
+                if (drawer) {
+                    const isHidden = drawer.classList.contains("hidden");
+                    if (isHidden) {
+                        drawer.classList.remove("hidden");
+                        if (caret) caret.textContent = "▲";
+                    } else {
+                        drawer.classList.add("hidden");
+                        if (caret) caret.textContent = "▼";
+                    }
+                }
+            });
+        });
+
+        // Attach single lot delete events
+        document.querySelectorAll(".delete-lot-btn").forEach(b => {
+            b.addEventListener("click", async function() {
+                const lotId = this.getAttribute("data-lot-id");
+                if (confirm("Remove this specific purchase lot?")) {
+                    await fetch(`/api/portfolio/${lotId}`, { method: "DELETE", headers: getAuthHeaders() });
+                    loadPortfolio();
+                }
+            });
+        });
+
+        // Attach entire holding delete events
         document.querySelectorAll(".delete-holding-btn").forEach(b => {
             b.addEventListener("click", async function() {
                 const id = this.getAttribute("data-id");
-                if (confirm("Remove this position from your portfolio?")) {
+                if (confirm("Remove this company position and all its purchase lots from your portfolio?")) {
                     await fetch(`/api/portfolio/${id}`, { method: "DELETE", headers: getAuthHeaders() });
                     loadPortfolio();
                 }
@@ -1565,22 +1646,22 @@ async function runPortfolioAIDiagnosis() {
                 <!-- Horizon & Capital Strategy Guidance -->
                 <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700/80">
                     <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                        <span>⏳</span> Horizon & Capital Strategy: Buy & Hold vs Short-Term
+                        <span>⏳</span> How to Manage Your Money: Long-Term vs Short-Term
                     </h3>
                     <p class="text-xs text-gray-300 leading-relaxed mb-3">
-                        Use this portfolio discipline to maximize your compounding on Bamboo:
+                        Simple rules to grow your cash safely on Bamboo:
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div class="p-3 rounded-lg bg-slate-800/80 border border-emerald-900/50">
-                            <span class="font-extrabold text-emerald-400 block mb-1">🏛️ Long-Term Core Holds (1-3+ Yrs)</span>
+                            <span class="font-extrabold text-emerald-400 block mb-1">🏛️ Long-Term Core Stocks (1–3+ Years)</span>
                             <p class="text-gray-300 text-[11px] leading-relaxed">
-                                Stocks with dividend yields &gt; 5% and solid balance sheets (e.g. GTCO, Zenith, MTNN, Dangote). <strong>Playbook:</strong> Keep and reinvest cash dividends. Dollar-cost average on market dips.
+                                Strong, profitable companies that pay dividends every year (e.g. GTCO, Zenith, MTNN, Dangote). <strong>Rule:</strong> Keep holding and collect your cash dividends. Whenever the market dips, buy in small bits to lower your average price.
                             </p>
                         </div>
                         <div class="p-3 rounded-lg bg-slate-800/80 border border-purple-900/50">
-                            <span class="font-extrabold text-purple-400 block mb-1">⚡ Short-Term Momentum Swings (2-8 Wks)</span>
+                            <span class="font-extrabold text-purple-400 block mb-1">⚡ Fast-Moving Growth Stocks (2–8 Weeks)</span>
                             <p class="text-gray-300 text-[11px] leading-relaxed">
-                                Fast-moving or volatile breakout stocks. <strong>Playbook:</strong> Set target alerts on your Watchlist. When gains reach 15-25% or approach resistance, trim or lock in profits.
+                                Higher-risk or breakout stocks. <strong>Rule:</strong> Add price alerts to your Watchlist. When your profit hits 15%–25%, sell a portion to lock in real cash profits before prices drop back down.
                             </p>
                         </div>
                     </div>
@@ -1588,12 +1669,12 @@ async function runPortfolioAIDiagnosis() {
 
                 <!-- Recommendations -->
                 <div>
-                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2.5">Strategic Recommendations</h3>
+                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2.5">Easy Action Steps for Beginners</h3>
                     <ul class="space-y-2 text-sm text-gray-300">
                         ${(brief.top_recommendations || []).map(r => `
-                            <li class="flex items-start gap-2">
-                                <span class="text-purple-400 font-bold mt-0.5">✦</span>
-                                <span>${r}</span>
+                            <li class="flex items-start gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800/80">
+                                <span class="text-emerald-400 font-bold shrink-0 text-sm">💡</span>
+                                <span class="leading-relaxed text-xs sm:text-[13px] text-gray-200">${r}</span>
                             </li>
                         `).join("")}
                     </ul>
@@ -3347,6 +3428,343 @@ function initInlineNewsletter() {
         memoCloseBtn.addEventListener("click", () => {
             memoContainer.classList.add("hidden");
         });
+    }
+}
+
+// ==========================================
+// INVESTMENT PLANNER: CAPITAL ALLOCATOR & STRATEGY ENGINE
+// ==========================================
+let plannerDoughnutChartInstance = null;
+let currentPlannerResult = null;
+
+function initInvestmentPlanner() {
+    const amountInput = document.getElementById("planner-amount-input");
+    const generateBtn = document.getElementById("generate-blueprint-btn");
+    const emptyState = document.getElementById("planner-empty-state");
+    const loadingState = document.getElementById("planner-loading-state");
+    const resultsState = document.getElementById("planner-results-state");
+
+    if (!amountInput || !generateBtn) return;
+
+    // 1. Preset Buttons Click Handlers
+    document.querySelectorAll(".preset-amount-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            const amt = this.getAttribute("data-amount");
+            if (amt && amountInput) {
+                amountInput.value = amt;
+            }
+            // Update button styles
+            document.querySelectorAll(".preset-amount-btn").forEach(b => {
+                b.className = "preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors";
+            });
+            this.className = "preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors";
+        });
+    });
+
+    // 2. Strategy Card Radios Styling
+    document.querySelectorAll('input[name="planner-strategy"]').forEach(radio => {
+        radio.addEventListener("change", function() {
+            document.querySelectorAll(".strategy-option-card").forEach(card => {
+                card.className = "strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:border-slate-300";
+            });
+            const parentLabel = this.closest(".strategy-option-card");
+            if (parentLabel) {
+                parentLabel.className = "strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-emerald-500 bg-emerald-50/50 cursor-pointer transition-all hover:border-emerald-600";
+            }
+        });
+    });
+
+    // 3. Risk Tolerance Toggle Buttons
+    let selectedRisk = "moderate";
+    document.querySelectorAll(".risk-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            selectedRisk = this.getAttribute("data-risk") || "moderate";
+            document.querySelectorAll(".risk-btn").forEach(b => {
+                b.className = "risk-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+            });
+            this.className = "risk-btn px-2 py-1.5 rounded-lg text-xs font-bold text-white bg-slate-900 shadow-xs transition-all";
+        });
+    });
+
+    // 4. Generate Blueprint Submit Handler (Member-Only)
+    generateBtn.addEventListener("click", async () => {
+        // Guest Auth Guard
+        if (!window.currentUser) {
+            if (typeof window.openAuthModal === "function") {
+                window.openAuthModal("Sign in or create a free account to generate personalized AI investment allocations.");
+            } else {
+                document.getElementById("open-auth-modal-btn")?.click();
+            }
+            return;
+        }
+
+        const rawAmount = parseFloat(amountInput.value);
+        if (isNaN(rawAmount) || rawAmount <= 0) {
+            alert("Please enter a valid investment capital amount (minimum ₦10,000).");
+            amountInput.focus();
+            return;
+        }
+
+        const selectedStratEl = document.querySelector('input[name="planner-strategy"]:checked');
+        const selectedStrat = selectedStratEl ? selectedStratEl.value : "balanced";
+
+        // Show loading state
+        if (emptyState) emptyState.classList.add("hidden");
+        if (resultsState) resultsState.classList.add("hidden");
+        if (loadingState) loadingState.classList.remove("hidden");
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = `<span>⏳</span> Analyzing NGX Order Books...`;
+
+        try {
+            const token = getStoredToken();
+            const headers = { "Content-Type": "application/json" };
+            if (token) headers["Authorization"] = `Bearer ${token}`;
+
+            const res = await fetch("/api/planner/allocate", {
+                method: "POST",
+                headers: headers,
+                body: JSON.stringify({
+                    amount: rawAmount,
+                    strategy: selectedStrat,
+                    risk_tolerance: selectedRisk
+                })
+            });
+
+            if (res.status === 401) {
+                if (loadingState) loadingState.classList.add("hidden");
+                if (emptyState) emptyState.classList.remove("hidden");
+                if (typeof window.openAuthModal === "function") {
+                    window.openAuthModal("Sign in or create a free account to generate personalized AI investment allocations.");
+                }
+                return;
+            }
+
+            const json = await res.json();
+            if (!res.ok || !json.success || !json.data) {
+                throw new Error(json.detail || "Failed to generate allocation plan.");
+            }
+
+            const data = json.data;
+            currentPlannerResult = data;
+            renderPlannerResults(data);
+
+            if (loadingState) loadingState.classList.add("hidden");
+            if (resultsState) resultsState.classList.remove("hidden");
+
+            // Smooth scroll to results on mobile
+            if (window.innerWidth < 1024 && resultsState) {
+                resultsState.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
+        } catch (err) {
+            console.error("Investment planner error:", err);
+            alert("Could not calculate allocation. Please try again or check connection.");
+            if (loadingState) loadingState.classList.add("hidden");
+            if (emptyState) emptyState.classList.remove("hidden");
+        } finally {
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = `<span>🚀 Generate Investment Blueprint</span>`;
+        }
+    });
+
+    // 5. Save Basket to Portfolio Handler
+    const saveBasketBtn = document.getElementById("save-basket-to-portfolio-btn");
+    if (saveBasketBtn) {
+        saveBasketBtn.addEventListener("click", async () => {
+            if (!currentPlannerResult || !currentPlannerResult.allocations) return;
+            if (!window.currentUser) {
+                window.openAuthModal?.("Sign in to save this basket to your cloud portfolio.");
+                return;
+            }
+
+            saveBasketBtn.disabled = true;
+            saveBasketBtn.innerHTML = `<span>⏳</span> Saving Basket...`;
+
+            try {
+                const token = getStoredToken();
+                const headers = { "Content-Type": "application/json" };
+                if (token) headers["Authorization"] = `Bearer ${token}`;
+
+                let savedCount = 0;
+                for (const item of currentPlannerResult.allocations) {
+                    if (item.shares <= 0) continue;
+                    try {
+                        const res = await fetch("/api/portfolio", {
+                            method: "POST",
+                            headers: headers,
+                            body: JSON.stringify({
+                                ticker: item.ticker,
+                                shares: item.shares,
+                                buy_price: item.price,
+                                notes: `Investment Planner: ${currentPlannerResult.strategy_label}`
+                            })
+                        });
+                        if (res.ok) savedCount++;
+                    } catch (e) {
+                        console.warn(`Error logging ${item.ticker}:`, e);
+                    }
+                }
+
+                showGlobalToast(`✓ Successfully added ${savedCount} positions to your Portfolio Tracker!`);
+                saveBasketBtn.innerHTML = `<span>✓</span> Basket Saved to Portfolio`;
+                saveBasketBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 bg-emerald-800 text-emerald-200 font-bold rounded-xl text-xs cursor-default flex items-center justify-center gap-1.5";
+            } catch (err) {
+                console.error("Error saving basket:", err);
+                showGlobalToast("Could not save all positions to portfolio.");
+                saveBasketBtn.disabled = false;
+                saveBasketBtn.innerHTML = `<span>💾</span> Save Basket to Portfolio`;
+            }
+        });
+    }
+}
+
+function renderPlannerResults(plan) {
+    const s = plan.summary || {};
+    const allocs = plan.allocations || [];
+    const ai = plan.ai_rationale || {};
+
+    // 1. Metric Ribbon
+    const resInvested = document.getElementById("res-total-invested");
+    const resReserve = document.getElementById("res-cash-reserve");
+    const resYield = document.getElementById("res-portfolio-yield");
+    const resDiv = document.getElementById("res-annual-dividend");
+
+    if (resInvested) resInvested.textContent = `₦${Number(s.total_invested || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    if (resReserve) resReserve.textContent = `₦${Number(s.cash_reserve || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    if (resYield) resYield.textContent = `${Number(s.weighted_dividend_yield || 0).toFixed(2)}% / yr`;
+    if (resDiv) resDiv.textContent = `₦${Number(s.projected_annual_dividend || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+    // 2. Diversification Model Banner
+    const modelBadge = document.getElementById("res-diversification-model");
+    const countBadge = document.getElementById("res-holdings-count");
+    const verdictText = document.getElementById("res-diversification-verdict");
+
+    if (modelBadge) modelBadge.textContent = s.diversification_model || "Allocation Model";
+    if (countBadge) countBadge.textContent = `${s.holdings_count || allocs.length} Positions`;
+    if (verdictText) verdictText.textContent = s.diversification_verdict || "";
+
+    // 3. Render Doughnut Chart (Chart.js)
+    const chartCanvas = document.getElementById("planner-doughnut-chart");
+    if (chartCanvas && typeof Chart !== "undefined") {
+        if (plannerDoughnutChartInstance) {
+            plannerDoughnutChartInstance.destroy();
+            plannerDoughnutChartInstance = null;
+        }
+
+        const labels = allocs.map(a => a.ticker);
+        const dataValues = allocs.map(a => a.actual_percent);
+        const palette = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#06b6d4'];
+
+        try {
+            plannerDoughnutChartInstance = new Chart(chartCanvas.getContext("2d"), {
+                type: "doughnut",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: palette.slice(0, allocs.length),
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.label}: ${ctx.raw}% allocation`
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (chartErr) {
+            console.warn("Could not render planner doughnut chart:", chartErr);
+        }
+    }
+
+    // 4. Render Holdings Chips List
+    const holdingsList = document.getElementById("planner-holdings-list");
+    if (holdingsList) {
+        const colors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#06b6d4'];
+        holdingsList.innerHTML = allocs.map((a, idx) => {
+            const color = colors[idx % colors.length];
+            return `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:bg-slate-100/80 transition-colors">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color};"></span>
+                        <div class="truncate">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-slate-900 text-xs">${a.ticker}</span>
+                                <span class="text-[10px] text-slate-400 font-mono">@ ₦${Number(a.price).toFixed(2)}</span>
+                            </div>
+                            <span class="text-[10px] text-slate-500 block truncate">${a.role}</span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0 pl-2">
+                        <span class="text-xs font-bold font-mono text-slate-900">${a.actual_percent}%</span>
+                        <span class="text-[10px] text-emerald-700 font-medium block">${a.shares.toLocaleString()} shares</span>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    // 5. Detailed Execution Matrix Table
+    const tableBody = document.getElementById("planner-table-body");
+    if (tableBody) {
+        tableBody.innerHTML = allocs.map(a => `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="py-3 pl-1">
+                    <a href="/stock/${a.ticker}" class="group">
+                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block text-xs">${a.ticker}</span>
+                        <span class="text-[10px] text-slate-400 truncate block max-w-[130px] sm:max-w-none">${a.name}</span>
+                    </a>
+                </td>
+                <td class="py-3 px-2 font-mono text-slate-700">₦${Number(a.price).toFixed(2)}</td>
+                <td class="py-3 px-2">
+                    <span class="font-bold text-slate-900 font-mono">${a.shares.toLocaleString()}</span>
+                    <span class="text-[9px] text-slate-400 block">${a.actual_percent}% wt</span>
+                </td>
+                <td class="py-3 px-2 font-mono font-bold text-slate-900">₦${Number(a.total_value).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                <td class="py-3 px-2">
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-100">
+                        ${a.dividend_yield}%
+                    </span>
+                </td>
+                <td class="py-3 pr-1 text-right font-mono font-bold text-emerald-700">
+                    ₦${Number(a.est_annual_dividend).toLocaleString(undefined, {minimumFractionDigits: 2})}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    // 6. AI Strategic Rationale
+    const execSum = document.getElementById("res-ai-exec-summary");
+    const divLog = document.getElementById("res-ai-div-logic");
+    const catList = document.getElementById("res-ai-catalysts");
+    const riskList = document.getElementById("res-ai-risks");
+
+    if (execSum) execSum.textContent = ai.executive_summary || "Balanced allocation structured around live NGX liquidity.";
+    if (divLog) divLog.textContent = ai.diversification_logic || "Asset distribution calibrated for capital efficiency.";
+
+    if (catList && ai.catalysts_to_watch) {
+        catList.innerHTML = ai.catalysts_to_watch.map(c => `<li>${c}</li>`).join("");
+    }
+    if (riskList && ai.key_risks) {
+        riskList.innerHTML = ai.key_risks.map(r => `<li>${r}</li>`).join("");
+    }
+
+    // Reset save button state
+    const saveBtn = document.getElementById("save-basket-to-portfolio-btn");
+    if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = `<span>💾</span> Save Basket to Portfolio`;
+        saveBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 bg-[#0c1611] hover:bg-[#16241c] text-white font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 touch-manipulation";
     }
 }
 

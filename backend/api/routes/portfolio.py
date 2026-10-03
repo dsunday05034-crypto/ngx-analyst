@@ -51,33 +51,46 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
     token = _extract_token(request)
 
     raw_items = await supabase_db.get_portfolio_items(user_id=user_id, user_token=token)
-    enriched = []
     
+    # 1. Group raw transaction lots by company ticker
+    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    for item in raw_items:
+        t_key = (item.get("ticker") or "").strip().upper()
+        if not t_key:
+            continue
+        if t_key not in grouped:
+            grouped[t_key] = []
+        grouped[t_key].append(item)
+
+    enriched = []
     total_cost = 0.0
     total_value = 0.0
 
-    for item in raw_items:
-        ticker = item["ticker"]
-        shares = float(item["shares"])
-        buy_price = float(item["buy_price"])
-        cost = shares * buy_price
-        total_cost += cost
+    for ticker, lots in grouped.items():
+        total_shares = sum(float(l.get("shares") or 0.0) for l in lots)
+        if total_shares <= 0:
+            continue
+
+        company_cost = sum(float(l.get("shares") or 0.0) * float(l.get("buy_price") or 0.0) for l in lots)
+        weighted_avg_price = (company_cost / total_shares) if total_shares > 0 else 0.0
+        total_cost += company_cost
 
         # Fetch live price
         live_info = await data_service.get_stock_price(ticker)
-        current_price = float(live_info["price"]) if live_info and live_info.get("price") else buy_price
+        current_price = float(live_info["price"]) if live_info and live_info.get("price") else weighted_avg_price
         day_change = float(live_info.get("change", 0.0)) if live_info else 0.0
 
-        val = shares * current_price
+        val = total_shares * current_price
         total_value += val
-        pnl = val - cost
-        pnl_pct = (pnl / cost * 100.0) if cost > 0 else 0.0
+        pnl = val - company_cost
+        pnl_pct = (pnl / company_cost * 100.0) if company_cost > 0 else 0.0
 
         # Determine holding investment horizon & strategy
         comp_info = await data_service.get_company_info(ticker) or {}
         div_y = float(comp_info.get("dividend_yield", 0.0) or 0.0)
         pe_v = float(comp_info.get("pe_ratio", 0.0) or 0.0)
         eps_v = float(comp_info.get("eps", 0.0) or 0.0)
+        resolved_name = comp_info.get("name") or (live_info.get("name") if live_info else ticker) or lots[0].get("name") or ticker
         sector_str = (comp_info.get("sector") or (live_info.get("sector", "") if live_info else "") or "").lower()
 
         is_long_compounder = (div_y >= 5.0) or (("bank" in sector_str or "financial" in sector_str or "telecom" in sector_str or "industrial" in sector_str) and (0 < pe_v <= 22))
@@ -120,21 +133,39 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
             h_strategy = "Stable core holding. Keep and compound on Bamboo."
             h_badge_color = "bg-slate-100 text-slate-700 border-slate-200"
 
+        # Construct lots breakdown
+        lots_list = [
+            {
+                "id": str(l["id"]),
+                "shares": float(l.get("shares") or 0.0),
+                "buy_price": float(l.get("buy_price") or 0.0),
+                "cost": round(float(l.get("shares") or 0.0) * float(l.get("buy_price") or 0.0), 2),
+                "buy_date": l.get("buy_date") or "",
+                "notes": l.get("notes") or ""
+            }
+            for l in lots
+        ]
+        all_lot_ids = ",".join([str(l["id"]) for l in lots])
+
         enriched.append({
-            "id": str(item["id"]),
+            "id": all_lot_ids,
+            "primary_id": str(lots[0]["id"]),
+            "lot_ids": [str(l["id"]) for l in lots],
+            "lots_count": len(lots),
+            "lots": lots_list,
             "ticker": ticker,
-            "name": item.get("name") or (live_info.get("name") if live_info else ticker),
-            "sector": live_info.get("sector", "Unknown") if live_info else "Unknown",
-            "shares": shares,
-            "buy_price": buy_price,
-            "current_price": current_price,
+            "name": resolved_name,
+            "sector": comp_info.get("sector") or (live_info.get("sector", "Unknown") if live_info else "Unknown"),
+            "shares": total_shares,
+            "buy_price": round(weighted_avg_price, 2),
+            "current_price": round(current_price, 2),
             "day_change": day_change,
-            "cost_basis": cost,
-            "current_value": val,
-            "pnl": pnl,
-            "pnl_percent": pnl_pct,
-            "buy_date": item.get("buy_date"),
-            "notes": item.get("notes") or "",
+            "cost_basis": round(company_cost, 2),
+            "current_value": round(val, 2),
+            "pnl": round(pnl, 2),
+            "pnl_percent": round(pnl_pct, 2),
+            "buy_date": lots[0].get("buy_date"),
+            "notes": lots[0].get("notes") or "",
             "horizon_type": h_type,
             "horizon_label": h_label,
             "horizon_strategy": h_strategy,
@@ -247,7 +278,7 @@ async def get_portfolio_ai_brief(request: Request) -> Dict[str, Any]:
             ])
 
             prompt = f"""
-You are a senior investment strategist and portfolio manager advising a retail investor on the Nigerian Stock Exchange (NGX).
+You are a friendly, expert investment coach advising an everyday retail investor on the Nigerian Stock Exchange (NGX).
 Evaluate the following portfolio snapshot:
 
 Portfolio Total Value: ₦{summary['total_value']:,.2f}
@@ -258,15 +289,23 @@ Sector Allocation Breakdown (%): {json.dumps(sector_alloc)}
 Holdings List:
 {holdings_summary_str}
 
+CRITICAL INSTRUCTIONS FOR TONE:
+- Write in clear, everyday, beginner-friendly English that anyone can understand without a finance degree.
+- NEVER use unexplained Wall Street jargon. DO NOT use terms like 'rebalance', 'dollar-cost average (DCA)', 'dividend aristocrats', or 'speculative positions' without immediately explaining them in plain terms.
+- For recommendations, give 3 practical, step-by-step tips. Prefix each tip with an emoji:
+  1) Risk & Spreading Money (e.g. ⚖️ Spread your risk: Don't put all eggs in one basket...)
+  2) Dividends & Buying Dips (e.g. 💰 Cash champions: How to buy solid dividend payers when prices drop...)
+  3) Profit-taking & Protection (e.g. 🎯 Take your profit: When to sell a slice of fast-moving stocks...)
+
 Respond ONLY with a valid JSON object matching this schema:
 {{
   "risk_profile": "Conservative" | "Moderate" | "Aggressive" | "High Concentration",
   "diversification_score": <integer from 1 to 100>,
-  "executive_summary": "<2-3 paragraph sharp portfolio evaluation in Nigerian macroeconomic context, addressing sector concentrations and P/L dynamics>",
+  "executive_summary": "<2 concise paragraphs in plain, friendly English explaining whether their portfolio is safe, how well their money is spread across different sectors, and what to watch out for on the NGX>",
   "top_recommendations": [
-    "<actionable suggestion 1 regarding rebalancing or taking profit>",
-    "<actionable suggestion 2 regarding risk hedge or dividend capture>",
-    "<actionable suggestion 3 regarding sector opportunities on NGX>"
+    "⚖️ Spread your risk: <clear advice on not letting 1 company take over 40% of their money>",
+    "💰 Buy the dip on cash champions: <clear advice on buying reliable dividend stocks when prices drop>",
+    "🎯 Take your profits: <clear advice on locking in cash when fast-rising stocks jump 15-25%>"
   ]
 }}
 Do not include markdown fences or text outside the JSON.
@@ -284,7 +323,7 @@ Do not include markdown fences or text outside the JSON.
         except Exception as e:
             logger.warning(f"Portfolio AI brief failed: {e}")
 
-    # Fallback AI Brief
+    # Fallback AI Brief (Beginner-Friendly & Jargon-Free)
     pnl_pct = summary.get("total_pnl_percent", 0.0)
     risk = "Moderate" if len(holdings) >= 3 else "High Concentration"
     div_score = min(90, len(holdings) * 22)
@@ -292,11 +331,16 @@ Do not include markdown fences or text outside the JSON.
     return {
         "risk_profile": risk,
         "diversification_score": div_score,
-        "executive_summary": f"Your NGX portfolio comprises {len(holdings)} position(s) with an aggregate value of ₦{summary['total_value']:,.2f} and an overall return of {pnl_pct:+.2f}%. {'You have good spread across market sectors.' if len(holdings) >= 3 else 'Your exposure is concentrated in few tickers, increasing specific company risk.'} Maintain strict risk management and watch quarterly earnings filings on NGX.",
+        "executive_summary": (
+            f"Your NGX portfolio currently holds {len(holdings)} company position(s) with a total value of ₦{summary['total_value']:,.2f} "
+            f"and an overall return of {pnl_pct:+.2f}%. "
+            f"{'Your money is nicely spread across different industries, which cushions you if one sector slows down.' if len(holdings) >= 3 else 'Most of your money is concentrated in just 1 or 2 companies. Spreading into other sectors will give you a safer financial cushion.'} "
+            f"Keep tracking your holdings and watch out for upcoming dividend payment dates from your top companies."
+        ),
         "top_recommendations": [
-            "Consider rebalancing if any single holding accounts for more than 40% of total portfolio value.",
-            "Utilize market pullbacks on dividend aristocrats (e.g., Tier-1 banks, MTNN) to dollar-cost average.",
-            "Set price targets on speculative positions to lock in gains into market strength."
+            "⚖️ Spread your risk: Avoid putting more than 40% of your total money into a single company. If one stock grows too large, direct your next investments into other sectors so one bad day won't hurt your whole portfolio.",
+            "💰 Buy the dip on cash champions: When reliable dividend-paying blue chips (like GTCO, Zenith Bank, MTNN) drop in price, buy in small bits over time to lower your average purchase cost.",
+            "🎯 Take your profits on fast risers: When your fast-moving or volatile stocks gain 15%–25%, consider selling a small portion to lock in real cash profits before the price cools off."
         ],
         "sector_allocation": sector_alloc
     }
