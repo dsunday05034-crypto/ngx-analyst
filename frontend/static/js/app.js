@@ -648,7 +648,6 @@ function populateUI(data) {
     const isLocked = Boolean(data.is_locked || (ai && ai.limit_reached));
     window._lastAnalysisWasLocked = isLocked;
 
-    const grCard = document.getElementById('golden-rule-card');
     const fundMetrics = document.getElementById('fund-metrics-container');
     const fundLocked = document.getElementById('fund-locked-container');
     const chartCanvas = document.getElementById('chart-canvas-container');
