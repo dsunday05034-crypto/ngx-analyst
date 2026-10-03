@@ -272,24 +272,23 @@ class InvestmentPlanner:
         
         fallback = {
             "executive_summary": (
-                f"This ₦{amount:,.0f} allocation is structured around the '{strategy_label}' mandate using a {div_model} framework. "
-                f"By securing an estimated portfolio dividend yield of {portfolio_div_yield}%, the basket provides immediate liquidity and cash returns "
-                f"while anchoring capital in high-liquidity Nigerian market leaders."
+                f"This plan puts your ₦{amount:,.0f} into {len(allocations)} carefully chosen Nigerian blue-chip stocks using the '{strategy_label}' approach. "
+                f"These companies are among the most trusted and actively traded on the NGX, with an estimated {portfolio_div_yield}% annual dividend payout "
+                f"— meaning you earn direct cash deposits just for holding them."
             ),
             "diversification_logic": (
-                f"At the ₦{amount:,.0f} capital tier, holding {len(allocations)} carefully weighted equities strikes the ideal balance between "
-                f"risk mitigation and return potency. Over-diversifying at this capital level dilutes portfolio impact, while concentrating entirely in "
-                f"one asset exposes capital to sector-specific shocks."
+                f"Your money is spread across {len(allocations)} different companies instead of going all-in on one. "
+                f"This way, if one stock has a slower period, the others help cushion the blow and protect your overall capital balance."
             ),
             "catalysts_to_watch": [
-                "Upcoming Q3/Full-Year audited dividend declarations and closure dates.",
-                "Central Bank of Nigeria (CBN) monetary policy rate announcements impacting banking net interest margins.",
-                "FX stability and foreign portfolio investor (FPI) capital flows across Tier-1 equities."
+                "Dividend payout season — many top NGX companies announce annual payouts between March and September. Holding shares before the record date earns you direct cash returns.",
+                "Interest rate decisions by the Central Bank (CBN) — when rates drop, stock prices often rise as investors move money from fixed deposits into equities.",
+                "Audited company earnings reports — strong quarterly profit growth typically pushes share prices higher in the days following the announcement."
             ],
             "key_risks": [
-                "Macroeconomic inflation pressures and potential foreign exchange revaluation volatility.",
-                "Regulatory policy changes in banking cash reserve requirements (CRR) or telecom tariff approvals.",
-                "Short-term broader market pullbacks following aggressive institutional profit-taking."
+                "Inflation and naira depreciation can temporarily push stock prices down, but quality companies with strong pricing power recover over time.",
+                "Government policy shifts or new sector regulations can affect specific industries — stay informed via your Watchlist alerts.",
+                "Stock prices move up and down daily. Avoid panic-selling on red days — this plan is built for steady medium to long-term wealth building."
             ]
         }
 
@@ -297,19 +296,34 @@ class InvestmentPlanner:
             return fallback
 
         prompt = f"""
-You are an institutional portfolio manager and equity research analyst for the Nigerian Stock Exchange (NGX).
-A client has allocated ₦{amount:,.2f} under the '{strategy_label}' strategy.
-The quantitative engine has constructed the following portfolio:
-- Asset Breakdown: {holdings_summary}
-- Weighted Dividend Yield: {portfolio_div_yield}%
-- Diversification Model: {div_model}
+You are a friendly, expert investment advisor helping an everyday Nigerian investor plan their stock purchases on Bamboo.
+
+A user wants to invest ₦{amount:,.2f} using the '{strategy_label}' strategy.
+The quantitative engine has constructed this portfolio:
+- Stocks Selected: {holdings_summary}
+- Expected Annual Dividend Yield: {portfolio_div_yield}%
+- Portfolio Structure: {div_model}
+
+CRITICAL INSTRUCTIONS FOR TONE:
+- Write for someone who may be buying stocks for the first time.
+- Use clear, simple, and direct language.
+- DO NOT use unexplained Wall Street jargon (avoid terms like 'net interest margin', 'CRR', 'FPI flows', 'liquidity discount', or 'speculative beta').
+- Keep recommendations realistic, encouraging, and actionable.
 
 Return a valid JSON object (and nothing else) with these exact keys:
 {{
-  "executive_summary": "2 concise sentences explaining why this specific portfolio fits the ₦{amount:,.0f} capital and investment objective.",
-  "diversification_logic": "2 concise sentences explaining why concentrating or diversifying across {len(allocations)} asset(s) was chosen for this capital size instead of an alternative.",
-  "catalysts_to_watch": ["Catalyst 1 (e.g. dividend announcement, earnings)", "Catalyst 2 (macro or regulatory)", "Catalyst 3 (sector growth driver)"],
-  "key_risks": ["Risk 1 (e.g. FX/inflation)", "Risk 2 (sector-specific)", "Risk 3 (market liquidity)"]
+  "executive_summary": "2 simple sentences explaining WHY these specific stocks were picked for this budget and goal. Mention the companies by name.",
+  "diversification_logic": "2 simple sentences explaining why the money was split this way across {len(allocations)} stock(s) instead of putting everything into just 1.",
+  "catalysts_to_watch": [
+    "A specific upcoming event that could help these stocks (e.g. dividend payment dates, company earnings reports)",
+    "A broader economic factor to keep an eye on (e.g. interest rate changes, naira exchange rate)",
+    "A positive trend in the sector (e.g. growing digital revenue, rising consumer demand)"
+  ],
+  "key_risks": [
+    "A clear risk in plain English (e.g. 'If inflation rises sharply, stock prices may temporarily drop')",
+    "A company/sector specific risk (e.g. 'New government regulations could affect bank profits')",
+    "A market risk (e.g. 'Stock prices swing day-to-day — avoid panic-selling on a red day')"
+  ]
 }}
 """
         try:
