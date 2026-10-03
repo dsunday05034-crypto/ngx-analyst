@@ -14,9 +14,13 @@ class AIAnalyst:
         if settings.GEMINI_API_KEY and settings.GEMINI_API_KEY != 'your_gemini_api_key_here':
             try:
                 genai.configure(api_key=settings.GEMINI_API_KEY)
-                self.model = genai.GenerativeModel('gemini-2.5-flash')
+                self.model = genai.GenerativeModel('gemini-2.0-flash')
             except Exception as e:
-                logger.error(f"Failed to configure Gemini: {e}")
+                logger.error(f"Failed to configure Gemini 2.0 Flash: {e}")
+                try:
+                    self.model = genai.GenerativeModel('gemini-1.5-flash')
+                except Exception as e2:
+                    logger.error(f"Failed to configure Gemini fallback: {e2}")
 
     async def analyze_stock(
         self,

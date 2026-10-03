@@ -311,7 +311,7 @@ Respond ONLY with a valid JSON object matching this schema:
 Do not include markdown fences or text outside the JSON.
 """
             import asyncio
-            res = await asyncio.wait_for(ai_analyst.model.generate_content_async(prompt), timeout=8.0)
+            res = await asyncio.wait_for(ai_analyst.model.generate_content_async(prompt), timeout=15.0)
             raw = res.text.strip()
             if raw.startswith("```"):
                 import re
@@ -321,12 +321,57 @@ Do not include markdown fences or text outside the JSON.
             parsed["sector_allocation"] = sector_alloc
             return parsed
         except Exception as e:
-            logger.warning(f"Portfolio AI brief failed: {e}")
+            logger.warning(f"Portfolio AI brief failed or timed out: {e}")
 
-    # Fallback AI Brief (Beginner-Friendly & Jargon-Free)
+    # Dynamic Algorithmic Fallback Brief (Derived directly from user holdings)
     pnl_pct = summary.get("total_pnl_percent", 0.0)
     risk = "Moderate" if len(holdings) >= 3 else "High Concentration"
     div_score = min(90, len(holdings) * 22)
+    tot_val = summary.get("total_value", 1.0) or 1.0
+
+    dynamic_recs = []
+
+    # 1. Concentration Analysis
+    sorted_holdings = sorted(holdings, key=lambda h: h.get("current_value", 0.0), reverse=True)
+    top_pos = sorted_holdings[0] if sorted_holdings else None
+    if top_pos:
+        top_weight = (top_pos.get("current_value", 0.0) / tot_val) * 100
+        if top_weight > 40.0:
+            dynamic_recs.append(
+                f"⚖️ Capital Concentration ({top_pos['ticker']}): {top_pos['name']} represents {top_weight:.1f}% of your total portfolio. Direct future capital into other sectors to prevent single-stock swings from dictating your returns."
+            )
+        else:
+            dynamic_recs.append(
+                f"⚖️ Balanced Sizing: Your largest position ({top_pos['ticker']}) sits at a healthy {top_weight:.1f}% allocation. Maintain this disciplined position sizing across future buys."
+            )
+
+    # 2. Performance & Tactical Action
+    top_winner = max(holdings, key=lambda h: h.get("pnl_percent", 0.0))
+    top_loser = min(holdings, key=lambda h: h.get("pnl_percent", 0.0))
+
+    if top_winner.get("pnl_percent", 0.0) >= 15.0:
+        dynamic_recs.append(
+            f"🎯 Profit Harvest ({top_winner['ticker']}): {top_winner['name']} is up {top_winner['pnl_percent']:+.1f}%. Consider taking partial profits (e.g. 15–20%) to secure realized gains before potential volatility."
+        )
+    elif top_loser.get("pnl_percent", 0.0) <= -8.0:
+        dynamic_recs.append(
+            f"💰 Cost-Averaging ({top_loser['ticker']}): {top_loser['name']} is trading at {top_loser['pnl_percent']:.1f}% below your weighted entry. If its fundamentals and earnings remain solid, small incremental buys on dips can effectively lower your average cost."
+        )
+    else:
+        dynamic_recs.append(
+            f"💰 Steady Accumulation: Your positions are trading near cost basis ({top_pos['ticker'] if top_pos else 'Holdings'}). Continue holding for dividend eligibility and add shares selectively on pullback days."
+        )
+
+    # 3. Sector & Macro Cushion
+    num_sectors = len(sector_alloc)
+    if num_sectors < 3:
+        dynamic_recs.append(
+            f"🌐 Sector Diversification: You are currently active across {num_sectors} industry sector(s). Consider deploying fresh capital into uncorrelated sectors (e.g. Banking, Telecoms, or Consumer Goods) to smooth volatility."
+        )
+    else:
+        dynamic_recs.append(
+            f"🌐 Sector Coverage: Your assets are deployed across {num_sectors} different sectors. This industry spread protects your overall balance sheet against localized sector downturns."
+        )
 
     return {
         "risk_profile": risk,
@@ -334,13 +379,9 @@ Do not include markdown fences or text outside the JSON.
         "executive_summary": (
             f"Your NGX portfolio currently holds {len(holdings)} company position(s) with a total value of ₦{summary['total_value']:,.2f} "
             f"and an overall return of {pnl_pct:+.2f}%. "
-            f"{'Your money is nicely spread across different industries, which cushions you if one sector slows down.' if len(holdings) >= 3 else 'Most of your money is concentrated in just 1 or 2 companies. Spreading into other sectors will give you a safer financial cushion.'} "
-            f"Keep tracking your holdings and watch out for upcoming dividend payment dates from your top companies."
+            f"{'Your capital is well-distributed across multiple sectors, providing structural defense against isolated pullbacks.' if len(holdings) >= 3 else 'Most of your capital is concentrated in just 1 or 2 companies. Broadening into complementary sectors will enhance portfolio resilience.'} "
+            f"Continue tracking your weighted cost basis and upcoming corporate dividend record dates."
         ),
-        "top_recommendations": [
-            "⚖️ Spread your risk: Avoid putting more than 40% of your total money into a single company. If one stock grows too large, direct your next investments into other sectors so one bad day won't hurt your whole portfolio.",
-            "💰 Buy the dip on cash champions: When reliable dividend-paying blue chips (like GTCO, Zenith Bank, MTNN) drop in price, buy in small bits over time to lower your average purchase cost.",
-            "🎯 Take your profits on fast risers: When your fast-moving or volatile stocks gain 15%–25%, consider selling a small portion to lock in real cash profits before the price cools off."
-        ],
+        "top_recommendations": dynamic_recs,
         "sector_allocation": sector_alloc
     }
