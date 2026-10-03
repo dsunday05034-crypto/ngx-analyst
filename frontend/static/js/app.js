@@ -563,11 +563,12 @@ function populateUI(data) {
                 quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1.5 text-emerald-400 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Member: Unlimited AI Diagnoses</span>`;
                 quotaIndicator.classList.remove("hidden");
             } else if (ai.quota_info.limit_reached) {
-                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-amber-400 font-semibold">🔒 Guest Limit Reached (${ai.quota_info.limit}/${ai.quota_info.limit}) • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="underline text-emerald-400 font-bold ml-1 hover:text-emerald-300">Sign in for unlimited</a></span>`;
+                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-amber-400 font-semibold">🔒 Guest Limit Reached (${ai.quota_info.limit} of ${ai.quota_info.limit} used today) • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="underline text-emerald-400 font-bold ml-1 hover:text-emerald-300">Sign in for unlimited</a></span>`;
                 quotaIndicator.classList.remove("hidden");
             } else {
                 const rem = ai.quota_info.remaining;
-                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-slate-400 font-medium">Guest Preview: <strong class="text-white">${rem} of ${ai.quota_info.limit}</strong> free daily analyses left • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in or create a free account for unlimited AI analyses across all NGX stocks.')" class="underline text-emerald-400 font-bold ml-1 hover:text-emerald-300">Sign in for unlimited</a></span>`;
+                const used = ai.quota_info.used !== undefined ? ai.quota_info.used : (ai.quota_info.limit - rem);
+                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-slate-400 font-medium">Guest Preview: <strong class="text-white">${used} of ${ai.quota_info.limit} stocks analyzed</strong> (${rem} free left today) • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in or create a free account for unlimited AI analyses across all NGX stocks.')" class="underline text-emerald-400 font-bold ml-1 hover:text-emerald-300">Sign in for unlimited</a></span>`;
                 quotaIndicator.classList.remove("hidden");
             }
         } else {

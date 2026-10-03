@@ -72,8 +72,20 @@ class GuestRateLimiter:
             self._analyzed_stocks[key] = []
 
         calls_list = self._analyzed_stocks[key]
+        clean_ticker = ticker.strip().upper()
 
-        # If already at or over limit, lock down completely
+        # If guest already analyzed this specific stock today, allow viewing without consuming extra quota
+        if clean_ticker in calls_list:
+            used = len(calls_list)
+            return {
+                "allowed": True,
+                "used": used,
+                "remaining": max(0, limit - used),
+                "limit": limit,
+                "already_viewed": True
+            }
+
+        # If already at or over limit for new distinct stocks, lock down
         if len(calls_list) >= limit:
             return {
                 "allowed": False,
@@ -82,8 +94,7 @@ class GuestRateLimiter:
                 "limit": limit
             }
 
-        # Consume 1 analysis credit
-        clean_ticker = ticker.strip().upper()
+        # Consume 1 analysis credit for this distinct stock
         calls_list.append(clean_ticker)
         used = len(calls_list)
 
@@ -91,7 +102,8 @@ class GuestRateLimiter:
             "allowed": True,
             "used": used,
             "remaining": max(0, limit - used),
-            "limit": limit
+            "limit": limit,
+            "already_viewed": False
         }
 
 guest_rate_limiter = GuestRateLimiter()
