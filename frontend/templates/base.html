@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark touch-manipulation">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -41,9 +41,9 @@
         window.SUPABASE_URL = "{{ supabase_url or '' }}";
         window.SUPABASE_ANON_KEY = "{{ supabase_anon_key or '' }}";
     </script>
-    <link rel="stylesheet" href="/static/css/custom.css">
+    <link rel="stylesheet" href="/static/css/custom.css?v=20261003_v2">
 </head>
-<body class="bg-[#050e08] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950/40 via-[#040d07] to-[#010402] min-h-screen text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white p-0 sm:p-3 lg:p-6 flex flex-col">
+<body class="bg-[#050e08] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950/40 via-[#040d07] to-[#010402] min-h-screen text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white p-0 sm:p-3 lg:p-6 flex flex-col touch-manipulation">
 
     <!-- FLOATING DASHBOARD WINDOW (AeuxGlobal Responsive Architecture) -->
     <div class="max-w-[1600px] w-full mx-auto bg-[#0b130e] sm:rounded-[24px] lg:rounded-[32px] sm:border sm:border-emerald-900/30 shadow-none sm:shadow-[0_20px_70px_rgba(0,0,0,0.85)] flex flex-col lg:flex-row min-h-screen">
@@ -109,40 +109,13 @@
                         <span>Compare Stocks</span>
                     </a>
                     <a href="/portfolio" data-nav-path="/portfolio" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group">
-                        <span class="text-base text-blue-400">💼</span>
+                        <span class="text-base text-emerald-400">💼</span>
                         <span>Portfolio Tracker</span>
                     </a>
                     <a href="/watchlist" data-nav-path="/watchlist" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group">
                         <span class="text-base text-amber-400">⭐</span>
                         <span>Watchlist & Radar</span>
                     </a>
-                </div>
-
-                <!-- Section: BROKERAGE & TOOLS -->
-                <div class="space-y-1">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 px-3 mb-2">Brokerage & Tools</p>
-                    <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer"
-                        class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-950/40 border border-emerald-800/50 hover:bg-emerald-900/40 transition-all shadow-sm">
-                        <div class="flex items-center gap-2">
-                            <span>🌿</span>
-                            <span>Trade on Bamboo</span>
-                        </div>
-                        <span class="text-[10px] text-emerald-400 font-mono">↗</span>
-                    </a>
-                    <button type="button" id="open-guide-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-amber-300/90 hover:text-amber-200 hover:bg-[#121c16] transition-all text-left">
-                        <div class="flex items-center gap-2.5">
-                            <span>💡</span>
-                            <span>Stocks Made Simple</span>
-                        </div>
-                        <span class="text-[9px] font-bold uppercase bg-amber-950 border border-amber-700/60 text-amber-300 px-1.5 py-0.5 rounded-full">Guide</span>
-                    </button>
-                    <button type="button" id="open-email-modal-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all text-left">
-                        <div class="flex items-center gap-2.5">
-                            <span>📧</span>
-                            <span>AI Alerts Setup</span>
-                        </div>
-                        <span class="text-[9px] font-bold bg-blue-950 border border-blue-700/60 text-blue-300 px-1.5 py-0.5 rounded-full">Daily</span>
-                    </button>
                 </div>
             </div>
 
@@ -281,32 +254,6 @@
                         <span>⭐</span> <span>Watchlist & Radar</span>
                     </a>
                 </div>
-
-                <!-- Drawer Tools -->
-                <div class="space-y-1.5">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 px-2 mb-1">Brokerage & Tools</p>
-                    <a href="https://app.investbamboo.com" target="_blank" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-800/60">
-                        <div class="flex items-center gap-2">
-                            <span>🌿</span>
-                            <span>Trade on Bamboo</span>
-                        </div>
-                        <span class="text-[10px] font-mono text-emerald-400">↗</span>
-                    </a>
-                    <button type="button" id="open-guide-mobile-btn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-amber-300 hover:bg-[#121c16] text-left">
-                        <div class="flex items-center gap-2">
-                            <span>💡</span>
-                            <span>Stocks Made Simple</span>
-                        </div>
-                        <span class="text-[9px] font-bold uppercase bg-amber-950 border border-amber-700/60 text-amber-300 px-1.5 py-0.5 rounded-full">Guide</span>
-                    </button>
-                    <button type="button" id="open-email-modal-mobile-btn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-[#121c16] text-left">
-                        <div class="flex items-center gap-2">
-                            <span>📧</span>
-                            <span>AI Investment Alerts</span>
-                        </div>
-                        <span class="text-[9px] font-bold bg-blue-950 border border-blue-700/60 text-blue-300 px-1.5 py-0.5 rounded-full">Daily</span>
-                    </button>
-                </div>
             </div>
 
             <!-- Drawer Bottom Auth -->
@@ -354,7 +301,7 @@
 
             <!-- Tab Switcher -->
             <div id="auth-tabs-container" class="flex bg-slate-900 p-1 rounded-xl mb-4 border border-slate-700">
-                <button id="auth-tab-signin" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white transition-all">
+                <button id="auth-tab-signin" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition-all shadow-sm">
                     Sign In
                 </button>
                 <button id="auth-tab-signup" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-all">
@@ -366,20 +313,20 @@
                 <div id="auth-fullname-field" class="hidden">
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Full Name</label>
                     <input type="text" id="auth-fullname-input" placeholder="Daniel Okafor" 
-                        class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                        class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Email Address</label>
                     <input type="email" id="auth-email-input" required placeholder="investor@gmail.com" 
-                        class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                        class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Password</label>
                     <div class="relative">
                         <input type="password" id="auth-password-input" required minlength="6" placeholder="••••••••" 
-                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                         <button type="button" id="toggle-password-visibility-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors" title="Toggle password visibility">
                             <span id="eye-icon" class="text-sm select-none">👁️</span>
                         </button>
@@ -388,7 +335,7 @@
 
                 <div id="auth-status-msg" class="text-xs py-2 px-3 rounded-lg hidden"></div>
 
-                <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm transition-colors flex items-center justify-center gap-2">
+                <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2">
                     <span id="auth-submit-spinner" class="hidden animate-spin">🔄</span>
                     <span id="auth-submit-label">Sign In</span>
                 </button>
@@ -396,31 +343,31 @@
 
             <!-- Verification / Confirmation Sent Screen -->
             <div id="auth-confirmation-screen" class="hidden text-center py-4 space-y-4">
-                <div class="w-16 h-16 bg-blue-900/40 border border-blue-500/40 rounded-full flex items-center justify-center mx-auto text-3xl">
+                <div class="w-16 h-16 bg-emerald-900/40 border border-emerald-500/40 rounded-full flex items-center justify-center mx-auto text-3xl">
                     📬
                 </div>
                 <div>
                     <h4 class="text-lg font-bold text-white">Check Your Email</h4>
                     <p class="text-xs text-gray-300 mt-2 leading-relaxed">
                         We sent a verification link to:<br>
-                        <strong id="confirmed-email-target" class="text-blue-400 font-mono text-sm inline-block mt-1"></strong>
+                        <strong id="confirmed-email-target" class="text-emerald-400 font-mono text-sm inline-block mt-1"></strong>
                     </p>
                     <p class="text-xs text-gray-400 mt-2 leading-relaxed">
                         Please open the email and click the confirmation link to activate your account. Once verified, return here to log in.
                     </p>
                 </div>
                 <div class="pt-2 flex flex-col gap-2">
-                    <button type="button" id="confirm-screen-signin-btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm transition-colors shadow-md">
+                    <button type="button" id="confirm-screen-signin-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition-all shadow-lg shadow-emerald-950/50">
                         Back to Sign In
                     </button>
-                    <button type="button" id="confirm-screen-resend-btn" class="text-xs text-gray-400 hover:text-blue-400 underline transition-colors pt-1">
+                    <button type="button" id="confirm-screen-resend-btn" class="text-xs text-gray-400 hover:text-emerald-400 underline transition-colors pt-1">
                         Didn't receive email? Resend verification link
                     </button>
                 </div>
             </div>
 
             <p id="auth-modal-footer-note" class="text-center text-xs text-gray-400 mt-4">
-                Secured by <strong class="text-blue-400">Supabase Cloud Auth</strong>. Your portfolio and watchlists are strictly private to you.
+                Secured by <strong class="text-emerald-400">Supabase Cloud Auth</strong>. Your portfolio and watchlists are strictly private to you.
             </p>
         </div>
     </div>
@@ -448,16 +395,16 @@
                     <div>
                         <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Your Email Address</label>
                         <input type="email" id="alert-email-input" required placeholder="e.g. daniel@gmail.com" 
-                            class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                            class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                     </div>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <button type="submit" id="subscribe-email-btn" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <button type="submit" id="subscribe-email-btn" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5">
                             <span>✓</span> Subscribe
                         </button>
-                        <button type="button" id="send-now-email-btn" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <button type="button" id="send-now-email-btn" class="flex-1 py-2.5 bg-[#12261b] hover:bg-[#183324] border border-emerald-800/60 text-emerald-300 font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
                             <span>🚀</span> Daily Digest
                         </button>
-                        <button type="button" id="send-radar-email-btn" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <button type="button" id="send-radar-email-btn" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
                             <span>💎</span> Top Stock Picks
                         </button>
                     </div>
@@ -484,13 +431,13 @@
                     <span class="text-2xl" id="term-modal-icon">💡</span>
                     <div>
                         <h3 class="text-base font-bold text-white" id="term-modal-title">Stock Metric</h3>
-                        <span class="text-[10px] text-blue-400 font-semibold uppercase tracking-wider">Beginner Friendly Explanation</span>
+                        <span class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Beginner Friendly Explanation</span>
                     </div>
                 </div>
                 <button id="close-term-modal-btn" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
             </div>
             <div class="space-y-4">
-                <div class="bg-blue-950/60 border border-blue-800/80 rounded-xl p-3.5 text-xs text-blue-200 font-medium" id="term-modal-short">
+                <div class="bg-emerald-950/60 border border-emerald-800/80 rounded-xl p-3.5 text-xs text-emerald-200 font-medium" id="term-modal-short">
                     <!-- Quick definition -->
                 </div>
                 <div class="text-xs text-gray-300 leading-relaxed whitespace-pre-line bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60" id="term-modal-detail">
@@ -505,7 +452,7 @@
                         Use this to decide your entry price and confidence.
                     </p>
                 </div>
-                <button type="button" id="dismiss-term-modal-btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg text-xs transition-colors shadow-md">
+                <button type="button" id="dismiss-term-modal-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-all shadow-lg shadow-emerald-950/50">
                     Got it, thanks! 👍
                 </button>
             </div>
@@ -559,7 +506,7 @@
                     <div class="space-y-2.5">
                         <div class="border-b border-slate-800 pb-2">
                             <div class="flex justify-between items-center mb-1">
-                                <span class="font-bold text-blue-400">Financial Health (Fundamentals Score):</span>
+                                <span class="font-bold text-emerald-400">Financial Health (Fundamentals Score):</span>
                                 <span class="font-mono text-gray-400">0 to 100</span>
                             </div>
                             <p class="text-gray-400 leading-relaxed text-[11px]">
@@ -568,7 +515,7 @@
                         </div>
                         <div class="border-b border-slate-800 pb-2">
                             <div class="flex justify-between items-center mb-1">
-                                <span class="font-bold text-blue-400">Market Momentum (Technical Score):</span>
+                                <span class="font-bold text-emerald-400">Market Momentum (Technical Score):</span>
                                 <span class="font-mono text-gray-400">0 to 100</span>
                             </div>
                             <p class="text-gray-400 leading-relaxed text-[11px]">
@@ -577,7 +524,7 @@
                         </div>
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <span class="font-bold text-blue-400">AI Confidence:</span>
+                                <span class="font-bold text-emerald-400">AI Confidence:</span>
                                 <span class="font-mono text-gray-400">0% to 100%</span>
                             </div>
                             <p class="text-gray-400 leading-relaxed text-[11px]">
@@ -619,15 +566,15 @@
                     </h4>
                     <ul class="space-y-2 text-[11px] text-gray-300">
                         <li class="flex items-start gap-1.5">
-                            <span class="text-blue-400 font-bold shrink-0">RSI (Speedometer):</span>
+                            <span class="text-emerald-400 font-bold shrink-0">RSI (Speedometer):</span>
                             <span>Under 30 means the stock has been dumped heavily and is a discount bargain; over 70 means price is overheated.</span>
                         </li>
                         <li class="flex items-start gap-1.5">
-                            <span class="text-blue-400 font-bold shrink-0">MACD (Momentum):</span>
+                            <span class="text-emerald-400 font-bold shrink-0">MACD (Momentum):</span>
                             <span>Shows if buyers or sellers have more power. Positive means buyers are driving the rally.</span>
                         </li>
                         <li class="flex items-start gap-1.5">
-                            <span class="text-blue-400 font-bold shrink-0">Moving Averages (SMA):</span>
+                            <span class="text-emerald-400 font-bold shrink-0">Moving Averages (SMA):</span>
                             <span>Average price over recent weeks. If price is above the line, the general trend is heading up.</span>
                         </li>
                     </ul>
@@ -635,7 +582,7 @@
             </div>
 
             <div class="mt-5 pt-4 border-t border-slate-700 flex justify-end">
-                <button type="button" id="close-guide-modal-bottom-btn" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg text-xs transition-colors">
+                <button type="button" id="close-guide-modal-bottom-btn" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-all shadow-lg shadow-emerald-950/50">
                     Close Guide & Explore
                 </button>
             </div>
@@ -649,8 +596,6 @@
         const mobileDrawer = document.getElementById("mobile-sidebar-drawer");
         const closeMobileDrawerBtn = document.getElementById("close-mobile-drawer-btn");
         const openAuthMobileBtn = document.getElementById("open-auth-modal-mobile-btn");
-        const openEmailMobileBtn = document.getElementById("open-email-modal-mobile-btn");
-        const openGuideMobileBtn = document.getElementById("open-guide-mobile-btn");
 
         function openDrawer() {
             if (mobileDrawer) mobileDrawer.classList.remove("hidden");
@@ -677,18 +622,12 @@
                 document.getElementById("open-auth-modal-btn")?.click();
             });
         }
-        if (openEmailMobileBtn) {
-            openEmailMobileBtn.addEventListener("click", () => {
-                closeDrawer();
-                document.getElementById("open-email-modal-btn")?.click();
-            });
+
+        const logoutMobileBtn = document.getElementById("logout-mobile-btn");
+        if (logoutMobileBtn) {
+            logoutMobileBtn.addEventListener("click", closeDrawer);
         }
-        if (openGuideMobileBtn) {
-            openGuideMobileBtn.addEventListener("click", () => {
-                closeDrawer();
-                document.getElementById("open-guide-btn")?.click();
-            });
-        }
+        window.closeMobileDrawer = closeDrawer;
 
         // Dynamic Active Navigation Highlighter
         (function syncActiveNav() {

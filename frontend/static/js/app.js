@@ -188,32 +188,81 @@ if (document.readyState === "loading") {
 // ==========================================
 // HOME PAGE: AEUXGLOBAL MOMENTUM BAR CHART
 // ==========================================
+let marketTrendChartInstance = null;
+
+const MOMENTUM_PERIODS = {
+    "1D": {
+        labels: ["10:00", "11:00", "12:00", "13:00", "14:00"],
+        values: [48, 62, 75, 68, 88],
+        unit: "k Deals / hr",
+        colors: ['#cbd5e1', '#cbd5e1', '#047857', '#10b981', '#10b981'],
+        barThickness: 20
+    },
+    "1W": {
+        labels: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+        values: [55, 64, 58, 82, 91],
+        unit: "k Daily Deals",
+        colors: ['#cbd5e1', '#cbd5e1', '#cbd5e1', '#047857', '#10b981'],
+        barThickness: 18
+    },
+    "2M": {
+        labels: ["W1", "", "", "W2", "", "", "W3", "", "", "W4", "", "", "W5", "", "", "W6", "", "", "W7", "", "", "W8", "", "Now"],
+        values: [35, 42, 38, 62, 40, 75, 48, 52, 46, 88, 70, 58, 64, 60, 48, 54, 42, 44, 62, 58, 50, 68, 74, 82],
+        unit: "k Deals",
+        colors: [35, 42, 38, 62, 40, 75, 48, 52, 46, 88, 70, 58, 64, 60, 48, 54, 42, 44, 62, 58, 50, 68, 74, 82].map((v, i) => (i < 9 ? '#cbd5e1' : i === 9 ? '#047857' : '#10b981')),
+        barThickness: 8
+    },
+    "1Y": {
+        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        values: [45, 52, 60, 56, 74, 68, 80, 78, 84, 90, 86, 95],
+        unit: "k Avg Deals",
+        colors: ['#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#047857', '#10b981', '#10b981', '#10b981', '#10b981'],
+        barThickness: 12
+    }
+};
+
+function setMarketTrendPeriod(period) {
+    const config = MOMENTUM_PERIODS[period] || MOMENTUM_PERIODS["2M"];
+    if (marketTrendChartInstance) {
+        marketTrendChartInstance.data.labels = config.labels;
+        marketTrendChartInstance.data.datasets[0].data = config.values;
+        marketTrendChartInstance.data.datasets[0].backgroundColor = config.colors;
+        marketTrendChartInstance.data.datasets[0].barThickness = config.barThickness;
+        marketTrendChartInstance.options.plugins.tooltip.callbacks.label = (ctx) => `NGX Volume Momentum: ${ctx.raw} ${config.unit}`;
+        marketTrendChartInstance.update();
+    }
+    document.querySelectorAll(".momentum-period-btn").forEach(btn => {
+        if (btn.getAttribute("data-period") === period) {
+            btn.className = "momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold text-white bg-slate-900 shadow-xs transition-all";
+        } else {
+            btn.className = "momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+        }
+    });
+}
+
 function initMarketTrendChart() {
     const canvas = document.getElementById("market-trend-chart");
     if (!canvas) return;
 
-    // 24 session volume & momentum bars (AeuxGlobal Climate Change Index style)
-    const labels = ["W1", "", "", "W2", "", "", "W3", "", "", "W4", "", "", "W5", "", "", "W6", "", "", "W7", "", "", "W8", "", "Now"];
-    const values = [35, 42, 38, 62, 40, 75, 48, 52, 46, 88, 70, 58, 64, 60, 48, 54, 42, 44, 62, 58, 50, 68, 74, 82];
-    
-    // Grey historical bars leading into glowing emerald active bars
-    const colors = values.map((v, i) => {
-        if (i < 9) return '#cbd5e1'; // soft slate
-        if (i === 9) return '#047857'; // highlight dark green
-        return '#10b981'; // vibrant emerald green
-    });
+    if (marketTrendChartInstance) {
+        marketTrendChartInstance.destroy();
+        marketTrendChartInstance = null;
+    }
+
+    const defaultPeriod = "2M";
+    const config = MOMENTUM_PERIODS[defaultPeriod];
 
     try {
-        new Chart(canvas.getContext('2d'), {
+        marketTrendChartInstance = new Chart(canvas.getContext('2d'), {
             type: 'bar',
             data: {
-                labels: labels,
+                labels: config.labels,
                 datasets: [{
-                    data: values,
-                    backgroundColor: colors,
+                    data: config.values,
+                    backgroundColor: config.colors,
                     borderRadius: 4,
                     borderSkipped: false,
-                    barThickness: 8,
+                    barThickness: config.barThickness,
                 }]
             },
             options: {
@@ -230,7 +279,7 @@ function initMarketTrendChart() {
                         padding: 8,
                         displayColors: false,
                         callbacks: {
-                            label: (ctx) => `NGX Volume Momentum: ${ctx.raw}k Deals`
+                            label: (ctx) => `NGX Volume Momentum: ${ctx.raw} ${config.unit}`
                         }
                     }
                 },
@@ -247,6 +296,15 @@ function initMarketTrendChart() {
                     }
                 }
             }
+        });
+
+        // Wire period toggle click handlers
+        document.querySelectorAll(".momentum-period-btn").forEach(btn => {
+            btn.addEventListener("click", function(e) {
+                e.preventDefault();
+                const period = this.getAttribute("data-period");
+                if (period) setMarketTrendPeriod(period);
+            });
         });
     } catch (e) {
         console.warn("Could not init market trend chart:", e);
@@ -327,7 +385,7 @@ async function fetchMarketPulse() {
                 <a href="/stock/${g.ticker}" class="p-3.5 flex items-center justify-between hover:bg-slate-700/50 transition-colors block group">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="font-bold text-white group-hover:text-blue-400 transition-colors">${g.ticker}</span>
+                            <span class="font-bold text-white group-hover:text-emerald-400 transition-colors">${g.ticker}</span>
                             <span class="text-xs text-gray-400 hidden sm:inline">${g.sector || ''}</span>
                         </div>
                         <p class="text-xs text-gray-400 truncate max-w-[180px]">${g.name || ''}</p>
@@ -349,7 +407,7 @@ async function fetchMarketPulse() {
                 <a href="/stock/${l.ticker}" class="p-3.5 flex items-center justify-between hover:bg-slate-700/50 transition-colors block group">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="font-bold text-white group-hover:text-blue-400 transition-colors">${l.ticker}</span>
+                            <span class="font-bold text-white group-hover:text-emerald-400 transition-colors">${l.ticker}</span>
                             <span class="text-xs text-gray-400 hidden sm:inline">${l.sector || ''}</span>
                         </div>
                         <p class="text-xs text-gray-400 truncate max-w-[180px]">${l.name || ''}</p>
@@ -411,7 +469,7 @@ async function fetchAnalysisData(ticker) {
             </div>
             <h2 class="text-xl font-bold text-white mb-2">Analysis Temporarily Unavailable</h2>
             <p class="text-gray-400 mb-6">Could not retrieve market data for ${ticker}.</p>
-            <a href="/" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition-colors">Return to Dashboard</a>
+            <a href="/" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-6 rounded-lg shadow-md shadow-emerald-950/40 transition-colors">Return to Dashboard</a>
         `;
     }
 }
@@ -575,10 +633,10 @@ function populateUI(data) {
             if (grIcon) grIcon.textContent = "🚀";
             if (grBadge) {
                 grBadge.textContent = "🚀 Momentum Rally (No Dip Active)";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-teal-950 text-teal-300 border border-teal-700";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-blue-800/80 bg-blue-950/20 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-blue-800/60 bg-blue-950/40";
+            grCard.className = "mb-5 p-4 rounded-xl border border-teal-800/80 bg-teal-950/20 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-teal-800/60 bg-teal-950/40";
         }
     }
 
@@ -722,7 +780,7 @@ function populateUI(data) {
             fundLabel.className = "text-[10px] text-emerald-400 font-semibold block";
         } else if (fScoreVal >= 45) {
             fundLabel.textContent = "Fair / Average Health";
-            fundLabel.className = "text-[10px] text-blue-400 font-semibold block";
+            fundLabel.className = "text-[10px] text-amber-400 font-semibold block";
         } else {
             fundLabel.textContent = "Weak Financial Health";
             fundLabel.className = "text-[10px] text-red-400 font-semibold block";
@@ -927,10 +985,10 @@ function setupChartControls() {
     document.querySelectorAll(".range-btn").forEach(btn => {
         btn.addEventListener("click", function() {
             document.querySelectorAll(".range-btn").forEach(b => {
-                b.classList.remove("bg-blue-600", "text-white", "font-bold");
+                b.classList.remove("bg-emerald-600", "text-white", "font-bold");
                 b.classList.add("text-gray-400");
             });
-            this.classList.add("bg-blue-600", "text-white", "font-bold");
+            this.classList.add("bg-emerald-600", "text-white", "font-bold");
             this.classList.remove("text-gray-400");
 
             const days = parseInt(this.getAttribute("data-days"), 10);
@@ -1476,7 +1534,7 @@ async function runPortfolioAIDiagnosis() {
         const brief = await res.json();
 
         const riskBadgeColor = brief.risk_profile === "Conservative" ? "bg-emerald-900/60 text-emerald-400 border-emerald-800" :
-                              brief.risk_profile === "Moderate" ? "bg-blue-900/60 text-blue-400 border-blue-800" :
+                              brief.risk_profile === "Moderate" ? "bg-teal-900/60 text-teal-400 border-teal-800" :
                               "bg-amber-900/60 text-amber-400 border-amber-800";
 
         container.innerHTML = `
@@ -1802,7 +1860,7 @@ async function loadWatchlist() {
             if (item.alert_status === "ALERT_HIGH") {
                 statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-300 animate-pulse">🎯 Target Hit!</span>`;
             } else if (item.alert_status === "ALERT_LOW") {
-                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-300 animate-pulse">📉 Dip Reached!</span>`;
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-teal-700 border border-teal-300 animate-pulse">📉 Dip Reached!</span>`;
             }
 
             return `
@@ -2003,7 +2061,7 @@ function initEmailAlertsModal() {
             const email = emailInput.value.trim();
             if (!email) return;
 
-            statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-blue-950/80 text-blue-300 border border-blue-800 block";
+            statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-800 block";
             statusMsg.textContent = "Subscribing to daily AI digest...";
 
             try {
@@ -2074,7 +2132,7 @@ function initEmailAlertsModal() {
 
                             <!-- Executive Decision Matrix (Buy / Hold / Avoid) -->
                             <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700/80 mb-3 space-y-2">
-                                <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400 border-b border-slate-700 pb-1.5 flex justify-between items-center">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 border-b border-slate-700 pb-1.5 flex justify-between items-center">
                                     <span>📋 Executive Decision Matrix</span>
                                     <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" class="text-[10px] text-emerald-400 hover:text-emerald-300 font-bold">
                                         Trade on Bamboo ↗
@@ -2123,13 +2181,13 @@ function initEmailAlertsModal() {
                                             </div>
                                             <span class="text-emerald-400 text-xs">${p.action}</span>
                                         </div>
-                                        <div class="text-gray-400 text-[11px] mt-1">Accumulation Range: <strong class="text-blue-400">${p.target_range}</strong></div>
+                                        <div class="text-gray-400 text-[11px] mt-1">Accumulation Range: <strong class="text-emerald-400 font-mono">${p.target_range}</strong></div>
                                         <div class="text-gray-300 text-xs mt-1">${p.catalysts}</div>
                                         <div class="text-amber-400 text-[11px] mt-1">⚠️ Risk: ${p.risk}</div>
                                     </div>
                                 `).join('')}
                             </div>
-                            <div class="mt-3 text-xs text-blue-300 italic">Advisor Rule: ${data.digest.parting_advice || ''}</div>
+                            <div class="mt-3 text-xs text-emerald-300/90 italic">Advisor Rule: ${data.digest.parting_advice || ''}</div>
                         `;
                         previewContainer.classList.remove("hidden");
                     }
@@ -2189,7 +2247,7 @@ function initEmailAlertsModal() {
 
                         const opps = data.radar_data.opportunities || [];
                         previewBody.innerHTML = `
-                            <div class="font-bold text-blue-400 text-sm mb-1">${syn.radar_title || 'High-Conviction NGX Investment Picks'}</div>
+                            <div class="font-bold text-emerald-400 text-sm mb-1">${syn.radar_title || 'High-Conviction NGX Investment Picks'}</div>
                             <p class="text-gray-400 text-xs mb-3">${syn.market_pulse || ''}</p>
                             
                             <div class="space-y-2.5">
@@ -2202,19 +2260,19 @@ function initEmailAlertsModal() {
                                     const catalyst = s.catalyst || (o.reasons && o.reasons[0]) || 'Strong balance sheet and domestic cash flows';
 
                                     return `
-                                        <div class="p-3 bg-slate-800/90 rounded-xl border border-blue-900/50">
+                                        <div class="p-3 bg-slate-800/90 rounded-xl border border-emerald-900/40">
                                             <div class="flex justify-between items-start font-bold text-white text-xs mb-1">
                                                 <div>
-                                                    <span class="text-sm font-extrabold text-blue-400">${o.ticker}</span>
+                                                    <span class="text-sm font-extrabold text-emerald-400">${o.ticker}</span>
                                                     <span class="text-gray-400 text-[11px] ml-1">${o.name || ''}</span>
-                                                    <span class="text-[10px] bg-blue-950 text-blue-300 border border-blue-800 px-2 py-0.2 rounded-full ml-1.5 font-normal">${cat}</span>
+                                                    <span class="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.2 rounded-full ml-1.5 font-normal">${cat}</span>
                                                 </div>
                                                 <span class="text-emerald-400 text-xs font-mono">12M Upside: ${upside}</span>
                                             </div>
 
                                             <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-2 rounded-lg text-center my-1.5 text-[11px]">
                                                 <div><span class="text-gray-400 block text-[9px] uppercase">Price</span><strong class="text-white font-mono">₦${Number(o.price).toFixed(2)}</strong></div>
-                                                <div><span class="text-gray-400 block text-[9px] uppercase">12M Target</span><strong class="text-blue-400 font-mono">${target}</strong></div>
+                                                <div><span class="text-gray-400 block text-[9px] uppercase">12M Target</span><strong class="text-emerald-400 font-mono">${target}</strong></div>
                                                 <div><span class="text-gray-400 block text-[9px] uppercase">Div Yield</span><strong class="text-purple-300 font-mono">${div}</strong></div>
                                             </div>
 
@@ -2232,7 +2290,7 @@ function initEmailAlertsModal() {
                                     `;
                                 }).join('')}
                             </div>
-                            <div class="mt-3 p-2 bg-blue-950/40 rounded border border-blue-900/60 text-xs text-blue-200">
+                            <div class="mt-3 p-2 bg-emerald-950/40 rounded border border-emerald-900/60 text-xs text-emerald-200">
                                 <strong>Strategy:</strong> ${syn.best_action || 'Accumulate leading dividend compounders on Bamboo.'}
                             </div>
                         `;
@@ -2316,13 +2374,13 @@ async function initOpportunityRadar() {
             const catalyst = setup.catalyst || (o.reasons && o.reasons[0]) || "Strong business fundamentals and high institutional liquidity on the exchange.";
 
             return `
-                <div class="bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 hover:border-blue-500/80 rounded-2xl p-5 transition-all duration-200 shadow-lg flex flex-col justify-between group">
+                <div class="bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 hover:border-emerald-500/80 rounded-2xl p-5 transition-all duration-200 shadow-lg flex flex-col justify-between group">
                     <div>
                         <div class="flex items-start justify-between gap-2 mb-3">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xl font-extrabold text-white group-hover:text-blue-400 transition-colors">${o.ticker}</span>
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-900/40 text-blue-300 border border-blue-700/50">
+                                    <span class="text-xl font-extrabold text-white group-hover:text-emerald-400 transition-colors">${o.ticker}</span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
                                         ${category}
                                     </span>
                                 </div>
@@ -2345,7 +2403,7 @@ async function initOpportunityRadar() {
                             </div>
                             <div>
                                 <span class="text-[10px] text-gray-400 uppercase tracking-wider block">12M Target</span>
-                                <span class="font-mono text-xs font-bold text-blue-400">${target}</span>
+                                <span class="font-mono text-xs font-bold text-emerald-400">${target}</span>
                                 <span class="text-[10px] text-gray-500 block">Fair Value</span>
                             </div>
                             <div>
@@ -2368,7 +2426,7 @@ async function initOpportunityRadar() {
                     </div>
 
                     <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between gap-2">
-                        <a href="/stock/${o.ticker}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1">
+                        <a href="/stock/${o.ticker}" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
                             Analyze Fundamentals <span>→</span>
                         </a>
                         <div class="flex items-center gap-2">
@@ -2540,13 +2598,13 @@ function initSupabaseAuth() {
         resetModalViews();
         isSignUp = signup;
         if (signup) {
-            tabSignup.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white transition-all";
+            tabSignup.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition-all";
             tabSignin.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-all";
             if (modalTitle) modalTitle.textContent = "Create an NGX Analyst Account";
             fullnameField?.classList.remove("hidden");
             if (submitLabel) submitLabel.textContent = "Create Account";
         } else {
-            tabSignin.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white transition-all";
+            tabSignin.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition-all";
             tabSignup.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-all";
             if (modalTitle) modalTitle.textContent = "Sign In to NGX Analyst";
             fullnameField?.classList.add("hidden");
@@ -2768,6 +2826,12 @@ function initSupabaseAuth() {
 
     // Logout
     async function handleLogout() {
+        if (typeof window.closeMobileDrawer === "function") {
+            window.closeMobileDrawer();
+        } else {
+            const mobileDrawer = document.getElementById("mobile-sidebar-drawer");
+            if (mobileDrawer) mobileDrawer.classList.add("hidden");
+        }
         document.cookie = "sb-access-token=; path=/; max-age=0; SameSite=Lax";
         window.currentUser = null;
         window.currentUserToken = null;
@@ -2972,19 +3036,38 @@ function initInlineNewsletter() {
     const input = document.getElementById("inline-newsletter-email");
     const btn = document.getElementById("inline-newsletter-btn");
     const msg = document.getElementById("inline-newsletter-msg");
+    const viewDigestBtn = document.getElementById("inline-view-digest-btn");
+    const viewPicksBtn = document.getElementById("inline-view-picks-btn");
+    const memoContainer = document.getElementById("inline-memo-container");
+    const memoBody = document.getElementById("inline-memo-body");
+    const memoTitle = document.getElementById("inline-memo-title");
+    const memoBadge = document.getElementById("inline-memo-badge");
+    const memoCloseBtn = document.getElementById("inline-memo-close-btn");
 
     if (!form || !input || !btn) return;
+
+    function requireUserAuth(promptMessage) {
+        if (!window.currentUser) {
+            if (typeof window.openAuthModal === "function") {
+                window.openAuthModal(promptMessage || "Sign in or create a free account to access Daily Digest & Institutional Top Stock Picks.");
+            } else {
+                document.getElementById("open-auth-modal-btn")?.click();
+            }
+            return false;
+        }
+        return true;
+    }
 
     function setSubscribed() {
         btn.innerHTML = "<span>✓</span> Subscribed";
         btn.disabled = true;
-        btn.className = "px-5 py-3 bg-emerald-800 text-emerald-200 font-bold rounded-xl text-sm cursor-default opacity-80 flex items-center justify-center gap-1.5 whitespace-nowrap";
+        btn.className = "px-5 py-3 bg-emerald-800 text-emerald-200 font-bold rounded-xl text-sm cursor-default opacity-80 flex items-center justify-center gap-1.5 whitespace-nowrap touch-manipulation";
     }
 
     function resetSubscribed() {
         btn.innerHTML = "<span>✓</span> Subscribe";
         btn.disabled = false;
-        btn.className = "px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap";
+        btn.className = "px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap touch-manipulation";
     }
 
     const saved = (localStorage.getItem("ngx_subscribed_email") || "").toLowerCase().trim();
@@ -3006,9 +3089,14 @@ function initInlineNewsletter() {
         }
     });
 
+    // 1. Subscribe Handler (Requires Member Auth)
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const email = input.value.trim();
+        if (!requireUserAuth("Sign in or create a free account to subscribe to Daily Digest & AI alerts.")) {
+            return;
+        }
+
+        const email = input.value.trim() || (window.currentUser && window.currentUser.email);
         if (!email || !email.includes("@")) {
             alert("Please enter a valid email address.");
             return;
@@ -3028,25 +3116,238 @@ function initInlineNewsletter() {
                 localStorage.setItem("ngx_subscribed_email", email.toLowerCase().trim());
                 setSubscribed();
                 if (msg) {
-                    msg.className = "text-xs mt-2.5 py-1.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block text-left";
+                    msg.className = "text-xs mt-2.5 py-2 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block text-left";
                     msg.textContent = `✓ Subscribed ${email}! Daily AI investment alerts will arrive in your inbox.`;
                 }
                 showGlobalToast(`✓ Successfully subscribed ${email} to NGX alerts!`);
             } else {
                 resetSubscribed();
                 if (msg) {
-                    msg.className = "text-xs mt-2.5 py-1.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block text-left";
+                    msg.className = "text-xs mt-2.5 py-2 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block text-left";
                     msg.textContent = data.detail || "Subscription failed. Please check email.";
                 }
             }
         } catch (err) {
             resetSubscribed();
             if (msg) {
-                msg.className = "text-xs mt-2.5 py-1.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block text-left";
+                msg.className = "text-xs mt-2.5 py-2 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block text-left";
                 msg.textContent = "Network error. Please try again.";
             }
         }
     });
+
+    // 2. View Daily Digest Handler (Requires Member Auth)
+    if (viewDigestBtn) {
+        viewDigestBtn.addEventListener("click", async () => {
+            if (!requireUserAuth("Sign in or create a free account to access the Daily AI Digest & Executive Decision Matrix.")) {
+                return;
+            }
+
+            const email = (window.currentUser && window.currentUser.email) || input.value.trim() || "investor@ngxanalyst.com";
+            viewDigestBtn.disabled = true;
+            viewDigestBtn.innerHTML = `<span>⏳</span> Generating Digest...`;
+            if (memoContainer) memoContainer.classList.remove("hidden");
+            if (memoBadge) memoBadge.textContent = "Daily AI Digest";
+            if (memoTitle) memoTitle.textContent = "Today's Executive Market Decision Matrix";
+            if (memoBody) {
+                memoBody.innerHTML = `
+                    <div class="py-8 flex flex-col items-center justify-center text-center">
+                        <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-400 mb-3"></div>
+                        <p class="text-xs font-semibold text-gray-300">Scanning live NGX equities and synthesizing executive digest...</p>
+                    </div>
+                `;
+            }
+
+            try {
+                const res = await fetch("/api/email/send-brief", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok && data.digest && memoBody) {
+                    const dec = data.digest.decision_summary || {};
+                    const buys = dec.buy || [];
+                    const holds = dec.hold || [];
+                    const avoids = dec.avoid || [];
+
+                    memoBody.innerHTML = `
+                        <div class="font-bold text-white text-sm mb-1">${data.digest.headline || 'Daily NGX Market Brief'}</div>
+                        <p class="text-gray-400 text-xs mb-3">${data.digest.macro_summary || ''}</p>
+
+                        <!-- Executive Decision Matrix (Buy / Hold / Avoid) -->
+                        <div class="bg-slate-900/90 rounded-xl p-3.5 border border-slate-800 mb-3 space-y-2.5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 border-b border-slate-800 pb-1.5 flex justify-between items-center">
+                                <span>📋 Executive Decision Matrix</span>
+                                <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" class="text-[10px] text-emerald-400 hover:text-emerald-300 font-bold">
+                                    Trade on Bamboo ↗
+                                </a>
+                            </div>
+
+                            <!-- BUY -->
+                            <div class="bg-emerald-950/40 border-l-2 border-emerald-500 p-2.5 rounded-r">
+                                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">🟢 BUY / ACCUMULATE</span>
+                                ${buys.map(b => `
+                                    <div class="text-xs text-gray-200 leading-snug mb-1">
+                                        <strong class="text-emerald-300">${b.ticker}:</strong> ${b.reason}
+                                        ${b.target_price ? `<span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-1.5 py-0.2 rounded font-mono ml-1">Target: ${b.target_price}</span>` : ''}
+                                    </div>
+                                `).join('') || '<span class="text-xs text-gray-400">Selectively accumulate leading dividend compounders.</span>'}
+                            </div>
+
+                            <!-- HOLD -->
+                            <div class="bg-amber-950/40 border-l-2 border-amber-500 p-2.5 rounded-r">
+                                <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block mb-1">🟡 HOLD / WAIT FOR DIP</span>
+                                ${holds.map(h => `
+                                    <div class="text-xs text-gray-200 leading-snug mb-1">
+                                        <strong class="text-amber-300">${h.ticker}:</strong> ${h.reason}
+                                    </div>
+                                `).join('') || '<span class="text-xs text-gray-400">Hold core dividend allocations.</span>'}
+                            </div>
+
+                            <!-- AVOID -->
+                            <div class="bg-red-950/40 border-l-2 border-red-500 p-2.5 rounded-r">
+                                <span class="text-[10px] font-bold text-red-400 uppercase tracking-wider block mb-1">🔴 AVOID / EXERCISE CAUTION</span>
+                                ${avoids.map(a => `
+                                    <div class="text-xs text-gray-200 leading-snug mb-1">
+                                        <strong class="text-red-300">${a.ticker}:</strong> ${a.reason}
+                                    </div>
+                                `).join('') || '<span class="text-xs text-gray-400">Avoid speculative volume spikes without cash flow.</span>'}
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            ${(data.digest.top_picks || []).map(p => `
+                                <div class="p-3 bg-slate-900/90 rounded-lg border border-slate-800">
+                                    <div class="flex justify-between font-bold text-white text-xs">
+                                        <div class="flex items-center gap-1.5">
+                                            <span>${p.ticker}</span>
+                                            ${p.dividend_yield ? `<span class="text-[10px] bg-purple-900/60 text-purple-300 px-1.5 py-0.2 rounded font-mono">Yield: ${p.dividend_yield}</span>` : ''}
+                                        </div>
+                                        <span class="text-emerald-400 text-xs">${p.action}</span>
+                                    </div>
+                                    <div class="text-gray-400 text-[11px] mt-1">Accumulation Range: <strong class="text-emerald-400 font-mono">${p.target_range}</strong></div>
+                                    <div class="text-gray-300 text-xs mt-1">${p.catalysts}</div>
+                                    <div class="text-amber-400 text-[11px] mt-1">⚠️ Risk: ${p.risk}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="mt-3 text-xs text-emerald-300/90 italic">Advisor Rule: ${data.digest.parting_advice || 'Maintain cash reserves for dips.'}</div>
+                    `;
+                } else if (memoBody) {
+                    memoBody.innerHTML = `<p class="text-red-400 text-xs py-4 text-center">${data.detail || 'Could not retrieve daily digest. Please try again.'}</p>`;
+                }
+            } catch (err) {
+                if (memoBody) memoBody.innerHTML = `<p class="text-red-400 text-xs py-4 text-center">Network error generating digest.</p>`;
+            } finally {
+                viewDigestBtn.disabled = false;
+                viewDigestBtn.innerHTML = `<span>🚀</span> View Daily Digest`;
+            }
+        });
+    }
+
+    // 3. View Top Stock Picks Handler (Requires Member Auth)
+    if (viewPicksBtn) {
+        viewPicksBtn.addEventListener("click", async () => {
+            if (!requireUserAuth("Sign in or create a free account to view Institutional Top Stock Picks.")) {
+                return;
+            }
+
+            const email = (window.currentUser && window.currentUser.email) || input.value.trim() || "investor@ngxanalyst.com";
+            viewPicksBtn.disabled = true;
+            viewPicksBtn.innerHTML = `<span>⏳</span> Screening Picks...`;
+            if (memoContainer) memoContainer.classList.remove("hidden");
+            if (memoBadge) memoBadge.textContent = "High-Conviction Picks";
+            if (memoTitle) memoTitle.textContent = "Institutional NGX Stock Selection";
+            if (memoBody) {
+                memoBody.innerHTML = `
+                    <div class="py-8 flex flex-col items-center justify-center text-center">
+                        <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-400 mb-3"></div>
+                        <p class="text-xs font-semibold text-gray-300">Evaluating 80+ Nigerian equities for valuation pullbacks & upside catalysts...</p>
+                    </div>
+                `;
+            }
+
+            try {
+                const res = await fetch("/api/email/send-opportunity-alert", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok && data.radar_data && memoBody) {
+                    const syn = data.radar_data.ai_synthesis || {};
+                    const setups = syn.setups || [];
+                    const setupMap = {};
+                    setups.forEach(s => { setupMap[s.ticker] = s; });
+
+                    const opps = data.radar_data.opportunities || [];
+                    memoBody.innerHTML = `
+                        <div class="font-bold text-emerald-400 text-sm mb-1">${syn.radar_title || 'High-Conviction NGX Investment Picks'}</div>
+                        <p class="text-gray-400 text-xs mb-3">${syn.market_pulse || ''}</p>
+                        
+                        <div class="space-y-3">
+                            ${opps.map(o => {
+                                const s = setupMap[o.ticker] || {};
+                                const target = s.profit_target || `₦${(o.price * 1.15).toFixed(2)}`;
+                                const upside = s.upside_potential || '+15.0%';
+                                const div = s.dividend_yield || (o.ticker === 'GTCO' ? '11.5%' : o.ticker === 'MTNN' ? '6.8%' : '7.5%');
+                                const cat = s.category || o.pattern || 'Undervalued Blue Chip';
+                                const catalyst = s.catalyst || (o.reasons && o.reasons[0]) || 'Strong balance sheet and domestic cash flows';
+
+                                return `
+                                    <div class="p-3.5 bg-slate-900/90 rounded-xl border border-emerald-900/40">
+                                        <div class="flex justify-between items-start font-bold text-white text-xs mb-1">
+                                            <div>
+                                                <span class="text-sm font-extrabold text-emerald-400 font-mono">${o.ticker}</span>
+                                                <span class="text-gray-400 text-[11px] ml-1">${o.name || ''}</span>
+                                                <span class="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.2 rounded-full ml-1.5 font-normal">${cat}</span>
+                                            </div>
+                                            <span class="text-emerald-400 text-xs font-mono font-bold">12M Upside: ${upside}</span>
+                                        </div>
+
+                                        <div class="grid grid-cols-3 gap-2 bg-[#0c1611] p-2.5 rounded-lg text-center my-2 text-[11px]">
+                                            <div><span class="text-gray-400 block text-[9px] uppercase">Price</span><strong class="text-white font-mono">₦${Number(o.price).toFixed(2)}</strong></div>
+                                            <div><span class="text-gray-400 block text-[9px] uppercase">12M Target</span><strong class="text-emerald-400 font-mono">${target}</strong></div>
+                                            <div><span class="text-gray-400 block text-[9px] uppercase">Div Yield</span><strong class="text-purple-300 font-mono">${div}</strong></div>
+                                        </div>
+
+                                        <div class="text-[11px] text-gray-300 leading-snug mb-2.5">
+                                            <strong class="text-amber-400">💡 Thesis:</strong> ${catalyst}
+                                        </div>
+
+                                        <div class="flex items-center justify-between border-t border-slate-800 pt-2 text-[11px]">
+                                            <span class="text-gray-400">Accumulate: <strong class="text-gray-200">${s.entry_target || 'Current Tier'}</strong></span>
+                                            <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
+                                                <span>🌿</span> Buy on Bamboo ↗
+                                            </a>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div class="mt-3 p-2.5 bg-emerald-950/40 rounded border border-emerald-900/60 text-xs text-emerald-200">
+                            <strong>Strategy:</strong> ${syn.best_action || 'Accumulate leading dividend compounders on Bamboo.'}
+                        </div>
+                    `;
+                } else if (memoBody) {
+                    memoBody.innerHTML = `<p class="text-red-400 text-xs py-4 text-center">${data.detail || 'Could not retrieve stock picks. Please try again.'}</p>`;
+                }
+            } catch (err) {
+                if (memoBody) memoBody.innerHTML = `<p class="text-red-400 text-xs py-4 text-center">Network error screening picks.</p>`;
+            } finally {
+                viewPicksBtn.disabled = false;
+                viewPicksBtn.innerHTML = `<span>💎</span> View Top Stock Picks`;
+            }
+        });
+    }
+
+    // 4. Close Memo Button
+    if (memoCloseBtn && memoContainer) {
+        memoCloseBtn.addEventListener("click", () => {
+            memoContainer.classList.add("hidden");
+        });
+    }
 }
 
 

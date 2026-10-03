@@ -17,8 +17,8 @@
         </div>
     </div>
 
-    <!-- TOP BENTO ROW: 4 STAT CARDS -->
-    <div id="market-pulse-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- TOP BENTO ROW: 3 STAT CARDS -->
+    <div id="market-pulse-section" class="grid grid-cols-1 md:grid-cols-3 gap-4">
         
         <!-- CARD 1: ASI (Crisp White Card with Mini Green Trend Bars) -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 relative overflow-hidden flex flex-col justify-between bento-card">
@@ -50,7 +50,7 @@
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Market Cap</span>
-                    <button type="button" class="term-help-btn text-xs text-blue-500 hover:text-blue-600" data-term="market_cap">ℹ️</button>
+                    <button type="button" class="term-help-btn text-xs text-emerald-600 hover:text-emerald-700" data-term="market_cap">ℹ️</button>
                 </div>
                 <div class="text-2xl lg:text-3xl font-extrabold font-mono text-slate-900 tracking-tight" id="mcap-val">Loading...</div>
                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 mt-1.5">
@@ -73,7 +73,7 @@
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Trading Activity</span>
-                    <button type="button" class="term-help-btn text-xs text-blue-500 hover:text-blue-600" data-term="trading_activity">ℹ️</button>
+                    <button type="button" class="term-help-btn text-xs text-emerald-600 hover:text-emerald-700" data-term="trading_activity">ℹ️</button>
                 </div>
                 <div class="text-2xl lg:text-3xl font-extrabold font-mono text-slate-900 tracking-tight" id="deals-val">Loading...</div>
                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full mt-1.5" id="vol-val">
@@ -92,142 +92,59 @@
             </div>
         </div>
 
-        <!-- CARD 4: Market Breadth (Crisp White Card with Ratio Gauge) -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 flex flex-col justify-between bento-card relative">
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Market Breadth</span>
-                    <button type="button" class="term-help-btn text-xs text-blue-500 hover:text-blue-600" data-term="market_breadth">ℹ️</button>
-                </div>
-                <div class="flex items-baseline gap-2 mt-1">
-                    <span class="text-sm font-extrabold text-emerald-600" id="adv-val">↑ 0 Advancers</span>
-                    <span class="text-slate-300">|</span>
-                    <span class="text-sm font-extrabold text-rose-500" id="dec-val">↓ 0 Decliners</span>
-                </div>
-                <p class="text-[11px] text-slate-500 mt-2" id="breadth-subtitle">More stocks rising = healthy market</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100">
-                <!-- Visual Ratio Progress Bar -->
-                <div id="breadth-ratio-bar" class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
-                    <div class="bg-emerald-500 h-full w-[50%]"></div>
-                    <div class="bg-rose-400 h-full w-[50%]"></div>
-                </div>
-            </div>
-        </div>
-
     </div>
 
-    <!-- MIDDLE BENTO ROW: TREND CHART + MINT GREEN HIGHLIGHT CARD -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        <!-- LEFT (2/3 width): NGX Exchange Momentum & Instant Search (Climate Change Index Style) -->
-        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm bento-card flex flex-col justify-between">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">NGX Market Momentum</h2>
-                    <p class="text-xs text-slate-500">Trading volume and exchange velocity across recent sessions</p>
-                </div>
-                <!-- Period Selector Pills -->
-                <div class="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200/60">
-                    <button type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">1D</button>
-                    <button type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">1W</button>
-                    <button type="button" class="px-3 py-1 rounded-lg text-xs font-bold text-white bg-slate-900 shadow-xs">2M ▾</button>
-                    <button type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">1Y</button>
-                </div>
-            </div>
-
-            <!-- Instant Search Bar Inside Dashboard Card -->
-            <div class="relative mb-4">
-                <div class="relative rounded-xl shadow-xs">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </div>
-                    <input type="text" name="q" id="hero-search"
-                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white focus:ring-1 focus:ring-emerald-600 transition-all"
-                        placeholder="Search Nigerian stocks (e.g. MTN, GTCO, Dangote, Zenith)..."
-                        hx-get="/api/stocks/search"
-                        hx-trigger="keyup changed delay:300ms, search"
-                        hx-target="#hero-search-results">
-                </div>
-                <div id="hero-search-results" class="absolute z-30 w-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden hidden text-left">
-                    <!-- Search Results Injected -->
-                </div>
-            </div>
-
-            <!-- Momentum Bar Chart Canvas -->
-            <div class="h-48 sm:h-56 w-full relative">
-                <canvas id="market-trend-chart"></canvas>
-            </div>
-        </div>
-
-        <!-- RIGHT (1/3 width): Mint Green Hero Highlight Card (like 99,681m TONS in reference) -->
-        <div class="bg-[#d7eee0] rounded-2xl p-6 border border-emerald-200/70 text-[#0d311c] shadow-sm flex flex-col justify-between relative overflow-hidden bento-card">
-            <!-- Background Glow Decor -->
-            <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none"></div>
-
+    <!-- NGX EXCHANGE MOMENTUM (FULL WIDTH) -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm bento-card flex flex-col justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-950 text-emerald-300 px-2.5 py-0.5 rounded-full">
-                        🌿 Bamboo Bridge
-                    </span>
-                    <span class="text-xs font-bold text-emerald-800">Top AI Pick</span>
-                </div>
-
-                <!-- Big Bold Metric -->
-                <div class="my-2">
-                    <div class="text-3xl sm:text-4xl font-black tracking-tight text-[#0a2616]">GTCO <span class="text-2xl font-mono">₦133.50</span></div>
-                    <div class="flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 mt-1">
-                        <span>↗</span>
-                        <span>+34.2% Estimated 12M Target</span>
-                    </div>
-                </div>
-
-                <!-- 3 Highlight Bullets with Circular Badges (AeuxGlobal style) -->
-                <div class="space-y-3 mt-5">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-emerald-600/15 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
-                            🌿
-                        </div>
-                        <div>
-                            <span class="text-xs font-bold text-[#0a2616] block">Direct Bamboo Execution</span>
-                            <span class="text-[11px] text-emerald-800">Buy whole or fractional shares in Naira</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-emerald-600/15 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
-                            💎
-                        </div>
-                        <div>
-                            <span class="text-xs font-bold text-[#0a2616] block">High Dividend Yield</span>
-                            <span class="text-[11px] text-emerald-800">8.5%+ annual cash payout champion</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-emerald-600/15 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
-                            🛡️
-                        </div>
-                        <div>
-                            <span class="text-xs font-bold text-[#0a2616] block">Financial Health: 78/100</span>
-                            <span class="text-[11px] text-emerald-800">Safe balance sheet with solid profits</span>
-                        </div>
-                    </div>
-                </div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">NGX Market Momentum</h2>
+                <p class="text-xs text-slate-500">Trading volume and exchange velocity across recent sessions</p>
             </div>
-
-            <!-- Prominent Bamboo Action Button -->
-            <div class="mt-6 pt-4 border-t border-emerald-300/60">
-                <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer"
-                    class="w-full py-3 bg-[#0d2a19] hover:bg-[#081b10] text-emerald-300 font-bold rounded-xl text-xs text-center transition-all flex items-center justify-center gap-2 shadow-md">
-                    <span>🌿</span>
-                    <span>Trade Shares on Bamboo ↗</span>
-                </a>
+            <!-- Period Selector Pills -->
+            <div id="momentum-period-controls" class="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200/60 touch-manipulation">
+                <button type="button" data-period="1D" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">1D</button>
+                <button type="button" data-period="1W" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">1W</button>
+                <button type="button" data-period="2M" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold text-white bg-slate-900 shadow-xs transition-all">2M</button>
+                <button type="button" data-period="1Y" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">1Y</button>
             </div>
         </div>
 
+        <!-- Momentum Bar Chart Canvas (Full Height & Full Width) -->
+        <div class="h-60 sm:h-72 w-full relative">
+            <canvas id="market-trend-chart"></canvas>
+        </div>
+    </div>
+
+    <!-- DEDICATED SEARCH BAR (Directly above Popular Market Leaders) -->
+    <div class="relative">
+        <div class="relative rounded-2xl bg-white p-3.5 sm:p-4 border border-slate-200/90 shadow-sm bento-card">
+            <div class="flex items-center justify-between gap-2 mb-2 sm:mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="text-emerald-600">🔍</span> Search Nigerian Equities
+                    </span>
+                    <span class="hidden sm:inline text-[11px] text-slate-400">• Instant live ticker & company lookup</span>
+                </div>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">Live NGX</span>
+            </div>
+            <div class="relative rounded-xl shadow-xs">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input type="text" name="q" id="hero-search"
+                    class="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200/90 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white focus:ring-1 focus:ring-emerald-600 transition-all font-medium"
+                    placeholder="Search any Nigerian stock (e.g. MTN, GTCO, Dangote, Zenith, Seplat, Oando)..."
+                    hx-get="/api/stocks/search"
+                    hx-trigger="keyup changed delay:300ms, search"
+                    hx-target="#hero-search-results">
+            </div>
+            <div id="hero-search-results" class="absolute z-30 left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden hidden text-left mx-3.5 sm:mx-4">
+                <!-- Search Results Injected -->
+            </div>
+        </div>
     </div>
 
     <!-- THIRD BENTO ROW: MARKET LEADERS TABLE + MOVERS RADAR -->
@@ -266,7 +183,7 @@
                                         M
                                     </div>
                                     <div>
-                                        <span class="font-bold text-slate-900 group-hover:text-blue-600 block">MTN Nigeria</span>
+                                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block">MTN Nigeria</span>
                                         <span class="text-[10px] text-slate-400 font-mono">MTNN</span>
                                     </div>
                                 </a>
@@ -295,11 +212,11 @@
                         <tr class="hover:bg-slate-50/80 transition-colors group">
                             <td class="py-3.5 pl-1">
                                 <a href="/stock/DANGCEM" class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-800 font-bold flex items-center justify-center text-xs">
+                                    <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-800 font-bold flex items-center justify-center text-xs">
                                         D
                                     </div>
                                     <div>
-                                        <span class="font-bold text-slate-900 group-hover:text-blue-600 block">Dangote Cement</span>
+                                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block">Dangote Cement</span>
                                         <span class="text-[10px] text-slate-400 font-mono">DANGCEM</span>
                                     </div>
                                 </a>
@@ -331,7 +248,7 @@
                                         G
                                     </div>
                                     <div>
-                                        <span class="font-bold text-slate-900 group-hover:text-blue-600 block">GTCO</span>
+                                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block">GTCO</span>
                                         <span class="text-[10px] text-slate-400 font-mono">GTCO</span>
                                     </div>
                                 </a>
@@ -363,7 +280,7 @@
                                         Z
                                     </div>
                                     <div>
-                                        <span class="font-bold text-slate-900 group-hover:text-blue-600 block">Zenith Bank</span>
+                                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block">Zenith Bank</span>
                                         <span class="text-[10px] text-slate-400 font-mono">ZENITHBANK</span>
                                     </div>
                                 </a>
@@ -434,28 +351,66 @@
 
     </div>
 
-    <!-- FOURTH BENTO ROW: EMAIL INVESTMENT ALERTS CARD -->
-    <div class="bg-gradient-to-r from-emerald-950/30 via-slate-900 to-[#0c1611] text-white rounded-2xl p-6 sm:p-8 border border-emerald-900/40 shadow-xl bento-card">
-        <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div class="max-w-xl text-center lg:text-left">
+    <!-- FOURTH BENTO ROW: MEMBER INTELLIGENCE SUITE (DAILY DIGEST & TOP STOCK PICKS) -->
+    <div id="ai-digest-suite-card" class="bg-gradient-to-r from-emerald-950/40 via-slate-900 to-[#0c1611] text-white rounded-2xl p-6 sm:p-8 border border-emerald-900/50 shadow-xl bento-card space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-xl text-left">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-700/60 text-emerald-400 text-[11px] font-bold uppercase tracking-wider mb-2">
-                    <span>📧</span> 24/7 AI Investment Alerts
+                    <span>✨</span> Member Intelligence: 24/7 AI Research
                 </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-white">Subscribe to Daily NGX Investment Alerts</h2>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Daily NGX AI Digest & Top Stock Picks</h2>
                 <p class="text-xs text-gray-300 mt-2 leading-relaxed">
-                    Stay ahead of the Nigerian market. Advanced AI scans 80+ listings for valuation dips, high dividend declarations, and institutional accumulation — delivered directly to your inbox.
+                    Automated market intelligence scanning 80+ Nigerian listings for valuation dips, dividend declarations, and accumulation ranges. Subscribe for daily alerts or generate on-demand memos below.
                 </p>
             </div>
+
+            <!-- Email Subscription Form -->
             <div class="w-full lg:w-auto">
-                <form id="inline-newsletter-form" class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto lg:mx-0">
+                <form id="inline-newsletter-form" class="flex flex-col sm:flex-row gap-2 max-w-md">
                     <input type="email" id="inline-newsletter-email" required placeholder="Enter your email address..." 
-                        class="px-4 py-3 bg-[#0a120e] border border-emerald-950 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500 w-full sm:w-64">
+                        class="px-4 py-3 bg-[#0a120e] border border-emerald-950 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500 w-full sm:w-64 font-medium">
                     <button type="submit" id="inline-newsletter-btn" 
-                        class="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        class="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap touch-manipulation">
                         <span>✓</span> Subscribe
                     </button>
                 </form>
-                <div id="inline-newsletter-msg" class="text-xs mt-2.5 hidden text-left py-1.5 px-3 rounded-lg"></div>
+                <div id="inline-newsletter-msg" class="text-xs mt-2.5 hidden text-left py-2 px-3 rounded-lg"></div>
+            </div>
+        </div>
+
+        <!-- On-Demand Actions Bar -->
+        <div class="pt-5 border-t border-emerald-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Instant Research Memos:</span>
+                <span class="text-[10px] text-gray-400 hidden md:inline">• On-demand AI market brief</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" id="inline-view-digest-btn" 
+                    class="flex-1 sm:flex-initial px-4 py-2.5 bg-[#12261b] hover:bg-[#183324] border border-emerald-800/60 text-emerald-300 font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-2 touch-manipulation">
+                    <span>🚀</span> View Daily Digest
+                </button>
+                <button type="button" id="inline-view-picks-btn" 
+                    class="flex-1 sm:flex-initial px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-2 touch-manipulation">
+                    <span>💎</span> View Top Stock Picks
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Inline Memo Preview Container (Hidden by default until clicked) -->
+        <div id="inline-memo-container" class="hidden pt-4 border-t border-emerald-900/60 transition-all duration-300">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span id="inline-memo-badge" class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
+                        Live Memo
+                    </span>
+                    <h4 id="inline-memo-title" class="text-xs font-bold text-gray-200">Executive Market Intelligence</h4>
+                </div>
+                <button type="button" id="inline-memo-close-btn" class="text-xs text-gray-400 hover:text-white font-semibold transition-colors flex items-center gap-1 touch-manipulation">
+                    <span>✕ Close</span>
+                </button>
+            </div>
+            <div id="inline-memo-body" class="bg-[#08100b] p-4 sm:p-5 rounded-xl border border-emerald-950 text-xs text-gray-300 max-h-96 overflow-y-auto space-y-3">
+                <!-- Dynamically loaded memo injects here -->
             </div>
         </div>
     </div>

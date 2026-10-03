@@ -1,18 +1,21 @@
 {% if results %}
-<ul class="max-h-60 overflow-y-auto py-1">
+<ul class="max-h-64 overflow-y-auto py-1 divide-y divide-slate-100">
     {% for result in results %}
     <li>
-        <a href="/stock/{{ result.ticker }}" class="block px-4 py-2 hover:bg-slate-700 text-white group transition-colors">
-            <div class="flex justify-between">
-                <span class="font-bold text-blue-400 group-hover:text-blue-300">{{ result.ticker }}</span>
-                <span class="text-sm text-gray-400 truncate ml-4">{{ result.name }}</span>
+        <a href="/stock/{{ result.ticker }}" class="block px-4 py-3 hover:bg-emerald-50/70 text-slate-800 group transition-all">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="font-extrabold text-slate-900 group-hover:text-emerald-700 font-mono text-sm shrink-0">{{ result.ticker }}</span>
+                    <span class="text-xs text-slate-500 font-medium truncate">{{ result.name }}</span>
+                </div>
+                <span class="text-xs font-bold text-emerald-700 group-hover:text-emerald-800 shrink-0 ml-2">Analyze →</span>
             </div>
         </a>
     </li>
     {% endfor %}
 </ul>
 {% else %}
-<div class="px-4 py-3 text-sm text-gray-400">
+<div class="px-4 py-3.5 text-xs font-medium text-slate-500">
     No stocks found matching your query.
 </div>
 {% endif %}

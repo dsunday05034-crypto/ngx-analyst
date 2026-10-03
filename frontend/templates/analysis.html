@@ -18,7 +18,7 @@
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <h1 id="stock-name" class="text-xl sm:text-2xl lg:text-3xl font-bold text-white break-words">Loading...</h1>
-                <span class="bg-blue-900/50 text-blue-400 text-xs sm:text-sm font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-blue-800 shrink-0" id="stock-ticker-badge">{{ ticker }}</span>
+                <span class="bg-emerald-950/80 text-emerald-400 text-xs sm:text-sm font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-emerald-800 shrink-0" id="stock-ticker-badge">{{ ticker }}</span>
             </div>
             <div class="flex flex-wrap items-center gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-gray-400">
                 <span id="stock-sector">Sector</span>
@@ -40,7 +40,7 @@
                 <button id="toggle-watch-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60 text-gray-300 hover:text-amber-400 hover:border-amber-500/50 transition-colors flex items-center gap-1.5 whitespace-nowrap">
                     <span id="watch-star">☆</span> <span id="watch-btn-text">Watchlist</span>
                 </button>
-                <a id="compare-btn" href="/compare?tickers={{ ticker }},DANGCEM" class="text-xs text-blue-400 hover:text-blue-300 font-semibold bg-slate-900/60 px-2.5 py-1.5 rounded-lg border border-slate-700 hover:border-blue-500 transition-colors whitespace-nowrap">
+                <a id="compare-btn" href="/compare?tickers={{ ticker }},DANGCEM" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold bg-slate-900/60 px-2.5 py-1.5 rounded-lg border border-slate-700 hover:border-emerald-500 transition-colors whitespace-nowrap">
                     ⚖️ Compare
                 </a>
                 <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" 
@@ -75,7 +75,7 @@
                         <span id="ai-confidence-val" class="text-white font-bold font-mono">0%</span>
                     </div>
                     <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden">
-                        <div id="ai-confidence-bar" class="bg-blue-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                        <div id="ai-confidence-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
                     </div>
                 </div>
 
@@ -114,12 +114,12 @@
                 </div>
 
                 <!-- Beginner's Plain-English Takeaway Banner -->
-                <div id="ai-beginner-takeaway" class="mb-5 p-3.5 rounded-xl border border-blue-900/60 bg-blue-950/30 flex items-start gap-3">
+                <div id="ai-beginner-takeaway" class="mb-5 p-3.5 rounded-xl border border-emerald-900/60 bg-emerald-950/30 flex items-start gap-3">
                     <span class="text-2xl shrink-0" id="ai-takeaway-icon">💡</span>
                     <div>
                         <div class="flex items-center gap-2 mb-0.5">
                             <h4 class="text-xs font-bold text-white uppercase tracking-wider" id="ai-takeaway-title">Beginner's Takeaway</h4>
-                            <span class="text-[10px] bg-blue-900/60 text-blue-300 px-2 py-0.5 rounded font-semibold" id="ai-takeaway-badge">In Plain English</span>
+                            <span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-2 py-0.5 rounded font-semibold" id="ai-takeaway-badge">In Plain English</span>
                         </div>
                         <p class="text-xs text-gray-300 leading-relaxed" id="ai-takeaway-desc">
                             Analyzing what this verdict means for a retail investor buying on Bamboo...
@@ -180,7 +180,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-white">Financial Health</h2>
-                        <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="fund_score">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="fund_score">ℹ️</button>
                     </div>
                     <p class="text-xs text-gray-400 mt-0.5">Company business fundamentals</p>
                 </div>
@@ -200,7 +200,7 @@
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-gray-300 text-sm font-semibold">P/E Ratio</span>
-                                <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="pe_ratio">ℹ️</button>
+                                <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="pe_ratio">ℹ️</button>
                             </div>
                             <span class="text-xs text-gray-400" id="fund-pe-val">Ratio: 0.0</span>
                             <span class="text-[10px] text-gray-400 block mt-0.5">Price paid per ₦1 of company profit</span>
@@ -211,7 +211,7 @@
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-gray-300 text-sm font-semibold">Earnings Per Share (EPS)</span>
-                                <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="eps">ℹ️</button>
+                                <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="eps">ℹ️</button>
                             </div>
                             <span class="text-xs text-gray-400" id="fund-eps-val">₦0.00</span>
                             <span class="text-[10px] text-gray-400 block mt-0.5">Net profit earned per single share</span>
@@ -222,7 +222,7 @@
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-gray-300 text-sm font-semibold">Dividend Yield</span>
-                                <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="dividend_yield">ℹ️</button>
+                                <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="dividend_yield">ℹ️</button>
                             </div>
                             <span class="text-xs text-gray-400" id="fund-div-val">0.0%</span>
                             <span class="text-[10px] text-gray-400 block mt-0.5">Cash payout sent directly to your account</span>
@@ -233,7 +233,7 @@
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-gray-300 text-sm font-semibold">Market Cap Tier</span>
-                                <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="market_cap">ℹ️</button>
+                                <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="market_cap">ℹ️</button>
                             </div>
                             <span class="text-[10px] text-gray-400 block mt-0.5">Overall company size and market stability</span>
                         </div>
@@ -280,8 +280,8 @@
             <div class="flex flex-wrap items-center gap-3">
                 <!-- MA Toggles -->
                 <div class="flex items-center gap-3 text-xs bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-700">
-                    <label class="flex items-center gap-1.5 cursor-pointer text-blue-400">
-                        <input type="checkbox" id="toggle-sma20" checked class="rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-0">
+                    <label class="flex items-center gap-1.5 cursor-pointer text-emerald-400">
+                        <input type="checkbox" id="toggle-sma20" checked class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0">
                         <span>SMA 20</span>
                     </label>
                     <label class="flex items-center gap-1.5 cursor-pointer text-amber-400">
@@ -291,10 +291,10 @@
                 </div>
 
                 <!-- Range Buttons -->
-                <div class="inline-flex rounded-lg bg-slate-900/80 p-0.5 border border-slate-700 text-xs">
+                <div class="inline-flex rounded-lg bg-slate-900/80 p-0.5 border border-slate-700 text-xs touch-manipulation">
                     <button type="button" class="px-2.5 py-1 rounded-md text-gray-400 hover:text-white font-medium range-btn" data-days="30">30D</button>
                     <button type="button" class="px-2.5 py-1 rounded-md text-gray-400 hover:text-white font-medium range-btn" data-days="90">90D</button>
-                    <button type="button" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-bold range-btn active" data-days="200">ALL</button>
+                    <button type="button" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white font-bold range-btn active shadow-sm" data-days="200">ALL</button>
                 </div>
             </div>
         </div>
@@ -305,7 +305,7 @@
 
         <div class="hidden" id="chart-locked-container">
             <div class="h-full min-h-[260px] flex flex-col items-center justify-center bg-slate-900/60 rounded-lg border border-slate-700/60 p-6 text-center">
-                <div class="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl mb-3">
+                <div class="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-3">
                     📊
                 </div>
                 <h4 class="text-white font-bold text-base mb-1">Interactive Price & Volume Chart Locked</h4>
@@ -321,7 +321,7 @@
         <!-- Plain English Chart Tip -->
         <div class="mt-3 pt-3 border-t border-slate-700/60 flex items-center gap-2 text-[11px] text-gray-400" id="chart-tip">
             <span>💡</span>
-            <span><strong>Beginner's Tip:</strong> The blue line is the 20-day average price and the amber line is the 50-day average. When the white price line stays above both lines, the stock is in a solid upward trend.</span>
+            <span><strong>Beginner's Tip:</strong> The emerald line is the 20-day average price and the amber line is the 50-day average. When the white price line stays above both lines, the stock is in a solid upward trend.</span>
         </div>
     </div>
 
@@ -331,7 +331,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="text-xl font-bold text-white">Market Momentum</h2>
-                    <button type="button" class="term-help-btn text-xs text-blue-400 hover:text-blue-300" data-term="tech_score">ℹ️</button>
+                    <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="tech_score">ℹ️</button>
                 </div>
                 <p class="text-xs text-gray-400 mt-1">Technical indicators measuring buying demand and price strength</p>
             </div>
@@ -351,7 +351,7 @@
                 <div>
                     <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
                         <span>RSI (14)</span>
-                        <button type="button" class="term-help-btn text-xs text-blue-400" data-term="rsi">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-emerald-400" data-term="rsi">ℹ️</button>
                     </h3>
                     <div id="tech-rsi-val" class="text-3xl font-extrabold text-white mb-2 font-mono">0.00</div>
                     <div id="tech-rsi-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2">Neutral</div>
@@ -364,7 +364,7 @@
                 <div>
                     <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
                         <span>MACD Momentum</span>
-                        <button type="button" class="term-help-btn text-xs text-blue-400" data-term="macd">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-emerald-400" data-term="macd">ℹ️</button>
                     </h3>
                     <div class="text-white text-xs mb-2 space-y-1">
                         <div>Line: <span id="tech-macd-line" class="font-mono text-gray-300">0.00</span></div>
@@ -380,7 +380,7 @@
                 <div>
                     <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
                         <span>Price Trend (SMA)</span>
-                        <button type="button" class="term-help-btn text-xs text-blue-400" data-term="moving_averages">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-emerald-400" data-term="moving_averages">ℹ️</button>
                     </h3>
                     <div class="text-white text-xs mb-2 space-y-1">
                         <div>SMA20: <span id="tech-ma-20" class="font-mono text-gray-300">₦0.00</span></div>
@@ -396,7 +396,7 @@
                 <div>
                     <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
                         <span>Bollinger Volatility</span>
-                        <button type="button" class="term-help-btn text-xs text-blue-400" data-term="bollinger">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-emerald-400" data-term="bollinger">ℹ️</button>
                     </h3>
                     <div class="text-white text-xs mb-2 space-y-1">
                         <div>Upper: <span id="tech-bb-upper" class="font-mono text-gray-300">₦0.00</span></div>

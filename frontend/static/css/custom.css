@@ -1,5 +1,11 @@
 /* Custom CSS for NGX Analyst - Modern AeuxGlobal Dashboard Theme */
 
+/* Disable double-tap zoom while preserving 2-finger pinch-to-zoom */
+html, body {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+}
+
 /* Clean custom scrollbar */
 ::-webkit-scrollbar {
     width: 6px;
