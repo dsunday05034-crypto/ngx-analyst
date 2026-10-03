@@ -278,7 +278,7 @@ async def get_portfolio_ai_brief(request: Request) -> Dict[str, Any]:
             ])
 
             prompt = f"""
-You are a friendly, expert investment coach advising an everyday retail investor on the Nigerian Stock Exchange (NGX).
+You are an expert investment strategist advising an investor on the Nigerian Stock Exchange (NGX).
 Evaluate the following portfolio snapshot:
 
 Portfolio Total Value: ₦{summary['total_value']:,.2f}
@@ -290,22 +290,22 @@ Holdings List:
 {holdings_summary_str}
 
 CRITICAL INSTRUCTIONS FOR TONE:
-- Write in clear, everyday, beginner-friendly English that anyone can understand without a finance degree.
-- NEVER use unexplained Wall Street jargon. DO NOT use terms like 'rebalance', 'dollar-cost average (DCA)', 'dividend aristocrats', or 'speculative positions' without immediately explaining them in plain terms.
+- Write in clear, direct, and actionable English that is practical and insightful for all investors.
+- Avoid unnecessary Wall Street jargon, and keep all strategic advice direct and easy to execute.
 - For recommendations, give 3 practical, step-by-step tips. Prefix each tip with an emoji:
-  1) Risk & Spreading Money (e.g. ⚖️ Spread your risk: Don't put all eggs in one basket...)
-  2) Dividends & Buying Dips (e.g. 💰 Cash champions: How to buy solid dividend payers when prices drop...)
-  3) Profit-taking & Protection (e.g. 🎯 Take your profit: When to sell a slice of fast-moving stocks...)
+  1) Risk & Spreading Capital (e.g. ⚖️ Spread your risk: Don't let 1 stock dominate the portfolio...)
+  2) Dividends & Accumulation (e.g. 💰 Cash champions: How to accumulate solid dividend payers on pullbacks...)
+  3) Profit-taking & Capital Protection (e.g. 🎯 Take your profit: Trimming fast-moving or volatile stocks...)
 
 Respond ONLY with a valid JSON object matching this schema:
 {{
   "risk_profile": "Conservative" | "Moderate" | "Aggressive" | "High Concentration",
   "diversification_score": <integer from 1 to 100>,
-  "executive_summary": "<2 concise paragraphs in plain, friendly English explaining whether their portfolio is safe, how well their money is spread across different sectors, and what to watch out for on the NGX>",
+  "executive_summary": "<2 concise paragraphs in clear, objective English explaining the health of the portfolio, sector balance, and NGX market considerations>",
   "top_recommendations": [
     "⚖️ Spread your risk: <clear advice on not letting 1 company take over 40% of their money>",
-    "💰 Buy the dip on cash champions: <clear advice on buying reliable dividend stocks when prices drop>",
-    "🎯 Take your profits: <clear advice on locking in cash when fast-rising stocks jump 15-25%>"
+    "💰 Buy the dip on cash champions: <clear advice on accumulating reliable dividend stocks on pullbacks>",
+    "🎯 Take your profits: <clear advice on locking in gains when fast-rising stocks jump 15-25%>"
   ]
 }}
 Do not include markdown fences or text outside the JSON.

@@ -659,19 +659,19 @@ function populateUI(data) {
             takeawayDesc.innerHTML = `You have used your 3 free guest analyses for today. <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="text-emerald-400 font-bold underline hover:text-emerald-300">Sign in or create a free account</a> to get unlimited AI recommendations, portfolio tracking, and price target alerts.`;
         } else if (vUpper.includes("BUY")) {
             if (takeawayIcon) takeawayIcon.textContent = "🟢";
-            takeawayTitle.textContent = "Beginner's Takeaway: Attractive Buying Opportunity";
+            takeawayTitle.textContent = "Key Takeaway: Attractive Buying Opportunity";
             takeawayTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wider";
             takeawayDesc.textContent = `This stock looks fundamentally sound and reasonably valued on the exchange. If you are building a long-term Nigerian portfolio for share price growth and dividend payouts, this is an attractive time to accumulate shares on Bamboo.`;
         } else if (vUpper.includes("HOLD")) {
             if (takeawayIcon) takeawayIcon.textContent = "🟡";
-            takeawayTitle.textContent = "Beginner's Takeaway: Keep Holding, Don't Rush";
+            takeawayTitle.textContent = "Key Takeaway: Keep Holding, Don't Rush";
             takeawayTitle.className = "text-xs font-bold text-amber-400 uppercase tracking-wider";
             takeawayDesc.textContent = `The business is stable, but current prices already reflect fair value. If you already own shares on Bamboo, keep holding them for dividends. If you don't own it yet, there's no rush to buy today—wait for a better entry price.`;
         } else {
             if (takeawayIcon) takeawayIcon.textContent = "🔴";
-            takeawayTitle.textContent = "Beginner's Takeaway: Exercise Caution";
+            takeawayTitle.textContent = "Key Takeaway: Exercise Caution";
             takeawayTitle.className = "text-xs font-bold text-red-400 uppercase tracking-wider";
-            takeawayDesc.textContent = `The stock is either facing strong selling pressure or is priced at an expensive valuation. Beginners on Bamboo are safer waiting for a cheaper price or looking at higher-conviction opportunities.`;
+            takeawayDesc.textContent = `The stock is either facing strong selling pressure or is priced at an expensive valuation. Investors are safer waiting for a cheaper price or looking at higher-conviction opportunities.`;
         }
     }
 
@@ -1669,7 +1669,7 @@ async function runPortfolioAIDiagnosis() {
 
                 <!-- Recommendations -->
                 <div>
-                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2.5">Easy Action Steps for Beginners</h3>
+                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2.5">Recommended Action Steps</h3>
                     <ul class="space-y-2 text-sm text-gray-300">
                         ${(brief.top_recommendations || []).map(r => `
                             <li class="flex items-start gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800/80">
@@ -2955,8 +2955,8 @@ const STOCK_DICTIONARY = {
         title: "Market Capitalization",
         icon: "🏛️",
         short: "The total monetary value of all the company's shares combined.",
-        detail: "• Large Cap (>₦1 Trillion): Giant, ultra-stable blue chips (MTN, Dangote Cement, GTCO, BUA). Lower volatility, safer for beginners.\n• Mid Cap (₦100B - ₦1T): Established growing businesses.\n• Small Cap (<₦100B): Smaller companies with higher growth potential but higher risk.",
-        action: "Beginners on Bamboo are safest building their core portfolio around Large Cap blue chips."
+        detail: "• Large Cap (>₦1 Trillion): Giant, ultra-stable blue chips (MTN, Dangote Cement, GTCO, BUA). Lower volatility and steady balance sheets.\n• Mid Cap (₦100B - ₦1T): Established growing businesses.\n• Small Cap (<₦100B): Smaller companies with higher growth potential but higher risk.",
+        action: "Investors on Bamboo often build their core portfolio foundation around Large Cap blue chips."
     },
     "fund_score": {
         title: "Financial Health Score",
