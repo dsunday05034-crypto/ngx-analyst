@@ -2775,15 +2775,13 @@ function initSupabaseAuth() {
     }
     checkHashForAuthEvents();
 
-    // Listen to Supabase Auth State changes
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (session && session.user) {
-            window.currentUser = session.user;
-            window.currentUserToken = session.access_token;
+    // Track last known auth state to prevent duplicate rapid refetches
+    let lastAuthUserId = null;
 
+    function updateAuthBadgeUI(isLoggedIn, email = "") {
+        if (isLoggedIn) {
             if (openBtn) openBtn.classList.add("hidden");
             if (openBtnMobile) openBtnMobile.classList.add("hidden");
-
             if (profileBadge) {
                 profileBadge.classList.remove("hidden");
                 profileBadge.classList.add("flex");
@@ -2792,31 +2790,11 @@ function initSupabaseAuth() {
                 profileBadgeMobile.classList.remove("hidden");
                 profileBadgeMobile.classList.add("flex");
             }
-            if (emailDisplay) emailDisplay.textContent = session.user.email;
-            if (emailDisplayMobile) emailDisplayMobile.textContent = session.user.email;
-
-            // Pre-fill email alert input
-            const alertEmail = document.getElementById("alert-email-input");
-            if (alertEmail && !alertEmail.value) alertEmail.value = session.user.email;
-
-            // Reload user's private data if on portfolio or watchlist
-            if (document.getElementById("portfolio-table-body")) loadPortfolio();
-            if (document.getElementById("watchlist-table-body")) loadWatchlist();
-
-            // Immediately unlock / refresh analysis page
-            if (typeof currentTicker !== "undefined") {
-                fetchAnalysisData(currentTicker);
-            }
+            if (emailDisplay) emailDisplay.textContent = email;
+            if (emailDisplayMobile) emailDisplayMobile.textContent = email;
         } else {
-            window.currentUser = null;
-            window.currentUserToken = null;
-            if (typeof document !== "undefined") {
-                document.cookie = "sb-access-token=; path=/; max-age=0; SameSite=Lax";
-            }
-
             if (openBtn) openBtn.classList.remove("hidden");
             if (openBtnMobile) openBtnMobile.classList.remove("hidden");
-
             if (profileBadge) {
                 profileBadge.classList.add("hidden");
                 profileBadge.classList.remove("flex");
@@ -2827,12 +2805,45 @@ function initSupabaseAuth() {
             }
             if (emailDisplay) emailDisplay.textContent = "";
             if (emailDisplayMobile) emailDisplayMobile.textContent = "";
+        }
+    }
 
-            if (document.getElementById("portfolio-table-body")) loadPortfolio();
-            if (document.getElementById("watchlist-table-body")) loadWatchlist();
+    // Listen to Supabase Auth State changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        const newUserId = session?.user?.id || null;
+        if (session && session.user) {
+            window.currentUser = session.user;
+            window.currentUserToken = session.access_token;
+            updateAuthBadgeUI(true, session.user.email);
 
-            if (typeof currentTicker !== "undefined") {
-                fetchAnalysisData(currentTicker);
+            // Pre-fill email alert input
+            const alertEmail = document.getElementById("alert-email-input");
+            if (alertEmail && !alertEmail.value) alertEmail.value = session.user.email;
+
+            // Only refetch if auth state actually transitioned
+            if (lastAuthUserId !== newUserId) {
+                lastAuthUserId = newUserId;
+                if (document.getElementById("portfolio-table-body")) loadPortfolio();
+                if (document.getElementById("watchlist-table-body")) loadWatchlist();
+                if (typeof currentTicker !== "undefined") {
+                    fetchAnalysisData(currentTicker);
+                }
+            }
+        } else {
+            window.currentUser = null;
+            window.currentUserToken = null;
+            if (typeof document !== "undefined") {
+                document.cookie = "sb-access-token=; path=/; max-age=0; SameSite=Lax";
+            }
+            updateAuthBadgeUI(false);
+
+            if (lastAuthUserId !== null) {
+                lastAuthUserId = null;
+                if (document.getElementById("portfolio-table-body")) loadPortfolio();
+                if (document.getElementById("watchlist-table-body")) loadWatchlist();
+                if (typeof currentTicker !== "undefined") {
+                    fetchAnalysisData(currentTicker);
+                }
             }
         }
     });
@@ -2861,17 +2872,12 @@ function initSupabaseAuth() {
                 if (error) throw error;
 
                 if (data.session) {
-                    // Already confirmed or auto-authenticated
                     window.currentUser = data.session.user;
                     window.currentUserToken = data.session.access_token;
                     document.cookie = `sb-access-token=${data.session.access_token}; path=/; max-age=604800; SameSite=Lax`;
                     modal?.classList.add("hidden");
                     showGlobalToast("Welcome to NGX Analyst! Your account is active.");
-                    if (typeof currentTicker !== "undefined") {
-                        fetchAnalysisData(currentTicker);
-                    }
                 } else {
-                    // Show dedicated verification instruction screen inside modal
                     if (form) form.classList.add("hidden");
                     if (tabsContainer) tabsContainer.classList.add("hidden");
                     if (footerNote) footerNote.classList.add("hidden");
@@ -2892,9 +2898,6 @@ function initSupabaseAuth() {
                 }
                 modal?.classList.add("hidden");
                 showGlobalToast("Welcome back! Signed in successfully.");
-                if (typeof currentTicker !== "undefined") {
-                    fetchAnalysisData(currentTicker);
-                }
             }
         } catch (err) {
             statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
@@ -2905,7 +2908,7 @@ function initSupabaseAuth() {
         }
     });
 
-    // Logout
+    // Instant, Optimistic Logout (0ms perceived delay)
     async function handleLogout() {
         if (typeof window.closeMobileDrawer === "function") {
             window.closeMobileDrawer();
@@ -2913,13 +2916,27 @@ function initSupabaseAuth() {
             const mobileDrawer = document.getElementById("mobile-sidebar-drawer");
             if (mobileDrawer) mobileDrawer.classList.add("hidden");
         }
+        
+        // 1. Immediately update UI & wipe local session
         document.cookie = "sb-access-token=; path=/; max-age=0; SameSite=Lax";
         window.currentUser = null;
         window.currentUserToken = null;
-        await supabaseClient.auth.signOut();
+        lastAuthUserId = null;
+        updateAuthBadgeUI(false);
         showGlobalToast("Logged out successfully.");
+
+        // 2. Refresh tables / analysis view immediately
+        if (document.getElementById("portfolio-table-body")) loadPortfolio();
+        if (document.getElementById("watchlist-table-body")) loadWatchlist();
         if (typeof currentTicker !== "undefined") {
             fetchAnalysisData(currentTicker);
+        }
+
+        // 3. Complete remote Supabase signout in background without blocking UI
+        try {
+            await supabaseClient.auth.signOut();
+        } catch (e) {
+            console.warn("Supabase background signout note:", e);
         }
     }
     logoutBtn?.addEventListener("click", handleLogout);
