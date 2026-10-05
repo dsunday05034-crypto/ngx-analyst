@@ -3220,6 +3220,24 @@ function initSupabaseAuth() {
                 });
                 if (error) throw error;
 
+                // Check if user already exists (Supabase email enumeration protection returns identities: [])
+                const isExistingUser = data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0;
+
+                if (isExistingUser) {
+                    setTab(false);
+                    if (emailInput) emailInput.value = email;
+                    if (statusMsg) {
+                        statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-700 block mb-2";
+                        statusMsg.textContent = "ℹ️ An account with this email already exists. Please enter your password to sign in.";
+                        statusMsg.classList.remove("hidden");
+                    }
+                    if (passwordInput) {
+                        passwordInput.value = "";
+                        passwordInput.focus();
+                    }
+                    return;
+                }
+
                 if (data.session) {
                     window.currentUser = data.session.user;
                     window.currentUserToken = data.session.access_token;
@@ -3250,6 +3268,21 @@ function initSupabaseAuth() {
                 showGlobalToast("Welcome back! Signed in successfully.");
             }
         } catch (err) {
+            const errMsg = (err.message || "").toLowerCase();
+            if (errMsg.includes("already registered") || errMsg.includes("already exists") || errMsg.includes("user already")) {
+                setTab(false);
+                if (emailInput) emailInput.value = email;
+                if (statusMsg) {
+                    statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-700 block mb-2";
+                    statusMsg.textContent = "ℹ️ An account with this email already exists. Please enter your password to sign in.";
+                    statusMsg.classList.remove("hidden");
+                }
+                if (passwordInput) {
+                    passwordInput.value = "";
+                    passwordInput.focus();
+                }
+                return;
+            }
             statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
             statusMsg.textContent = err.message || "Authentication failed. Please verify credentials.";
         } finally {
