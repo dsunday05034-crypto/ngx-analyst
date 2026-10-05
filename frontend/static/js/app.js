@@ -3034,6 +3034,7 @@ function initSupabaseAuth() {
                 lastAuthUserId = newUserId;
                 if (document.getElementById("portfolio-table-body")) loadPortfolio();
                 if (document.getElementById("watchlist-table-body")) loadWatchlist();
+                if (document.getElementById("planner-portfolio-sync-banner")) checkPlannerPortfolioSync();
                 if (typeof currentTicker !== "undefined") {
                     fetchAnalysisData(currentTicker);
                 }
@@ -3675,6 +3676,38 @@ function initInlineNewsletter() {
 let plannerDoughnutChartInstance = null;
 let currentPlannerResult = null;
 
+async function checkPlannerPortfolioSync() {
+    const banner = document.getElementById("planner-portfolio-sync-banner");
+    const title = document.getElementById("planner-sync-title");
+    const desc = document.getElementById("planner-sync-desc");
+    if (!banner) return;
+
+    if (!window.currentUser) {
+        banner.classList.add("hidden");
+        return;
+    }
+
+    try {
+        const token = getStoredToken();
+        const headers = token ? { "Authorization": `Bearer ${token}` } : {};
+        const res = await fetch("/api/planner/portfolio-status", { headers });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.has_portfolio) {
+            banner.classList.remove("hidden");
+            if (title) title.textContent = `Portfolio Linked (${data.holdings_count} Stocks • ₦${Number(data.total_value || 0).toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0})})`;
+            if (desc) {
+                const sampleTickers = (data.tickers || []).slice(0, 4).join(", ");
+                desc.textContent = `AI will analyze your holdings (${sampleTickers}) to advise on adding volume (averaging down on dips) vs. buying fresh picks.`;
+            }
+        } else {
+            banner.classList.add("hidden");
+        }
+    } catch (e) {
+        console.warn("Could not check portfolio status for planner:", e);
+    }
+}
+
 function initInvestmentPlanner() {
     const amountInput = document.getElementById("planner-amount-input");
     const generateBtn = document.getElementById("generate-blueprint-btn");
@@ -3683,6 +3716,9 @@ function initInvestmentPlanner() {
     const resultsState = document.getElementById("planner-results-state");
 
     if (!amountInput || !generateBtn) return;
+
+    // Check portfolio sync upon loading
+    checkPlannerPortfolioSync();
 
     // 1. Preset Buttons Click Handlers
     document.querySelectorAll(".preset-amount-btn").forEach(btn => {
@@ -3746,6 +3782,9 @@ function initInvestmentPlanner() {
         const selectedStratEl = document.querySelector('input[name="planner-strategy"]:checked');
         const selectedStrat = selectedStratEl ? selectedStratEl.value : "balanced";
 
+        const includeCheckbox = document.getElementById("planner-include-portfolio-checkbox");
+        const includePortfolio = includeCheckbox ? includeCheckbox.checked : true;
+
         // Show loading state
         if (emptyState) emptyState.classList.add("hidden");
         if (resultsState) resultsState.classList.add("hidden");
@@ -3764,7 +3803,8 @@ function initInvestmentPlanner() {
                 body: JSON.stringify({
                     amount: rawAmount,
                     strategy: selectedStrat,
-                    risk_tolerance: selectedRisk
+                    risk_tolerance: selectedRisk,
+                    include_portfolio: includePortfolio
                 })
             });
 
@@ -3826,6 +3866,10 @@ function initInvestmentPlanner() {
                 let savedCount = 0;
                 for (const item of currentPlannerResult.allocations) {
                     if (item.shares <= 0) continue;
+                    const actionNote = item.action_type === "add_volume"
+                        ? "Reinvestment: Averaged down via Planner"
+                        : `Investment Planner: ${currentPlannerResult.strategy_label}`;
+
                     try {
                         const res = await fetch("/api/portfolio", {
                             method: "POST",
@@ -3834,7 +3878,7 @@ function initInvestmentPlanner() {
                                 ticker: item.ticker,
                                 shares: item.shares,
                                 buy_price: item.price,
-                                notes: `Investment Planner: ${currentPlannerResult.strategy_label}`
+                                notes: actionNote
                             })
                         });
                         if (res.ok) savedCount++;
@@ -3843,7 +3887,7 @@ function initInvestmentPlanner() {
                     }
                 }
 
-                showGlobalToast(`✓ Successfully added ${savedCount} positions to your Portfolio Tracker!`);
+                showGlobalToast(`✓ Successfully logged ${savedCount} positions to your Portfolio Tracker!`);
                 saveBasketBtn.innerHTML = `<span>✓</span> Basket Saved to Portfolio`;
                 saveBasketBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 bg-emerald-800 text-emerald-200 font-bold rounded-xl text-xs cursor-default flex items-center justify-center gap-1.5";
             } catch (err) {
@@ -3878,8 +3922,26 @@ function renderPlannerResults(plan) {
     const verdictText = document.getElementById("res-diversification-verdict");
 
     if (modelBadge) modelBadge.textContent = s.diversification_model || "Allocation Model";
-    if (countBadge) countBadge.textContent = `${s.holdings_count || allocs.length} Positions`;
-    if (verdictText) verdictText.textContent = s.diversification_verdict || "";
+    if (countBadge) {
+        if (plan.is_portfolio_aware) {
+            countBadge.textContent = `${allocs.length} Action(s) Planned`;
+        } else {
+            countBadge.textContent = `${s.holdings_count || allocs.length} Positions`;
+        }
+    }
+    if (verdictText) {
+        if (plan.is_portfolio_aware && plan.projected_portfolio_value) {
+            verdictText.innerHTML = `
+                <div class="font-bold text-emerald-950 mb-0.5">
+                    Projected Total Portfolio: ₦${Number(plan.projected_portfolio_value).toLocaleString(undefined, {minimumFractionDigits: 2})}
+                    <span class="text-[10px] font-normal text-emerald-700 ml-1.5">(Existing ₦${Number(plan.existing_portfolio_value || 0).toLocaleString()} + Fresh ₦${Number(s.total_invested || 0).toLocaleString()})</span>
+                </div>
+                <span>${s.diversification_verdict || ""}</span>
+            `;
+        } else {
+            verdictText.textContent = s.diversification_verdict || "";
+        }
+    }
 
     // 3. Render Doughnut Chart (Chart.js)
     const chartCanvas = document.getElementById("planner-doughnut-chart");
@@ -3931,16 +3993,21 @@ function renderPlannerResults(plan) {
         const colors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#06b6d4'];
         holdingsList.innerHTML = allocs.map((a, idx) => {
             const color = colors[idx % colors.length];
+            const badgeHtml = a.action_type === 'add_volume'
+                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">🔄 Add Volume</span>`
+                : `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">✨ Fresh Buy</span>`;
+
             return `
                 <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:bg-slate-100/80 transition-colors">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color};"></span>
                         <div class="truncate">
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-bold text-slate-900 text-xs">${a.ticker}</span>
+                                ${badgeHtml}
                                 <span class="text-[10px] text-slate-400 font-mono">@ ₦${Number(a.price).toFixed(2)}</span>
                             </div>
-                            <span class="text-[10px] text-slate-500 block truncate">${a.role}</span>
+                            <span class="text-[10px] text-slate-500 block truncate mt-0.5">${a.role}</span>
                         </div>
                     </div>
                     <div class="text-right shrink-0 pl-2">
@@ -3955,30 +4022,43 @@ function renderPlannerResults(plan) {
     // 5. Detailed Execution Matrix Table
     const tableBody = document.getElementById("planner-table-body");
     if (tableBody) {
-        tableBody.innerHTML = allocs.map(a => `
-            <tr class="hover:bg-slate-50/80 transition-colors">
-                <td class="py-3 pl-1">
-                    <a href="/stock/${a.ticker}" class="group">
-                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block text-xs">${a.ticker}</span>
+        tableBody.innerHTML = allocs.map(a => {
+            const isAdd = a.action_type === 'add_volume';
+            const actionBadge = isAdd
+                ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">🔄 Add Volume</span>`
+                : `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">✨ Fresh Buy</span>`;
+
+            const costReductionHtml = isAdd && a.cost_reduction > 0
+                ? `<span class="text-[9px] text-emerald-700 font-bold block mt-0.5">📉 Avg: ₦${Number(a.existing_avg_price).toFixed(2)} ➔ ₦${Number(a.new_avg_cost).toFixed(2)} (-₦${Number(a.cost_reduction).toFixed(2)}/sh)</span>`
+                : (isAdd && a.existing_shares > 0 ? `<span class="text-[9px] text-slate-500 font-medium block mt-0.5">Expands ${Number(a.existing_shares).toLocaleString()} shares</span>` : '');
+
+            return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3 pl-1">
+                        <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                            <a href="/stock/${a.ticker}" class="group">
+                                <span class="font-bold text-slate-900 group-hover:text-emerald-600 text-xs">${a.ticker}</span>
+                            </a>
+                            ${actionBadge}
+                        </div>
                         <span class="text-[10px] text-slate-400 truncate block max-w-[130px] sm:max-w-none">${a.name}</span>
-                    </a>
-                </td>
-                <td class="py-3 px-2 font-mono text-slate-700">₦${Number(a.price).toFixed(2)}</td>
-                <td class="py-3 px-2">
-                    <span class="font-bold text-slate-900 font-mono">${a.shares.toLocaleString()}</span>
-                    <span class="text-[9px] text-slate-400 block">${a.actual_percent}% wt</span>
-                </td>
-                <td class="py-3 px-2 font-mono font-bold text-slate-900">₦${Number(a.total_value).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                <td class="py-3 px-2">
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-100">
-                        ${a.dividend_yield}%
-                    </span>
-                </td>
-                <td class="py-3 pr-1 text-right font-mono font-bold text-emerald-700">
-                    ₦${Number(a.est_annual_dividend).toLocaleString(undefined, {minimumFractionDigits: 2})}
-                </td>
-            </tr>
-        `).join("");
+                        ${costReductionHtml}
+                    </td>
+                    <td class="py-3 px-2 font-mono text-slate-700">₦${Number(a.price).toFixed(2)}</td>
+                    <td class="py-3 px-2">
+                        <span class="font-bold text-slate-900 font-mono">${a.shares.toLocaleString()}</span>
+                        <span class="text-[9px] text-slate-400 block">${a.actual_percent}% wt</span>
+                    </td>
+                    <td class="py-3 px-2 font-mono font-bold text-slate-900">₦${Number(a.total_value).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="py-3 px-2">
+                        <span class="text-[11px] text-slate-600 block leading-tight max-w-[200px]">${a.strategic_reason || a.role}</span>
+                    </td>
+                    <td class="py-3 pr-1 text-right font-mono font-bold text-emerald-700">
+                        ₦${Number(a.est_annual_dividend).toLocaleString(undefined, {minimumFractionDigits: 2})}
+                    </td>
+                </tr>
+            `;
+        }).join("");
     }
 
     // 6. AI Strategic Rationale

@@ -29,27 +29,11 @@ def _extract_token(request: Request) -> Optional[str]:
         return auth[7:].strip()
     return request.cookies.get("sb-access-token")
 
-@router.get("")
-@router.get("/")
-async def get_portfolio(request: Request) -> Dict[str, Any]:
-    user = await get_current_user_optional(request)
-    if not user:
-        return {
-            "summary": {
-                "total_value": 0.0,
-                "total_cost": 0.0,
-                "total_pnl": 0.0,
-                "total_pnl_percent": 0.0,
-                "holdings_count": 0,
-                "is_authenticated": False,
-                "user_email": None
-            },
-            "holdings": []
-        }
-
-    user_id = user["id"]
-    token = _extract_token(request)
-
+async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Fetches raw transaction lots for a user, aggregates by ticker,
+    enriches with live prices and fundamental analysis, and computes portfolio performance.
+    """
     raw_items = await supabase_db.get_portfolio_items(user_id=user_id, user_token=token)
     
     # 1. Group raw transaction lots by company ticker
@@ -164,6 +148,9 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
             "current_value": round(val, 2),
             "pnl": round(pnl, 2),
             "pnl_percent": round(pnl_pct, 2),
+            "pe_ratio": pe_v,
+            "eps": eps_v,
+            "dividend_yield": div_y,
             "buy_date": lots[0].get("buy_date"),
             "notes": lots[0].get("notes") or "",
             "horizon_type": h_type,
@@ -178,20 +165,42 @@ async def get_portfolio(request: Request) -> Dict[str, Any]:
     total_pnl = total_value - total_cost
     total_pnl_pct = (total_pnl / total_cost * 100.0) if total_cost > 0 else 0.0
 
-    summary = {
-        "total_value": total_value,
-        "total_cost": total_cost,
-        "total_pnl": total_pnl,
-        "total_pnl_percent": total_pnl_pct,
-        "holdings_count": len(enriched),
-        "is_authenticated": user is not None,
-        "user_email": user["email"] if user else None
-    }
-
     return {
-        "summary": summary,
+        "summary": {
+            "total_value": total_value,
+            "total_cost": total_cost,
+            "total_pnl": total_pnl,
+            "total_pnl_percent": total_pnl_pct,
+            "holdings_count": len(enriched)
+        },
         "holdings": enriched
     }
+
+@router.get("")
+@router.get("/")
+async def get_portfolio(request: Request) -> Dict[str, Any]:
+    user = await get_current_user_optional(request)
+    if not user:
+        return {
+            "summary": {
+                "total_value": 0.0,
+                "total_cost": 0.0,
+                "total_pnl": 0.0,
+                "total_pnl_percent": 0.0,
+                "holdings_count": 0,
+                "is_authenticated": False,
+                "user_email": None
+            },
+            "holdings": []
+        }
+
+    user_id = user["id"]
+    token = _extract_token(request)
+
+    res = await fetch_user_portfolio_holdings(user_id=user_id, token=token)
+    res["summary"]["is_authenticated"] = True
+    res["summary"]["user_email"] = user["email"] if user else None
+    return res
 
 @router.post("")
 @router.post("/")
