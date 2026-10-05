@@ -100,22 +100,138 @@ function initApp() {
         console.warn("Supabase auth init error:", e);
     }
 
-    // 1. Show/hide search results dropdowns on HTMX load
+    // 1. Search dropdowns: show/hide, keyboard navigation (Enter key + Arrows), and Cmd/Ctrl+K shortcut
     try {
-        document.body.addEventListener("htmx:afterSwap", function(evt) {
-            const target = evt.detail.target;
-            if (target.id === "search-results" || target.id === "hero-search-results") {
-                const hasContent = target.innerHTML.trim().length > 0;
-                target.classList.toggle("hidden", !hasContent);
+        const searchPairs = [
+            { inputId: "hero-search", dropdownId: "hero-search-results" },
+            { inputId: "search", dropdownId: "search-results" }
+        ];
+
+        // Global Cmd+K / Ctrl+K shortcut to focus active search bar
+        document.addEventListener("keydown", function(e) {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
+                if (activeTag === "input" || activeTag === "textarea") return;
+                e.preventDefault();
+                const heroInput = document.getElementById("hero-search");
+                const sideInput = document.getElementById("search");
+                const target = heroInput && heroInput.offsetParent !== null ? heroInput : sideInput;
+                if (target) {
+                    target.focus();
+                    target.select();
+                }
             }
         });
 
+        // Show/hide dropdown on HTMX swap and reset active selection
+        document.body.addEventListener("htmx:afterSwap", function(evt) {
+            const target = evt.detail.target;
+            if (target && (target.id === "search-results" || target.id === "hero-search-results")) {
+                const hasContent = target.innerHTML.trim().length > 0;
+                target.classList.toggle("hidden", !hasContent);
+                target.dataset.activeIndex = "-1";
+            }
+        });
+
+        // Close dropdown when clicking outside
         document.addEventListener("click", function(e) {
-            const dropdowns = ["search-results", "hero-search-results"];
-            dropdowns.forEach(id => {
-                const el = document.getElementById(id);
-                if (el && !el.contains(e.target) && !e.target.closest(`[hx-target="#${id}"]`)) {
+            searchPairs.forEach(({ dropdownId }) => {
+                const el = document.getElementById(dropdownId);
+                if (el && !el.contains(e.target) && !e.target.closest(`[hx-target="#${dropdownId}"]`)) {
                     el.classList.add("hidden");
+                    el.dataset.activeIndex = "-1";
+                }
+            });
+        });
+
+        // Attach keyboard navigation & Enter execution to search inputs
+        searchPairs.forEach(({ inputId, dropdownId }) => {
+            const input = document.getElementById(inputId);
+            const dropdown = document.getElementById(dropdownId);
+            if (!input || !dropdown) return;
+
+            function getLinks() {
+                return Array.from(dropdown.querySelectorAll("a[href^='/stock/']"));
+            }
+
+            function updateHighlight(index) {
+                const links = getLinks();
+                links.forEach((link, idx) => {
+                    if (idx === index) {
+                        link.classList.add("bg-emerald-50", "ring-1", "ring-inset", "ring-emerald-500/40");
+                        link.scrollIntoView({ block: "nearest" });
+                    } else {
+                        link.classList.remove("bg-emerald-50", "ring-1", "ring-inset", "ring-emerald-500/40");
+                    }
+                });
+                dropdown.dataset.activeIndex = String(index);
+            }
+
+            // Mouse hover over suggestion items syncs active index
+            dropdown.addEventListener("mouseover", function(e) {
+                const link = e.target.closest("a[href^='/stock/']");
+                if (link) {
+                    const links = getLinks();
+                    const idx = links.indexOf(link);
+                    if (idx !== -1) updateHighlight(idx);
+                }
+            });
+
+            input.addEventListener("keydown", async function(e) {
+                const isVisible = !dropdown.classList.contains("hidden");
+                const links = getLinks();
+                let currentIndex = parseInt(dropdown.dataset.activeIndex || "-1", 10);
+
+                if (e.key === "ArrowDown") {
+                    if (isVisible && links.length > 0) {
+                        e.preventDefault();
+                        const nextIndex = (currentIndex < links.length - 1) ? currentIndex + 1 : 0;
+                        updateHighlight(nextIndex);
+                    }
+                } else if (e.key === "ArrowUp") {
+                    if (isVisible && links.length > 0) {
+                        e.preventDefault();
+                        const prevIndex = (currentIndex > 0) ? currentIndex - 1 : links.length - 1;
+                        updateHighlight(prevIndex);
+                    }
+                } else if (e.key === "Escape") {
+                    dropdown.classList.add("hidden");
+                    updateHighlight(-1);
+                } else if (e.key === "Enter") {
+                    e.preventDefault();
+
+                    // 1. If an item is actively highlighted with arrow keys
+                    if (isVisible && currentIndex >= 0 && links[currentIndex]) {
+                        window.location.href = links[currentIndex].getAttribute("href");
+                        return;
+                    }
+
+                    // 2. If dropdown is open and has suggestion items, select top match
+                    if (isVisible && links.length > 0) {
+                        window.location.href = links[0].getAttribute("href");
+                        return;
+                    }
+
+                    // 3. If user hit Enter directly before dropdown populated
+                    const query = input.value.trim();
+                    if (!query) return;
+
+                    try {
+                        const res = await fetch(`/api/stocks/search?q=${encodeURIComponent(query)}`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (Array.isArray(data) && data.length > 0 && data[0].ticker) {
+                                window.location.href = `/stock/${encodeURIComponent(data[0].ticker)}`;
+                                return;
+                            }
+                        }
+                    } catch (err) {
+                        console.warn("Direct search lookup error:", err);
+                    }
+
+                    // Fallback directly to the ticker symbol
+                    const fallbackTicker = query.split(/\s+/)[0].toUpperCase();
+                    window.location.href = `/stock/${encodeURIComponent(fallbackTicker)}`;
                 }
             });
         });

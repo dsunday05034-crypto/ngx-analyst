@@ -2,7 +2,7 @@
 <ul class="max-h-64 overflow-y-auto py-1 divide-y divide-slate-100">
     {% for result in results %}
     <li>
-        <a href="/stock/{{ result.ticker }}" class="block px-4 py-3 hover:bg-emerald-50/70 text-slate-800 group transition-all">
+        <a href="/stock/{{ result.ticker }}" class="search-result-item block px-4 py-3 hover:bg-emerald-50 text-slate-800 group transition-all">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="font-extrabold text-slate-900 group-hover:text-emerald-700 font-mono text-sm shrink-0">{{ result.ticker }}</span>
