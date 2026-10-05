@@ -9,6 +9,7 @@ from ...services.fundamental import FundamentalAnalyzer
 from ...services.ai_analyst import AIAnalyst
 from ...services.dip_safety import DipSafetyAnalyzer
 from ...config import settings
+from ..auth import get_current_user_required
 import os
 
 logger = logging.getLogger(__name__)
@@ -42,7 +43,8 @@ async def get_market_overview() -> Dict[str, Any]:
     return await data_service.get_market_overview()
 
 @router.get("/compare/data")
-async def compare_stocks(tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
+async def compare_stocks(request: Request, tickers: str = Query("MTN,DANGCEM")) -> Dict[str, Any]:
+    await get_current_user_required(request)
     ticker_list = [t.strip().upper() for t in tickers.split(",") if t.strip()][:4]
 
     async def fetch_stock_item(t: str):

@@ -1337,10 +1337,19 @@ function initComparePage() {
     const runBtn = document.getElementById("run-compare-btn");
     const backBtn = document.getElementById("back-to-showdowns-btn");
 
+    function isMemberAuth() {
+        return !!(window.currentUser || window.currentUserToken || getStoredToken());
+    }
+
     if (runBtn) {
         runBtn.addEventListener("click", () => {
             const val = input.value.trim();
-            if (val) loadComparison(val);
+            if (!val) return;
+            if (!isMemberAuth()) {
+                window.openAuthModal("Sign in or create a free account to compare Nigerian equities side-by-side.");
+                return;
+            }
+            loadComparison(val);
         });
     }
 
@@ -1348,7 +1357,12 @@ function initComparePage() {
         input.addEventListener("keydown", (e) => {
             if (e.key === "Enter") {
                 const val = input.value.trim();
-                if (val) loadComparison(val);
+                if (!val) return;
+                if (!isMemberAuth()) {
+                    window.openAuthModal("Sign in or create a free account to compare Nigerian equities side-by-side.");
+                    return;
+                }
+                loadComparison(val);
             }
         });
     }
@@ -1358,6 +1372,10 @@ function initComparePage() {
         card.addEventListener("click", function() {
             const tickers = this.getAttribute("data-tickers");
             if (input) input.value = tickers;
+            if (!isMemberAuth()) {
+                window.openAuthModal("Sign in or create a free account to compare Nigerian equities side-by-side.");
+                return;
+            }
             loadComparison(tickers);
         });
     });
@@ -1367,6 +1385,10 @@ function initComparePage() {
         btn.addEventListener("click", function() {
             const tickers = this.getAttribute("data-tickers");
             if (input) input.value = tickers;
+            if (!isMemberAuth()) {
+                window.openAuthModal("Sign in or create a free account to compare Nigerian equities side-by-side.");
+                return;
+            }
             loadComparison(tickers);
         });
     });
@@ -1386,10 +1408,20 @@ function initComparePage() {
         });
     }
 
-    // Initial load: Only load comparison if initialTickers is non-empty!
+    // Initial load: Only load comparison if initialTickers is non-empty and user is authenticated!
     const initVal = typeof initialTickers !== 'undefined' ? initialTickers.trim() : "";
     if (initVal) {
-        loadComparison(initVal);
+        if (!isMemberAuth()) {
+            const showdowns = document.getElementById("compare-showdowns");
+            const loading = document.getElementById("compare-loading");
+            const content = document.getElementById("compare-content");
+            if (showdowns) showdowns.classList.remove("hidden");
+            if (loading) loading.classList.add("hidden");
+            if (content) content.classList.add("hidden");
+            window.openAuthModal("Sign in or create a free account to view this stock comparison.");
+        } else {
+            loadComparison(initVal);
+        }
     } else {
         const showdowns = document.getElementById("compare-showdowns");
         const loading = document.getElementById("compare-loading");
@@ -1408,6 +1440,15 @@ async function loadComparison(tickersStr) {
     const tbody = document.getElementById("compare-table-body");
     const input = document.getElementById("compare-input");
 
+    // Check auth gate
+    if (!window.currentUser && !window.currentUserToken && !getStoredToken()) {
+        if (showdowns) showdowns.classList.remove("hidden");
+        if (loading) loading.classList.add("hidden");
+        if (content) content.classList.add("hidden");
+        window.openAuthModal("Sign in or create a free account to compare Nigerian equities side-by-side.");
+        return;
+    }
+
     if (input) input.value = tickersStr;
     if (showdowns) showdowns.classList.add("hidden");
     if (loading) loading.classList.remove("hidden");
@@ -1419,7 +1460,16 @@ async function loadComparison(tickersStr) {
     } catch (e) {}
 
     try {
-        const res = await fetch(`/api/stocks/compare/data?tickers=${encodeURIComponent(tickersStr)}`);
+        const res = await fetch(`/api/stocks/compare/data?tickers=${encodeURIComponent(tickersStr)}`, {
+            headers: getAuthHeaders()
+        });
+        if (res.status === 401) {
+            if (showdowns) showdowns.classList.remove("hidden");
+            if (loading) loading.classList.add("hidden");
+            if (content) content.classList.add("hidden");
+            window.openAuthModal("Sign in or create a free account to compare Nigerian equities side-by-side.");
+            return;
+        }
         if (!res.ok) throw new Error("Failed to load comparison data");
         const json = await res.json();
         const list = json.comparison || [];
@@ -3158,6 +3208,12 @@ function initSupabaseAuth() {
                 if (document.getElementById("portfolio-table-body")) loadPortfolio();
                 if (document.getElementById("watchlist-table-body")) loadWatchlist();
                 if (document.getElementById("planner-portfolio-sync-banner")) checkPlannerPortfolioSync();
+                if (document.getElementById("compare-table-body")) {
+                    const input = document.getElementById("compare-input");
+                    if (input && input.value.trim() && typeof loadComparison === "function") {
+                        loadComparison(input.value.trim());
+                    }
+                }
                 if (typeof currentTicker !== "undefined") {
                     fetchAnalysisData(currentTicker);
                 }
@@ -3329,6 +3385,17 @@ function initSupabaseAuth() {
         if (document.getElementById("portfolio-table-body")) loadPortfolio();
         if (document.getElementById("watchlist-table-body")) loadWatchlist();
         if (document.getElementById("planner-portfolio-sync-banner")) checkPlannerPortfolioSync();
+        if (document.getElementById("compare-table-body")) {
+            const showdowns = document.getElementById("compare-showdowns");
+            const loading = document.getElementById("compare-loading");
+            const content = document.getElementById("compare-content");
+            if (showdowns) showdowns.classList.remove("hidden");
+            if (loading) loading.classList.add("hidden");
+            if (content) content.classList.add("hidden");
+            const input = document.getElementById("compare-input");
+            if (input) input.value = "";
+            try { window.history.pushState({}, '', '/compare'); } catch (e) {}
+        }
         if (typeof currentTicker !== "undefined") {
             fetchAnalysisData(currentTicker);
         }
