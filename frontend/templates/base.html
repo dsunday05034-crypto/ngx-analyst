@@ -33,6 +33,9 @@
     <script src="https://unpkg.com/htmx.org@1.9.12"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Cloudflare Turnstile Bot Protection -->
+    <meta name="cf-turnstile-sitekey" content="{{ turnstile_site_key | default('0x4AAAAAAFOQdTKRfgecCPmA') }}">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -355,6 +358,9 @@
                     </div>
                 </div>
 
+                <!-- Cloudflare Turnstile Bot Protection Widget -->
+                <div id="auth-turnstile-container" class="my-2.5 flex justify-center min-h-[65px]"></div>
+
                 <div id="auth-status-msg" class="text-xs py-2 px-3 rounded-lg hidden"></div>
 
                 <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2">
@@ -419,6 +425,10 @@
                         <input type="email" id="alert-email-input" required placeholder="e.g. daniel@gmail.com" 
                             class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                     </div>
+
+                    <!-- Cloudflare Turnstile Bot Protection Widget -->
+                    <div id="email-turnstile-container" class="my-2.5 flex justify-center min-h-[65px]"></div>
+
                     <div class="flex flex-col sm:flex-row gap-2">
                         <button type="submit" id="subscribe-email-btn" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5">
                             <span>✓</span> Subscribe
@@ -611,7 +621,7 @@
         </div>
     </div>
 
-    <script src="/static/js/app.js?v=20261005_v1"></script>
+    <script src="/static/js/app.js?v=20261005_v2"></script>
     <script>
         // Responsive Mobile Drawer Toggle
         const mobileMenuBtn = document.getElementById("mobile-menu-btn");

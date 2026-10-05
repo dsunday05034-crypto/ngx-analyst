@@ -24,3 +24,7 @@ services:
         value: alerts@danielsunday.name.ng
       - key: CRON_SECRET
         sync: false
+      - key: TURNSTILE_SITE_KEY
+        value: 0x4AAAAAAFOQdTKRfgecCPmA
+      - key: TURNSTILE_SECRET_KEY
+        value: 0x4AAAAAAFOQdav5MYTU4JSXMejHxxQ2dOA

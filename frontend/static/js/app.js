@@ -90,6 +90,85 @@ window.openAuthModal = function(promptText = null, isSignup = false) {
     }
     modal.classList.remove("hidden");
     document.getElementById("auth-email-input")?.focus();
+    TurnstileManager.renderWidget("auth-turnstile-container");
+};
+
+// ==========================================
+// CLOUDFLARE TURNSTILE BOT PROTECTION MANAGER
+// ==========================================
+const TurnstileManager = {
+    get siteKey() {
+        return document.querySelector('meta[name="cf-turnstile-sitekey"]')?.getAttribute("content") || "0x4AAAAAAFOQdTKRfgecCPmA";
+    },
+    widgets: {},
+
+    renderWidget(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        if (this.widgets[containerId] !== undefined) {
+            return this.widgets[containerId];
+        }
+
+        const render = () => {
+            if (!window.turnstile) return;
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            try {
+                el.innerHTML = "";
+                const widgetId = window.turnstile.render(`#${containerId}`, {
+                    sitekey: this.siteKey,
+                    theme: "dark",
+                    size: "normal"
+                });
+                this.widgets[containerId] = widgetId;
+            } catch (e) {
+                console.warn(`Turnstile render on #${containerId}:`, e);
+            }
+        };
+
+        if (window.turnstile) {
+            render();
+        } else {
+            let retries = 0;
+            const interval = setInterval(() => {
+                retries++;
+                if (window.turnstile) {
+                    clearInterval(interval);
+                    render();
+                } else if (retries > 30) {
+                    clearInterval(interval);
+                }
+            }, 200);
+        }
+    },
+
+    getResponse(containerId) {
+        if (!window.turnstile) return null;
+        const widgetId = this.widgets[containerId];
+        if (widgetId !== undefined) {
+            try {
+                return window.turnstile.getResponse(widgetId);
+            } catch (e) {
+                return null;
+            }
+        }
+        try {
+            return window.turnstile.getResponse();
+        } catch (e) {
+            return null;
+        }
+    },
+
+    reset(containerId) {
+        if (!window.turnstile) return;
+        const widgetId = this.widgets[containerId];
+        if (widgetId !== undefined) {
+            try {
+                window.turnstile.reset(widgetId);
+            } catch (e) {}
+        }
+    }
 };
 
 function initApp() {
@@ -2228,6 +2307,7 @@ function initEmailAlertsModal() {
     if (openBtn && modal) {
         openBtn.addEventListener("click", () => {
             modal.classList.remove("hidden");
+            TurnstileManager.renderWidget("email-turnstile-container");
             if (statusMsg) statusMsg.classList.add("hidden");
             if (emailInput) {
                 if (!emailInput.value && window.currentUser && window.currentUser.email) {
@@ -2259,6 +2339,8 @@ function initEmailAlertsModal() {
             const email = emailInput.value.trim();
             if (!email) return;
 
+            const turnstile_token = TurnstileManager.getResponse("email-turnstile-container");
+
             statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-800 block";
             statusMsg.textContent = "Subscribing to daily AI digest...";
 
@@ -2266,7 +2348,7 @@ function initEmailAlertsModal() {
                 const res = await fetch("/api/email/subscribe", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email })
+                    body: JSON.stringify({ email, turnstile_token })
                 });
                 const data = await res.json();
                 if (res.ok) {
@@ -2281,6 +2363,8 @@ function initEmailAlertsModal() {
             } catch (err) {
                 statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-red-950/80 text-red-400 border border-red-800 block";
                 statusMsg.textContent = "Network error. Please try again.";
+            } finally {
+                TurnstileManager.reset("email-turnstile-container");
             }
         });
     }
@@ -2295,6 +2379,8 @@ function initEmailAlertsModal() {
                 return;
             }
 
+            const turnstile_token = TurnstileManager.getResponse("email-turnstile-container");
+
             sendNowBtn.disabled = true;
             sendNowBtn.innerHTML = `<span>⏳</span> Generating...`;
             statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-purple-950/80 text-purple-300 border border-purple-800 block";
@@ -2304,7 +2390,7 @@ function initEmailAlertsModal() {
                 const res = await fetch("/api/email/send-brief", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email })
+                    body: JSON.stringify({ email, turnstile_token })
                 });
                 const data = await res.json();
                 if (res.ok) {
@@ -2399,6 +2485,7 @@ function initEmailAlertsModal() {
             } finally {
                 sendNowBtn.disabled = false;
                 sendNowBtn.innerHTML = `<span>🚀</span> Daily Digest`;
+                TurnstileManager.reset("email-turnstile-container");
             }
         });
     }
@@ -2419,11 +2506,13 @@ function initEmailAlertsModal() {
             statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-indigo-950/80 text-indigo-300 border border-indigo-800 block";
             statusMsg.textContent = "Screening 80+ NGX stocks for valuation, dividends & upside catalysts...";
 
+            const turnstile_token = TurnstileManager.getResponse("email-turnstile-container");
+
             try {
                 const res = await fetch("/api/email/send-opportunity-alert", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email })
+                    body: JSON.stringify({ email, turnstile_token })
                 });
                 const data = await res.json();
                 if (res.ok) {
@@ -2504,6 +2593,7 @@ function initEmailAlertsModal() {
             } finally {
                 sendRadarBtn.disabled = false;
                 sendRadarBtn.innerHTML = `<span>💎</span> Top Stock Picks`;
+                TurnstileManager.reset("email-turnstile-container");
             }
         });
     }
@@ -2817,6 +2907,7 @@ function initSupabaseAuth() {
         resetModalViews();
         setTab(false);
         modal?.classList.remove("hidden");
+        TurnstileManager.renderWidget("auth-turnstile-container");
         emailInput?.focus();
     });
 
@@ -2829,6 +2920,7 @@ function initSupabaseAuth() {
             statusMsg.classList.remove("hidden");
         }
         modal?.classList.remove("hidden");
+        TurnstileManager.renderWidget("auth-turnstile-container");
         emailInput?.focus();
     };
 
@@ -2976,15 +3068,21 @@ function initSupabaseAuth() {
         if (submitSpinner) submitSpinner.classList.remove("hidden");
         if (statusMsg) statusMsg.classList.add("hidden");
 
+        const turnstileToken = TurnstileManager.getResponse("auth-turnstile-container");
+
         try {
             if (isSignUp) {
+                const signUpOptions = {
+                    data: { full_name: fullName },
+                    emailRedirectTo: window.location.origin
+                };
+                if (turnstileToken) {
+                    signUpOptions.captchaToken = turnstileToken;
+                }
                 const { data, error } = await supabaseClient.auth.signUp({
                     email,
                     password,
-                    options: {
-                        data: { full_name: fullName },
-                        emailRedirectTo: window.location.origin
-                    }
+                    options: signUpOptions
                 });
                 if (error) throw error;
 
@@ -3003,9 +3101,14 @@ function initSupabaseAuth() {
                     if (confScreen) confScreen.classList.remove("hidden");
                 }
             } else {
+                const signInOptions = {};
+                if (turnstileToken) {
+                    signInOptions.captchaToken = turnstileToken;
+                }
                 const { data, error } = await supabaseClient.auth.signInWithPassword({
                     email,
-                    password
+                    password,
+                    options: Object.keys(signInOptions).length ? signInOptions : undefined
                 });
                 if (error) throw error;
                 if (data.session) {
@@ -3022,6 +3125,7 @@ function initSupabaseAuth() {
         } finally {
             if (submitBtn) submitBtn.disabled = false;
             if (submitSpinner) submitSpinner.classList.add("hidden");
+            TurnstileManager.reset("auth-turnstile-container");
         }
     });
 

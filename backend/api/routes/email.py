@@ -5,6 +5,7 @@ from datetime import datetime
 from ...models.supabase_db import supabase_db
 from ...services.email_notifier import email_notifier
 from ...services.opportunity_scanner import opportunity_scanner
+from ...services.turnstile import verify_turnstile_token
 from ...config import settings
 from ..auth import get_current_user_optional
 import re
@@ -14,20 +15,41 @@ router = APIRouter()
 def validate_email_format(email: str) -> bool:
     return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email.strip()))
 
+def get_client_ip(request: Request) -> Optional[str]:
+    cf_ip = request.headers.get("cf-connecting-ip")
+    if cf_ip:
+        return cf_ip.strip()
+    x_forwarded = request.headers.get("x-forwarded-for")
+    if x_forwarded:
+        return x_forwarded.split(",")[0].strip()
+    return request.client.host if request.client else None
+
 class SubscribePayload(BaseModel):
     email: str = Field(..., example="investor@gmail.com")
     frequency: Optional[str] = Field(default="daily", example="daily")
+    turnstile_token: Optional[str] = Field(default=None, description="Cloudflare Turnstile verification response token")
 
 class SendBriefPayload(BaseModel):
     email: str = Field(..., example="investor@gmail.com")
+    turnstile_token: Optional[str] = Field(default=None, description="Cloudflare Turnstile verification response token")
 
 class OpportunityAlertPayload(BaseModel):
     email: str = Field(..., example="investor@gmail.com")
+    turnstile_token: Optional[str] = Field(default=None, description="Cloudflare Turnstile verification response token")
 
 @router.post("/subscribe")
 async def subscribe_user(request: Request, payload: SubscribePayload) -> Dict[str, Any]:
     if not validate_email_format(payload.email):
         raise HTTPException(status_code=400, detail="Invalid email format")
+
+    # Cloudflare Turnstile Bot Verification
+    is_human = await verify_turnstile_token(payload.turnstile_token, remote_ip=get_client_ip(request))
+    if not is_human:
+        raise HTTPException(
+            status_code=403,
+            detail="Cloudflare bot verification failed. Please complete the verification challenge."
+        )
+
     user = await get_current_user_optional(request)
     user_id = user["id"] if user else None
 
@@ -48,6 +70,15 @@ async def get_subscribers_list() -> Dict[str, Any]:
 async def send_brief(request: Request, payload: SendBriefPayload) -> Dict[str, Any]:
     if not validate_email_format(payload.email):
         raise HTTPException(status_code=400, detail="Invalid email format")
+
+    # Cloudflare Turnstile Bot Verification
+    is_human = await verify_turnstile_token(payload.turnstile_token, remote_ip=get_client_ip(request))
+    if not is_human:
+        raise HTTPException(
+            status_code=403,
+            detail="Cloudflare bot verification failed. Please complete the verification challenge."
+        )
+
     user = await get_current_user_optional(request)
     user_id = user["id"] if user else None
 
@@ -66,6 +97,15 @@ async def send_opportunity_alert(request: Request, payload: OpportunityAlertPayl
     """Scan the market and email trending/breakout opportunities to the specified user email via Resend."""
     if not validate_email_format(payload.email):
         raise HTTPException(status_code=400, detail="Invalid email format")
+
+    # Cloudflare Turnstile Bot Verification
+    is_human = await verify_turnstile_token(payload.turnstile_token, remote_ip=get_client_ip(request))
+    if not is_human:
+        raise HTTPException(
+            status_code=403,
+            detail="Cloudflare bot verification failed. Please complete the verification challenge."
+        )
+
     user = await get_current_user_optional(request)
     user_id = user["id"] if user else None
 

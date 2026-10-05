@@ -19,6 +19,10 @@ class Settings:
     # Security & Tokens
     SECRET_KEY: str = os.getenv("SECRET_KEY", "ngx-analyst-secure-token-secret-2026")
     
+    # Cloudflare Turnstile Bot Protection
+    TURNSTILE_SITE_KEY: str = os.getenv("TURNSTILE_SITE_KEY", "0x4AAAAAAFOQdTKRfgecCPmA")
+    TURNSTILE_SECRET_KEY: str = os.getenv("TURNSTILE_SECRET_KEY", "0x4AAAAAAFOQdav5MYTU4JSXMejHxxQ2dOA")
+    
     # Autonomous Cron Secret
     CRON_SECRET: str = os.getenv("CRON_SECRET", "")
 
