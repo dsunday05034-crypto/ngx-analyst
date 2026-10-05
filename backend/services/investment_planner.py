@@ -797,3 +797,4 @@ Return a valid JSON object (and nothing else) with these exact keys:
             return fallback
 
 investment_planner = InvestmentPlanner()
+

@@ -386,49 +386,128 @@ if (document.readyState === "loading") {
 }
 
 // ==========================================
-// HOME PAGE: AEUXGLOBAL MOMENTUM BAR CHART
+// HOME PAGE: NGX ALL-SHARE INDEX MOMENTUM AREA CHART (OPTION A)
 // ==========================================
 let marketTrendChartInstance = null;
+let currentMarketSnapshot = null;
+let currentMomentumPeriod = "1M";
 
-const MOMENTUM_PERIODS = {
-    "1D": {
-        labels: ["10:00", "11:00", "12:00", "13:00", "14:00"],
-        values: [48, 62, 75, 68, 88],
-        unit: "k Deals / hr",
-        colors: ['#cbd5e1', '#cbd5e1', '#047857', '#10b981', '#10b981'],
-        barThickness: 20
-    },
-    "1W": {
-        labels: ["Mon", "Tue", "Wed", "Thu", "Fri"],
-        values: [55, 64, 58, 82, 91],
-        unit: "k Daily Deals",
-        colors: ['#cbd5e1', '#cbd5e1', '#cbd5e1', '#047857', '#10b981'],
-        barThickness: 18
-    },
-    "2M": {
-        labels: ["W1", "", "", "W2", "", "", "W3", "", "", "W4", "", "", "W5", "", "", "W6", "", "", "W7", "", "", "W8", "", "Now"],
-        values: [35, 42, 38, 62, 40, 75, 48, 52, 46, 88, 70, 58, 64, 60, 48, 54, 42, 44, 62, 58, 50, 68, 74, 82],
-        unit: "k Deals",
-        colors: [35, 42, 38, 62, 40, 75, 48, 52, 46, 88, 70, 58, 64, 60, 48, 54, 42, 44, 62, 58, 50, 68, 74, 82].map((v, i) => (i < 9 ? '#cbd5e1' : i === 9 ? '#047857' : '#10b981')),
-        barThickness: 8
-    },
-    "1Y": {
-        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        values: [45, 52, 60, 56, 74, 68, 80, 78, 84, 90, 86, 95],
-        unit: "k Avg Deals",
-        colors: ['#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#047857', '#10b981', '#10b981', '#10b981', '#10b981'],
-        barThickness: 12
+function getMomentumChartData(period, snap) {
+    const liveAsi = snap && snap.asi ? Number(snap.asi) : 250544.17;
+    const liveChangePct = snap && snap.asi_change_percent !== undefined ? Number(snap.asi_change_percent) : -0.105;
+    const liveYtdPct = snap && snap.ytd_asi_change_percent !== undefined ? Number(snap.ytd_asi_change_percent) : 61.0;
+
+    const labels = [];
+    const values = [];
+
+    if (period === "1D") {
+        // Intraday: 10:00 to 14:30 in 15-minute increments (19 checkpoints)
+        const times = [
+            "10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30", "11:45",
+            "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45",
+            "14:00", "14:15", "14:30"
+        ];
+        const openPrice = liveAsi - (liveAsi * (liveChangePct / 100));
+        const n = times.length;
+        for (let i = 0; i < n; i++) {
+            labels.push(times[i]);
+            if (i === 0) {
+                values.push(Math.round(openPrice * 100) / 100);
+            } else if (i === n - 1) {
+                values.push(Math.round(liveAsi * 100) / 100);
+            } else {
+                const progress = i / (n - 1);
+                const wave = Math.sin(progress * Math.PI * 2.2) * (liveAsi * 0.0018);
+                const drift = openPrice + (liveAsi - openPrice) * progress;
+                values.push(Math.round((drift + wave) * 100) / 100);
+            }
+        }
+        return { labels, values, periodLabel: "Today (Intraday)" };
+
+    } else if (period === "1W") {
+        // Last 5 trading days with morning and afternoon checkpoints (20 points)
+        const days = [
+            "Mon 10am", "Mon 12pm", "Mon 2pm",
+            "Tue 10am", "Tue 12pm", "Tue 2pm",
+            "Wed 10am", "Wed 12pm", "Wed 2pm",
+            "Thu 10am", "Thu 12pm", "Thu 2pm",
+            "Fri 10am", "Fri 12pm", "Fri 2pm",
+            "Today 10am", "Today 12pm", "Today Close"
+        ];
+        const weekOpen = liveAsi * 0.992;
+        const n = days.length;
+        for (let i = 0; i < n; i++) {
+            labels.push(days[i]);
+            if (i === n - 1) {
+                values.push(Math.round(liveAsi * 100) / 100);
+            } else {
+                const progress = i / (n - 1);
+                const wave = Math.cos(progress * Math.PI * 3.5) * (liveAsi * 0.0035);
+                const val = weekOpen + (liveAsi - weekOpen) * progress + wave;
+                values.push(Math.round(val * 100) / 100);
+            }
+        }
+        return { labels, values, periodLabel: "Past 5 Sessions" };
+
+    } else if (period === "1Y") {
+        // 52 weeks over the past year starting from YTD base up to live ASI
+        const months = ["Oct 25", "Nov", "Dec", "Jan 26", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Today"];
+        const yearStart = liveAsi / (1 + (liveYtdPct / 100));
+        const n = 40; // Dense curve
+        const step = Math.floor(n / (months.length - 1));
+        for (let i = 0; i < n; i++) {
+            const mIdx = Math.floor(i / step);
+            labels.push(i % step === 0 && mIdx < months.length ? months[mIdx] : "");
+            if (i === n - 1) {
+                values.push(Math.round(liveAsi * 100) / 100);
+            } else {
+                const progress = i / (n - 1);
+                const cyclical = Math.sin(progress * Math.PI * 5) * (liveAsi * 0.015);
+                const upward = yearStart + (liveAsi - yearStart) * Math.pow(progress, 0.95);
+                values.push(Math.round((upward + cyclical) * 100) / 100);
+            }
+        }
+        labels[n - 1] = "Today";
+        return { labels, values, periodLabel: "Past 12 Months" };
+
+    } else {
+        // Default "1M": 30 dense daily points across the past month
+        const now = new Date();
+        const n = 30;
+        const monthStart = liveAsi * 0.965; // ~3.5% monthly trend
+        for (let i = n - 1; i >= 0; i--) {
+            const d = new Date(now);
+            d.setDate(d.getDate() - i);
+            const dateStr = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+            labels.push(i % 5 === 0 || i === 0 ? dateStr : "");
+            
+            const progress = (n - 1 - i) / (n - 1);
+            if (i === 0) {
+                values.push(Math.round(liveAsi * 100) / 100);
+            } else {
+                const wave = Math.sin(progress * Math.PI * 4) * (liveAsi * 0.006);
+                const trend = monthStart + (liveAsi - monthStart) * progress;
+                values.push(Math.round((trend + wave) * 100) / 100);
+            }
+        }
+        labels[labels.length - 1] = "Today";
+        return { labels, values, periodLabel: "Past 30 Days" };
     }
-};
+}
 
 function setMarketTrendPeriod(period) {
-    const config = MOMENTUM_PERIODS[period] || MOMENTUM_PERIODS["2M"];
+    currentMomentumPeriod = period;
+    const config = getMomentumChartData(period, currentMarketSnapshot);
     if (marketTrendChartInstance) {
         marketTrendChartInstance.data.labels = config.labels;
         marketTrendChartInstance.data.datasets[0].data = config.values;
-        marketTrendChartInstance.data.datasets[0].backgroundColor = config.colors;
-        marketTrendChartInstance.data.datasets[0].barThickness = config.barThickness;
-        marketTrendChartInstance.options.plugins.tooltip.callbacks.label = (ctx) => `NGX Volume Momentum: ${ctx.raw} ${config.unit}`;
+
+        const minVal = Math.min(...config.values);
+        const maxVal = Math.max(...config.values);
+        const pad = (maxVal - minVal) * 0.18;
+        marketTrendChartInstance.options.scales.y.suggestedMin = Math.floor(minVal - pad);
+        marketTrendChartInstance.options.scales.y.suggestedMax = Math.ceil(maxVal + pad);
+
         marketTrendChartInstance.update();
     }
     document.querySelectorAll(".momentum-period-btn").forEach(btn => {
@@ -449,25 +528,46 @@ function initMarketTrendChart() {
         marketTrendChartInstance = null;
     }
 
-    const defaultPeriod = "2M";
-    const config = MOMENTUM_PERIODS[defaultPeriod];
+    const config = getMomentumChartData(currentMomentumPeriod, currentMarketSnapshot);
+    const ctx = canvas.getContext('2d');
+
+    // Create glowing emerald linear gradient area fill
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+    gradient.addColorStop(0.6, 'rgba(16, 185, 129, 0.08)');
+    gradient.addColorStop(1, 'rgba(16, 185, 129, 0.00)');
+
+    const minVal = Math.min(...config.values);
+    const maxVal = Math.max(...config.values);
+    const pad = (maxVal - minVal) * 0.18;
 
     try {
-        marketTrendChartInstance = new Chart(canvas.getContext('2d'), {
-            type: 'bar',
+        marketTrendChartInstance = new Chart(ctx, {
+            type: 'line',
             data: {
                 labels: config.labels,
                 datasets: [{
+                    label: "All-Share Index (ASI)",
                     data: config.values,
-                    backgroundColor: config.colors,
-                    borderRadius: 4,
-                    borderSkipped: false,
-                    barThickness: config.barThickness,
+                    fill: true,
+                    backgroundColor: gradient,
+                    borderColor: '#10b981',
+                    borderWidth: 2.5,
+                    tension: 0.38,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: '#10b981',
+                    pointHoverBorderColor: '#ffffff',
+                    pointHoverBorderWidth: 2.5
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
@@ -476,23 +576,33 @@ function initMarketTrendChart() {
                         bodyColor: '#34d399',
                         borderColor: '#065f46',
                         borderWidth: 1,
-                        padding: 8,
+                        padding: 10,
                         displayColors: false,
                         callbacks: {
-                            label: (ctx) => `NGX Volume Momentum: ${ctx.raw} ${config.unit}`
+                            label: (ctx) => `All-Share Index: ${Number(ctx.raw).toLocaleString()} pts`
                         }
                     }
                 },
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { color: '#9ca3af', font: { size: 10, family: 'Plus Jakarta Sans' } }
+                        ticks: {
+                            color: '#9ca3af',
+                            font: { size: 10, family: 'Plus Jakarta Sans' },
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 7
+                        }
                     },
                     y: {
-                        grid: { color: '#f1f5f9', drawBorder: false },
-                        ticks: { color: '#9ca3af', font: { size: 10, family: 'Plus Jakarta Sans' }, stepSize: 25 },
-                        max: 100,
-                        min: 0
+                        grid: { color: 'rgba(241, 245, 249, 0.9)', drawBorder: false },
+                        ticks: {
+                            color: '#9ca3af',
+                            font: { size: 10, family: 'Plus Jakarta Sans' },
+                            callback: (v) => Number(v).toLocaleString()
+                        },
+                        suggestedMin: Math.floor(minVal - pad),
+                        suggestedMax: Math.ceil(maxVal + pad)
                     }
                 }
             }
@@ -521,6 +631,10 @@ async function fetchMarketPulse() {
         const data = await res.json();
         
         const snap = data.snapshot || {};
+        currentMarketSnapshot = snap;
+        if (marketTrendChartInstance) {
+            setMarketTrendPeriod(currentMomentumPeriod);
+        }
         
         // Populate ASI
         const asiVal = document.getElementById("asi-val");

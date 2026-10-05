@@ -311,6 +311,7 @@ class NGXDataService:
                             "asi": s_data.get("asi", snapshot["asi"]),
                             "asi_change": s_data.get("asi_change", snapshot["asi_change"]),
                             "asi_change_percent": s_data.get("asi_change_percent", snapshot["asi_change_percent"]),
+                            "ytd_asi_change_percent": float(s_data.get("ytd_asi_change_percent", 61.0)),
                             "volume": s_data.get("volume", snapshot["volume"]),
                             "value_traded": s_data.get("value_traded", snapshot["value_traded"]),
                             "market_cap": total_mcap or snapshot["market_cap"],

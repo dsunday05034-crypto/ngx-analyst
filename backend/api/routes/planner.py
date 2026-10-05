@@ -83,3 +83,4 @@ async def generate_allocation(request: Request, payload: AllocationRequest) -> D
     except Exception as e:
         logger.error(f"Error in investment planner route: {e}")
         raise HTTPException(status_code=500, detail="Failed to calculate investment allocation")
+
