@@ -1749,6 +1749,10 @@ async function loadPortfolio() {
                     </td>
                 </tr>
             `;
+            const aiBrief = document.getElementById("ai-brief-container");
+            if (aiBrief) {
+                aiBrief.innerHTML = '<p class="text-gray-400 text-sm">Sign in to run an AI health diagnosis on your portfolio.</p>';
+            }
             return;
         }
 
@@ -3253,17 +3257,34 @@ function initSupabaseAuth() {
             if (mobileDrawer) mobileDrawer.classList.add("hidden");
         }
         
-        // 1. Immediately update UI & wipe local session
+        // 1. Immediately update UI & wipe local session and tokens
         document.cookie = "sb-access-token=; path=/; max-age=0; SameSite=Lax";
         window.currentUser = null;
         window.currentUserToken = null;
         lastAuthUserId = null;
+
+        // Wipe Supabase tokens from localStorage immediately so getStoredToken() cannot revive session
+        try {
+            if (typeof window !== "undefined" && window.localStorage) {
+                const ls = window.localStorage;
+                const toRemove = [];
+                for (let i = 0; i < ls.length; i++) {
+                    const key = ls.key(i);
+                    if (key && (key.startsWith("sb-") || key.includes("supabase"))) {
+                        toRemove.push(key);
+                    }
+                }
+                toRemove.forEach(k => ls.removeItem(k));
+            }
+        } catch (e) {}
+
         updateAuthBadgeUI(false);
         showGlobalToast("Logged out successfully.");
 
-        // 2. Refresh tables / analysis view immediately
+        // 2. Refresh tables / analysis view immediately with signed-out state
         if (document.getElementById("portfolio-table-body")) loadPortfolio();
         if (document.getElementById("watchlist-table-body")) loadWatchlist();
+        if (document.getElementById("planner-portfolio-sync-banner")) checkPlannerPortfolioSync();
         if (typeof currentTicker !== "undefined") {
             fetchAnalysisData(currentTicker);
         }
