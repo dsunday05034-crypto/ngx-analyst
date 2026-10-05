@@ -95,25 +95,6 @@
                     </span>
                 </div>
 
-                <!-- Quick Search Input (Sidebar) -->
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </div>
-                    <input id="search" name="q" type="search" placeholder="Search stocks..." autocomplete="off"
-                        class="w-full pl-9 pr-10 py-2 bg-[#121c16] border border-emerald-950/80 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
-                        hx-get="/api/stocks/search"
-                        hx-trigger="keyup changed delay:400ms, search"
-                        hx-target="#search-results">
-                    <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
-                        <kbd class="text-[10px] font-mono text-gray-500 bg-[#16241c] border border-emerald-950/80 px-1.5 py-0.5 rounded">⌘K</kbd>
-                    </div>
-                    <div id="search-results" class="absolute z-40 w-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden hidden text-left">
-                        <!-- Injected search results -->
-                    </div>
-                </div>
 
                 <!-- Navigation List: Section NAVIGATION -->
                 <div class="space-y-1">
@@ -621,7 +602,7 @@
         </div>
     </div>
 
-    <script src="/static/js/app.js?v=20261005_v4"></script>
+    <script src="/static/js/app.js?v=20261005_v5"></script>
     <script>
         // Responsive Mobile Drawer Toggle
         const mobileMenuBtn = document.getElementById("mobile-menu-btn");
