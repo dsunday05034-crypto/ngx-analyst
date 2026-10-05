@@ -3,10 +3,14 @@ import json
 import re
 import logging
 import asyncio
+import time
 from typing import Dict, Any, Optional
 from ..config import settings
 
 logger = logging.getLogger(__name__)
+
+# Cache AI analysis responses for 5 minutes (300s) to eliminate repeated expensive Gemini calls
+_AI_ANALYSIS_CACHE: Dict[str, tuple[Dict[str, Any], float]] = {}
 
 class AIAnalyst:
     def __init__(self):
@@ -32,6 +36,13 @@ class AIAnalyst:
         fundamental_analysis: Dict[str, Any],
         company_info: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
+        cache_key = ticker.strip().upper()
+        now = time.time()
+        if cache_key in _AI_ANALYSIS_CACHE:
+            cached_data, cached_time = _AI_ANALYSIS_CACHE[cache_key]
+            if now - cached_time < 300:
+                return cached_data
+
         if not self.model:
             return self._get_mock_analysis(ticker, price_data, technical_analysis, fundamental_analysis)
             
@@ -110,6 +121,7 @@ Do not include markdown codeblocks or text outside the JSON object.
                 raw_text = re.sub(r"\s*```$", "", raw_text)
             
             parsed = json.loads(raw_text)
+            _AI_ANALYSIS_CACHE[cache_key] = (parsed, now)
             return parsed
             
         except Exception as e:

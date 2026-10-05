@@ -21,13 +21,16 @@ TICKER_ALIASES = {
     "BUA": "BUACEMENT",
 }
 
+# Shared module-level in-memory cache with TTL to eliminate redundant external API hits
+_GLOBAL_COMPANY_CACHE: Dict[str, tuple[Dict[str, Any], float]] = {}
+_GLOBAL_CHART_CACHE: Dict[str, tuple[pd.DataFrame, float]] = {}
+
 class NGXDataService:
     def __init__(self, api_key: str = "", use_mock_data: bool = False):
         self.api_key = api_key or settings.NGN_MARKET_API_KEY
         self.use_mock_data = use_mock_data
         self.base_url = settings.NGN_MARKET_BASE_URL
         self.headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
-        self._company_cache: Dict[str, Any] = {}
         
         self.mock_stocks = {
             "MTNN": {"name": "MTN Nigeria Communications Plc", "sector": "ICT", "price": 863.00, "change": 1.2, "market_cap": 18119168368889, "high_52wk": 915.0, "low_52wk": 422.0},
@@ -53,8 +56,8 @@ class NGXDataService:
             
         resolved = self._resolve_ticker(ticker)
         now = time.time()
-        if hasattr(self, "_company_cache") and resolved in self._company_cache:
-            cached_data, cached_time = self._company_cache[resolved]
+        if resolved in _GLOBAL_COMPANY_CACHE:
+            cached_data, cached_time = _GLOBAL_COMPANY_CACHE[resolved]
             if now - cached_time < 60:
                 return cached_data
 
@@ -81,9 +84,7 @@ class NGXDataService:
                             matched = companies[0]
 
                         if matched:
-                            if not hasattr(self, "_company_cache"):
-                                self._company_cache = {}
-                            self._company_cache[resolved] = (matched, now)
+                            _GLOBAL_COMPANY_CACHE[resolved] = (matched, now)
                             return matched
         except Exception as e:
             logger.warning(f"Failed to fetch {ticker} from NGN Market API: {e}")
@@ -201,6 +202,11 @@ class NGXDataService:
 
     async def get_historical_data(self, ticker: str, period_days: int = 200, base_price: Optional[float] = None) -> pd.DataFrame:
         resolved = self._resolve_ticker(ticker)
+        now = time.time()
+        if resolved in _GLOBAL_CHART_CACHE:
+            cached_df, cached_time = _GLOBAL_CHART_CACHE[resolved]
+            if now - cached_time < 120:
+                return cached_df.tail(period_days)
         
         # 1. Attempt to fetch real OHLCV chart from NGN Market API
         if not self.use_mock_data and self.api_key:
@@ -230,6 +236,7 @@ class NGXDataService:
                                 df = pd.DataFrame(records).sort_values("date")
                                 df.set_index("date", inplace=True)
                                 df.attrs["is_simulated"] = False
+                                _GLOBAL_CHART_CACHE[resolved] = (df, now)
                                 return df.tail(period_days)
             except Exception as e:
                 logger.info(f"API chart fetch for {resolved} skipped ({e}). Using deterministic anchor.")

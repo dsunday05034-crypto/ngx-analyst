@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from datetime import datetime
 import json
 import logging
+import asyncio
 from ...models.supabase_db import supabase_db
 from ...services.ngx_data import NGXDataService
 from ...services.ai_analyst import AIAnalyst
@@ -50,6 +51,24 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
     total_cost = 0.0
     total_value = 0.0
 
+    # High-Performance Concurrency: Pre-fetch all tickers' quotes and profiles in parallel
+    tickers = [t for t, lots in grouped.items() if sum(float(l.get("shares") or 0.0) for l in lots) > 0]
+    
+    async def _fetch_single_holding_meta(t: str):
+        try:
+            p_task = data_service.get_stock_price(t)
+            c_task = data_service.get_company_info(t)
+            price_res, info_res = await asyncio.gather(p_task, c_task, return_exceptions=True)
+            p_val = price_res if isinstance(price_res, dict) else None
+            c_val = info_res if isinstance(info_res, dict) else {}
+            return t, p_val, c_val
+        except Exception as err:
+            logger.warning(f"Error fetching holding meta for {t}: {err}")
+            return t, None, {}
+
+    holding_metas = await asyncio.gather(*(_fetch_single_holding_meta(t) for t in tickers))
+    meta_cache = {t: (p, c) for t, p, c in holding_metas}
+
     for ticker, lots in grouped.items():
         total_shares = sum(float(l.get("shares") or 0.0) for l in lots)
         if total_shares <= 0:
@@ -59,8 +78,9 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
         weighted_avg_price = (company_cost / total_shares) if total_shares > 0 else 0.0
         total_cost += company_cost
 
-        # Fetch live price
-        live_info = await data_service.get_stock_price(ticker)
+        # Retrieve pre-fetched live price & company metadata (0ms latency)
+        live_info, comp_info = meta_cache.get(ticker, (None, {}))
+        comp_info = comp_info or {}
         current_price = float(live_info["price"]) if live_info and live_info.get("price") else weighted_avg_price
         day_change = float(live_info.get("change", 0.0)) if live_info else 0.0
 
@@ -70,7 +90,6 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
         pnl_pct = (pnl / company_cost * 100.0) if company_cost > 0 else 0.0
 
         # Determine holding investment horizon & strategy
-        comp_info = await data_service.get_company_info(ticker) or {}
         div_y = float(comp_info.get("dividend_yield", 0.0) or 0.0)
         pe_v = float(comp_info.get("pe_ratio", 0.0) or 0.0)
         eps_v = float(comp_info.get("eps", 0.0) or 0.0)

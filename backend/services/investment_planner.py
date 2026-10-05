@@ -29,8 +29,12 @@ class InvestmentPlanner:
             return self._price_cache[ticker]
 
         try:
-            info = await self.data_service.get_company_info(ticker)
-            price_res = await self.data_service.get_stock_price(ticker)
+            info, price_res = await asyncio.gather(
+                self.data_service.get_company_info(ticker),
+                self.data_service.get_stock_price(ticker)
+            )
+            info = info or {}
+            price_res = price_res or {}
             
             price = float(price_res.get("price") or info.get("price") or 100.0)
             change = float(price_res.get("change") or 0.0)
@@ -191,12 +195,17 @@ class InvestmentPlanner:
         total_spent = 0.0
         weighted_yield_sum = 0.0
 
+        # Parallelize fetching of candidate stock data
+        tickers = [item["ticker"] for item in candidates]
+        stock_data_list = await asyncio.gather(*(self._get_live_stock_data(t) for t in tickers))
+        stock_data_map = dict(zip(tickers, stock_data_list))
+
         for item in candidates:
             ticker = item["ticker"]
             target_pct = item["weight"]
             role = item["role"]
             
-            stock_data = await self._get_live_stock_data(ticker)
+            stock_data = stock_data_map.get(ticker) or await self._get_live_stock_data(ticker)
             price = max(stock_data["price"], 0.1)
             target_naira = amount * (target_pct / 100.0)
             
@@ -532,6 +541,11 @@ class InvestmentPlanner:
         total_spent = 0.0
         weighted_yield_sum = 0.0
 
+        # Parallelize fetching of all planned allocations
+        tickers = [item["ticker"] for item in planned_allocations]
+        stock_data_list = await asyncio.gather(*(self._get_live_stock_data(t) for t in tickers))
+        stock_data_map = dict(zip(tickers, stock_data_list))
+
         for item in planned_allocations:
             ticker = item["ticker"]
             target_pct = item["target_pct"]
@@ -539,7 +553,7 @@ class InvestmentPlanner:
             role = item["role"]
             eh = item["existing_h"]
 
-            stock_data = await self._get_live_stock_data(ticker)
+            stock_data = stock_data_map.get(ticker) or await self._get_live_stock_data(ticker)
             price = max(stock_data["price"], 0.1)
             target_naira = amount * (target_pct / 100.0)
 
