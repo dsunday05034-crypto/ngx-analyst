@@ -21,7 +21,7 @@ class Settings:
     
     # Cloudflare Turnstile Bot Protection
     TURNSTILE_SITE_KEY: str = os.getenv("TURNSTILE_SITE_KEY", "0x4AAAAAAFOQdTKRfgecCPmA")
-    TURNSTILE_SECRET_KEY: str = os.getenv("TURNSTILE_SECRET_KEY", "0x4AAAAAAFOQdav5MYTU4JSXMejHxxQ2dOA")
+    TURNSTILE_SECRET_KEY: str = os.getenv("TURNSTILE_SECRET_KEY", "")
     
     # Autonomous Cron Secret
     CRON_SECRET: str = os.getenv("CRON_SECRET", "")

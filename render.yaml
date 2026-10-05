@@ -27,4 +27,4 @@ services:
       - key: TURNSTILE_SITE_KEY
         value: 0x4AAAAAAFOQdTKRfgecCPmA
       - key: TURNSTILE_SECRET_KEY
-        value: 0x4AAAAAAFOQdav5MYTU4JSXMejHxxQ2dOA
+        sync: false
