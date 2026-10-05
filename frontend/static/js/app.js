@@ -3000,6 +3000,8 @@ function initSupabaseAuth() {
         if (statusMsg) statusMsg.classList.add("hidden");
     }
 
+    const turnstileBox = document.getElementById("auth-turnstile-container");
+
     function setTab(signup) {
         resetModalViews();
         isSignUp = signup;
@@ -3009,12 +3011,17 @@ function initSupabaseAuth() {
             if (modalTitle) modalTitle.textContent = "Create an NGX Analyst Account";
             fullnameField?.classList.remove("hidden");
             if (submitLabel) submitLabel.textContent = "Create Account";
+            // Show and render CAPTCHA strictly for new account sign-up
+            if (turnstileBox) turnstileBox.classList.remove("hidden");
+            TurnstileManager.renderWidget("auth-turnstile-container");
         } else {
             tabSignin.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition-all";
             tabSignup.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-all";
             if (modalTitle) modalTitle.textContent = "Sign In to NGX Analyst";
             fullnameField?.classList.add("hidden");
             if (submitLabel) submitLabel.textContent = "Sign In";
+            // Hide CAPTCHA on sign in for fast, frictionless login
+            if (turnstileBox) turnstileBox.classList.add("hidden");
         }
     }
 
@@ -3025,7 +3032,6 @@ function initSupabaseAuth() {
         resetModalViews();
         setTab(false);
         modal?.classList.remove("hidden");
-        TurnstileManager.renderWidget("auth-turnstile-container");
         emailInput?.focus();
     });
 
@@ -3038,7 +3044,6 @@ function initSupabaseAuth() {
             statusMsg.classList.remove("hidden");
         }
         modal?.classList.remove("hidden");
-        TurnstileManager.renderWidget("auth-turnstile-container");
         emailInput?.focus();
     };
 
@@ -3191,13 +3196,23 @@ function initSupabaseAuth() {
 
         try {
             if (isSignUp) {
+                // Option B: Strictly require Cloudflare verification for new account registration
+                const turnstileToken = TurnstileManager.getResponse("auth-turnstile-container");
+                if (!turnstileToken) {
+                    if (submitBtn) submitBtn.disabled = false;
+                    if (submitSpinner) submitSpinner.classList.add("hidden");
+                    statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-amber-950/80 text-amber-300 border border-amber-800 block";
+                    statusMsg.textContent = "⚠️ Please complete the security verification below before creating your account.";
+                    statusMsg.classList.remove("hidden");
+                    TurnstileManager.renderWidget("auth-turnstile-container");
+                    return;
+                }
+
                 const signUpOptions = {
                     data: { full_name: fullName },
-                    emailRedirectTo: window.location.origin
+                    emailRedirectTo: window.location.origin,
+                    captchaToken: turnstileToken
                 };
-                if (turnstileToken) {
-                    signUpOptions.captchaToken = turnstileToken;
-                }
                 const { data, error } = await supabaseClient.auth.signUp({
                     email,
                     password,
@@ -3220,14 +3235,10 @@ function initSupabaseAuth() {
                     if (confScreen) confScreen.classList.remove("hidden");
                 }
             } else {
-                const signInOptions = {};
-                if (turnstileToken) {
-                    signInOptions.captchaToken = turnstileToken;
-                }
+                // Instant Sign In: zero CAPTCHA latency for legitimate members
                 const { data, error } = await supabaseClient.auth.signInWithPassword({
                     email,
-                    password,
-                    options: Object.keys(signInOptions).length ? signInOptions : undefined
+                    password
                 });
                 if (error) throw error;
                 if (data.session) {
