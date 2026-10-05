@@ -15,10 +15,10 @@ class AIAnalyst:
             try:
                 genai.configure(api_key=settings.GEMINI_API_KEY)
                 try:
-                    self.model = genai.GenerativeModel('gemini-3.8-flash')
+                    self.model = genai.GenerativeModel('gemini-2.5-flash')
                 except Exception:
                     try:
-                        self.model = genai.GenerativeModel('gemini-2.5-flash')
+                        self.model = genai.GenerativeModel('gemini-flash-latest')
                     except Exception:
                         self.model = genai.GenerativeModel('gemini-1.5-flash')
             except Exception as e:
