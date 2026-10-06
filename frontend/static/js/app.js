@@ -3148,6 +3148,8 @@ function initSupabaseAuth() {
         }
     });
 
+    let isVerifyingSignup = false;
+
     // Check for email verification redirect from URL hash
     function checkHashForAuthEvents() {
         const hash = window.location.hash;
@@ -3164,9 +3166,62 @@ function initSupabaseAuth() {
                 statusMsg.textContent = decodeURIComponent((errorDesc || "Verification failed").replace(/\+/g, " "));
             }
             window.history.replaceState(null, null, window.location.pathname);
-        } else if (hash.includes("type=signup") || hash.includes("access_token=")) {
+        } else if (hash.includes("type=signup") || hash.includes("type=email_change")) {
+            isVerifyingSignup = true;
+            let verifiedEmail = "";
+            try {
+                const params = new URLSearchParams(hash.substring(1));
+                const token = params.get("access_token");
+                if (token) {
+                    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                    verifiedEmail = payload.email || "";
+                }
+            } catch (e) {}
+
             window.history.replaceState(null, null, window.location.pathname);
-            showGlobalToast("🎉 Email verified successfully! You are now signed in.");
+
+            // Wipe automatic session so the user must sign in manually
+            try {
+                if (supabaseClient && supabaseClient.auth) {
+                    supabaseClient.auth.signOut().catch(() => {});
+                }
+                document.cookie = "sb-access-token=; path=/; max-age=0; SameSite=Lax";
+                window.currentUser = null;
+                window.currentUserToken = null;
+                if (typeof window.localStorage !== "undefined") {
+                    const ls = window.localStorage;
+                    const toRemove = [];
+                    for (let i = 0; i < ls.length; i++) {
+                        const key = ls.key(i);
+                        if (key && (key.startsWith("sb-") || key.includes("supabase"))) toRemove.push(key);
+                    }
+                    toRemove.forEach(k => ls.removeItem(k));
+                }
+            } catch (e) {}
+
+            updateAuthBadgeUI(false);
+
+            // Open the Sign In modal
+            modal?.classList.remove("hidden");
+            resetModalViews();
+            setTab(false); // Switch to Sign In tab
+
+            if (verifiedEmail && emailInput) {
+                emailInput.value = verifiedEmail;
+            }
+
+            if (statusMsg) {
+                statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-700 block mb-2";
+                statusMsg.textContent = "🎉 Email verified successfully! Please enter your password to sign in.";
+                statusMsg.classList.remove("hidden");
+            }
+
+            if (passwordInput) {
+                passwordInput.value = "";
+                setTimeout(() => passwordInput.focus(), 200);
+            }
+
+            showGlobalToast("Email verified! Please enter your password to sign in.");
         }
     }
     checkHashForAuthEvents();
@@ -3206,6 +3261,12 @@ function initSupabaseAuth() {
 
     // Listen to Supabase Auth State changes
     supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (isVerifyingSignup) {
+            if (event === "SIGNED_OUT") {
+                isVerifyingSignup = false;
+            }
+            return;
+        }
         const newUserId = session?.user?.id || null;
         if (session && session.user) {
             window.currentUser = session.user;
