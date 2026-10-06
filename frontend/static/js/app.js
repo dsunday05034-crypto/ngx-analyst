@@ -3724,8 +3724,39 @@ function initSupabaseAuth() {
     const resetMsg = document.getElementById("reset-password-msg");
     const resetSubmitBtn = document.getElementById("reset-password-submit-btn");
     const resetSpinner = document.getElementById("reset-password-spinner");
+    const toggleResetP1Btn = document.getElementById("toggle-reset-p1-btn");
+    const toggleResetP2Btn = document.getElementById("toggle-reset-p2-btn");
+    const resetP1Eye = document.getElementById("reset-p1-eye");
+    const resetP2Eye = document.getElementById("reset-p2-eye");
 
-    closeResetBtn?.addEventListener("click", () => resetModal?.classList.add("hidden"));
+    if (toggleResetP1Btn && resetNewPass) {
+        toggleResetP1Btn.addEventListener("click", () => {
+            const isPassword = resetNewPass.getAttribute("type") === "password";
+            resetNewPass.setAttribute("type", isPassword ? "text" : "password");
+            if (resetP1Eye) resetP1Eye.textContent = isPassword ? "🙈" : "👁️";
+        });
+    }
+
+    if (toggleResetP2Btn && resetConfirmPass) {
+        toggleResetP2Btn.addEventListener("click", () => {
+            const isPassword = resetConfirmPass.getAttribute("type") === "password";
+            resetConfirmPass.setAttribute("type", isPassword ? "text" : "password");
+            if (resetP2Eye) resetP2Eye.textContent = isPassword ? "🙈" : "👁️";
+        });
+    }
+
+    function resetPasswordFormViews() {
+        if (resetNewPass) resetNewPass.setAttribute("type", "password");
+        if (resetConfirmPass) resetConfirmPass.setAttribute("type", "password");
+        if (resetP1Eye) resetP1Eye.textContent = "👁️";
+        if (resetP2Eye) resetP2Eye.textContent = "👁️";
+        if (resetMsg) resetMsg.classList.add("hidden");
+    }
+
+    closeResetBtn?.addEventListener("click", () => {
+        resetModal?.classList.add("hidden");
+        resetPasswordFormViews();
+    });
 
     resetForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
