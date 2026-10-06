@@ -1757,6 +1757,13 @@ async function loadPortfolio() {
         const data = await res.json();
 
         const s = data.summary || {};
+        // If backend checked token and rejected it (user deleted/invalid), invalidate client session
+        if (s.is_authenticated === false && (window.currentUser || window.currentUserToken)) {
+            if (typeof window.handleLogout === "function") {
+                window.handleLogout("Account not found. Signed out.");
+                return;
+            }
+        }
         const isAuthenticated = !!(s.is_authenticated || window.currentUser || window.currentUserToken);
 
         document.getElementById("port-total-val").textContent = formatNaira(s.total_value || 0);
@@ -2255,6 +2262,13 @@ async function loadWatchlist() {
         if (!res.ok) throw new Error("Failed to load watchlist");
         const data = await res.json();
         const list = data.watchlist || [];
+        // If backend checked token and rejected it (user deleted/invalid), invalidate client session
+        if (data.is_authenticated === false && (window.currentUser || window.currentUserToken)) {
+            if (typeof window.handleLogout === "function") {
+                window.handleLogout("Account not found. Signed out.");
+                return;
+            }
+        }
         const isAuthenticated = !!(data.is_authenticated || window.currentUser || window.currentUserToken);
 
         if (countEl) countEl.textContent = list.length;
@@ -3202,6 +3216,16 @@ function initSupabaseAuth() {
             const alertEmail = document.getElementById("alert-email-input");
             if (alertEmail && !alertEmail.value) alertEmail.value = session.user.email;
 
+            // Live server validation: ensure user was not deleted or invalidated in Supabase
+            if (supabaseClient && supabaseClient.auth) {
+                supabaseClient.auth.getUser().then(({ data, error }) => {
+                    if (error || !data || !data.user) {
+                        console.warn("User account no longer exists in Supabase. Clearing stale session...");
+                        handleLogout("Account not found. Signed out.");
+                    }
+                }).catch(() => {});
+            }
+
             // Only refetch if auth state actually transitioned
             if (lastAuthUserId !== newUserId) {
                 lastAuthUserId = newUserId;
@@ -3349,7 +3373,7 @@ function initSupabaseAuth() {
     });
 
     // Instant, Optimistic Logout (0ms perceived delay)
-    async function handleLogout() {
+    async function handleLogout(toastMsg) {
         if (typeof window.closeMobileDrawer === "function") {
             window.closeMobileDrawer();
         } else {
@@ -3379,7 +3403,8 @@ function initSupabaseAuth() {
         } catch (e) {}
 
         updateAuthBadgeUI(false);
-        showGlobalToast("Logged out successfully.");
+        const msg = (typeof toastMsg === "string") ? toastMsg : "Logged out successfully.";
+        showGlobalToast(msg);
 
         // 2. Refresh tables / analysis view immediately with signed-out state
         if (document.getElementById("portfolio-table-body")) loadPortfolio();
@@ -3407,8 +3432,9 @@ function initSupabaseAuth() {
             console.warn("Supabase background signout note:", e);
         }
     }
-    logoutBtn?.addEventListener("click", handleLogout);
-    logoutMobileBtn?.addEventListener("click", handleLogout);
+    window.handleLogout = handleLogout;
+    logoutBtn?.addEventListener("click", () => handleLogout());
+    logoutMobileBtn?.addEventListener("click", () => handleLogout());
 }
 
 // ==========================================
