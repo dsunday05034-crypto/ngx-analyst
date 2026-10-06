@@ -3140,7 +3140,7 @@ function initSupabaseAuth() {
                 options: { emailRedirectTo: window.location.origin }
             });
             if (error) throw error;
-            confirmResendBtn.textContent = "✓ Verification email resent! Check your inbox.";
+            confirmResendBtn.textContent = "✓ Verification email resent! Check your inbox or Spam folder.";
         } catch (err) {
             confirmResendBtn.textContent = "Error: " + (err.message || "Failed to resend");
         } finally {
@@ -3173,11 +3173,11 @@ function initSupabaseAuth() {
             });
             if (error) throw error;
             if (statusMsg) {
-                statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-700 block mb-2";
-                statusMsg.textContent = `📧 Password reset link sent to ${email}! Please check your email inbox.`;
+                statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-700 block mb-2 leading-relaxed";
+                statusMsg.innerHTML = `📧 <strong>Password reset link sent to ${email}!</strong><br><span class="text-[11px] text-emerald-200/80 mt-1 block">Check your inbox (or Spam/Junk folder if not seen right away).</span>`;
                 statusMsg.classList.remove("hidden");
             }
-            showGlobalToast("Password reset link sent to your email!");
+            showGlobalToast("Password reset link sent! Check inbox or spam.");
         } catch (err) {
             if (statusMsg) {
                 statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-rose-950/80 text-rose-300 border border-rose-800 block mb-2";
