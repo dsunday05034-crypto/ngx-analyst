@@ -3069,12 +3069,14 @@ function initSupabaseAuth() {
     function setTab(signup) {
         resetModalViews();
         isSignUp = signup;
+        const forgotPasswordBtn = document.getElementById("auth-forgot-password-btn");
         if (signup) {
             tabSignup.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition-all";
             tabSignin.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-all";
             if (modalTitle) modalTitle.textContent = "Create an NGX Analyst Account";
             fullnameField?.classList.remove("hidden");
             if (submitLabel) submitLabel.textContent = "Create Account";
+            if (forgotPasswordBtn) forgotPasswordBtn.classList.add("hidden");
             // Show and render CAPTCHA strictly for new account sign-up
             if (turnstileBox) turnstileBox.classList.remove("hidden");
             TurnstileManager.renderWidget("auth-turnstile-container");
@@ -3084,6 +3086,7 @@ function initSupabaseAuth() {
             if (modalTitle) modalTitle.textContent = "Sign In to NGX Analyst";
             fullnameField?.classList.add("hidden");
             if (submitLabel) submitLabel.textContent = "Sign In";
+            if (forgotPasswordBtn) forgotPasswordBtn.classList.remove("hidden");
             // Hide CAPTCHA on sign in for fast, frictionless login
             if (turnstileBox) turnstileBox.classList.add("hidden");
         }
@@ -3145,6 +3148,45 @@ function initSupabaseAuth() {
                 confirmResendBtn.disabled = false;
                 confirmResendBtn.textContent = "Didn't receive email? Resend verification link";
             }, 6000);
+        }
+    });
+
+    // Forgot Password Flow via Supabase Auth
+    const forgotPasswordBtn = document.getElementById("auth-forgot-password-btn");
+    forgotPasswordBtn?.addEventListener("click", async () => {
+        const email = emailInput?.value.trim();
+        if (!email || !email.includes("@")) {
+            if (statusMsg) {
+                statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-amber-950/80 text-amber-300 border border-amber-800 block mb-2";
+                statusMsg.textContent = "⚠️ Please enter your email address above to receive a password reset link.";
+                statusMsg.classList.remove("hidden");
+            }
+            emailInput?.focus();
+            return;
+        }
+
+        forgotPasswordBtn.disabled = true;
+        forgotPasswordBtn.textContent = "Sending link...";
+        try {
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                redirectTo: window.location.origin
+            });
+            if (error) throw error;
+            if (statusMsg) {
+                statusMsg.className = "text-xs py-2.5 px-3 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-700 block mb-2";
+                statusMsg.textContent = `📧 Password reset link sent to ${email}! Please check your email inbox.`;
+                statusMsg.classList.remove("hidden");
+            }
+            showGlobalToast("Password reset link sent to your email!");
+        } catch (err) {
+            if (statusMsg) {
+                statusMsg.className = "text-xs py-2 px-3 rounded-lg bg-rose-950/80 text-rose-300 border border-rose-800 block mb-2";
+                statusMsg.textContent = err.message || "Failed to send reset link. Please try again.";
+                statusMsg.classList.remove("hidden");
+            }
+        } finally {
+            forgotPasswordBtn.disabled = false;
+            forgotPasswordBtn.textContent = "Forgot password?";
         }
     });
 
@@ -3545,6 +3587,28 @@ function initSupabaseAuth() {
         if (settingsModalEmail) {
             settingsModalEmail.textContent = window.currentUser?.email || "";
         }
+
+        const digestStatusEl = document.getElementById("settings-modal-digest-status");
+        if (digestStatusEl) {
+            digestStatusEl.innerHTML = `<span class="animate-pulse">Checking...</span>`;
+            digestStatusEl.className = "text-[11px] font-bold text-gray-400 bg-slate-900 border border-slate-700 px-2 py-0.5 rounded flex items-center gap-1";
+            const headers = typeof getAuthHeaders === "function" ? getAuthHeaders() : { "Content-Type": "application/json" };
+            fetch("/api/email/status", { headers })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.is_subscribed) {
+                        digestStatusEl.innerHTML = `<span>✓ Subscribed</span>`;
+                        digestStatusEl.className = "text-[11px] font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-800 px-2 py-0.5 rounded flex items-center gap-1";
+                    } else {
+                        digestStatusEl.innerHTML = `<span>Not Subscribed</span>`;
+                        digestStatusEl.className = "text-[11px] font-bold text-gray-400 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded flex items-center gap-1";
+                    }
+                })
+                .catch(() => {
+                    digestStatusEl.textContent = "Unavailable";
+                });
+        }
+
         accountSettingsModal?.classList.remove("hidden");
     }
 

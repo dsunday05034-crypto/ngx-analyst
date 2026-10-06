@@ -82,8 +82,14 @@
 
                 <!-- Active Market Workspace Pill -->
                 <div class="bg-[#121c16] border border-emerald-900/50 rounded-xl p-2.5 flex items-center justify-between shadow-xs">
-                    <div class="flex items-center gap-2">
-                        <span class="text-base">🇳🇬</span>
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full overflow-hidden shrink-0 ring-1 ring-emerald-500/40 shadow-xs">
+                            <svg class="w-full h-full" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="12" height="36" fill="#008751"/>
+                                <rect x="12" width="12" height="36" fill="#FFFFFF"/>
+                                <rect x="24" width="12" height="36" fill="#008751"/>
+                            </svg>
+                        </span>
                         <div class="text-left">
                             <span class="text-xs font-bold text-white block leading-tight">NGX Exchange</span>
                             <span class="text-[10px] text-emerald-400 font-medium">Equities & Bonds</span>
@@ -345,7 +351,10 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Password</label>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password</label>
+                        <button type="button" id="auth-forgot-password-btn" class="text-[11px] text-emerald-400 hover:text-emerald-300 transition-colors font-medium">Forgot password?</button>
+                    </div>
                     <div class="relative">
                         <input type="password" id="auth-password-input" required minlength="6" placeholder="••••••••" 
                             class="w-full pl-3.5 pr-10 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
@@ -513,6 +522,10 @@
                 <div class="flex justify-between items-center text-xs">
                     <span class="text-gray-400">Membership Status:</span>
                     <span class="text-xs font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-800 px-2 py-0.5 rounded">Active Investor</span>
+                </div>
+                <div class="flex justify-between items-center text-xs pt-1.5 border-t border-slate-750">
+                    <span class="text-gray-400">Daily Digest & AI Alerts:</span>
+                    <span id="settings-modal-digest-status" class="text-[11px] font-bold text-gray-400 bg-slate-900 border border-slate-700 px-2 py-0.5 rounded flex items-center gap-1">Checking...</span>
                 </div>
             </div>
 
