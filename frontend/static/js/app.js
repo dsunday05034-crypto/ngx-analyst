@@ -3471,7 +3471,7 @@ function initSupabaseAuth() {
         try {
             if (typeof window !== "undefined" && window.localStorage) {
                 const ls = window.localStorage;
-                const toRemove = [];
+                const toRemove = ["ngx_subscribed_email"];
                 for (let i = 0; i < ls.length; i++) {
                     const key = ls.key(i);
                     if (key && (key.startsWith("sb-") || key.includes("supabase"))) {
@@ -3864,35 +3864,36 @@ function initInlineNewsletter() {
         btn.className = "px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap touch-manipulation";
     }
 
-    window.syncNewsletterState = function() {
-        const saved = (localStorage.getItem("ngx_subscribed_email") || "").toLowerCase().trim();
-        if (window.currentUser && window.currentUser.email) {
-            input.value = window.currentUser.email;
-            if (saved && saved === window.currentUser.email.toLowerCase().trim()) {
-                setSubscribed();
-            } else {
-                resetSubscribed();
-            }
-        } else if (saved) {
-            input.value = saved;
-            setSubscribed();
-        } else {
+    window.syncNewsletterState = async function() {
+        if (!window.currentUser || !window.currentUser.email) {
             input.value = "";
             resetSubscribed();
+            if (msg) msg.classList.add("hidden");
+            return;
+        }
+
+        input.value = window.currentUser.email;
+
+        try {
+            const headers = typeof getAuthHeaders === "function" ? getAuthHeaders() : { "Content-Type": "application/json" };
+            const res = await fetch("/api/email/status", { headers });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.is_subscribed) {
+                    setSubscribed();
+                } else {
+                    resetSubscribed();
+                }
+            }
+        } catch (e) {
+            // Non-blocking fallback
         }
     };
 
     window.syncNewsletterState();
 
     input.addEventListener("input", (e) => {
-        const val = e.target.value.toLowerCase().trim();
-        const currentSaved = (localStorage.getItem("ngx_subscribed_email") || "").toLowerCase().trim();
-        if (currentSaved && val === currentSaved) {
-            setSubscribed();
-        } else {
-            resetSubscribed();
-            if (msg) msg.classList.add("hidden");
-        }
+        if (msg) msg.classList.add("hidden");
     });
 
     // 1. Subscribe Handler (Requires Member Auth)
@@ -3920,7 +3921,7 @@ function initInlineNewsletter() {
             });
             const data = await res.json();
             if (res.ok) {
-                localStorage.setItem("ngx_subscribed_email", email.toLowerCase().trim());
+                try { localStorage.removeItem("ngx_subscribed_email"); } catch (e) {}
                 setSubscribed();
                 if (msg) {
                     msg.className = "text-xs mt-2.5 py-2 px-3 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-800 block text-left";

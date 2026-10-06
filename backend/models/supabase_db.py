@@ -207,6 +207,39 @@ class SupabaseDB:
             logger.error(f"Supabase unsubscribe error: {e}")
             return False
 
+    async def is_subscriber(self, email: Optional[str] = None, user_id: Optional[str] = None) -> bool:
+        """Checks if a given user_id or email is an active subscriber."""
+        if not settings.HAS_SUPABASE:
+            return False
+
+        url = f"{self.rest_url}/email_subscribers"
+        headers = self._admin_headers()
+        
+        # Check by user_id first if available
+        if user_id:
+            try:
+                async with httpx.AsyncClient(timeout=6.0) as client:
+                    params = {"user_id": f"eq.{user_id}", "is_active": "neq.false", "limit": "1"}
+                    res = await client.get(url, params=params, headers=headers)
+                    if res.status_code == 200 and len(res.json()) > 0:
+                        return True
+            except Exception as e:
+                logger.error(f"Supabase is_subscriber user_id error: {e}")
+
+        # Check by email
+        if email:
+            clean_email = email.strip().lower()
+            try:
+                async with httpx.AsyncClient(timeout=6.0) as client:
+                    params = {"email": f"eq.{clean_email}", "is_active": "neq.false", "limit": "1"}
+                    res = await client.get(url, params=params, headers=headers)
+                    if res.status_code == 200 and len(res.json()) > 0:
+                        return True
+            except Exception as e:
+                logger.error(f"Supabase is_subscriber email error: {e}")
+
+        return False
+
     async def get_subscribers(self) -> List[Dict[str, Any]]:
         """Admin function to fetch active subscribers for dispatch."""
         if not settings.HAS_SUPABASE:

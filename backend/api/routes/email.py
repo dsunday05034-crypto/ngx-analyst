@@ -62,6 +62,19 @@ async def subscribe_user(request: Request, payload: SubscribePayload) -> Dict[st
         "frequency": payload.frequency
     }
 
+@router.get("/status")
+async def get_subscription_status(request: Request, email: Optional[str] = None) -> Dict[str, Any]:
+    """Checks if the authenticated user or email is subscribed in Supabase."""
+    user = await get_current_user_optional(request)
+    user_id = user["id"] if user else None
+    target_email = user.get("email") if user else (email.strip().lower() if email and validate_email_format(email) else None)
+
+    if not user_id and not target_email:
+        return {"is_subscribed": False}
+
+    subscribed = await supabase_db.is_subscriber(email=target_email, user_id=user_id)
+    return {"is_subscribed": subscribed, "email": target_email}
+
 @router.get("/subscribers")
 async def get_subscribers_list() -> Dict[str, Any]:
     subscribers = await supabase_db.get_subscribers()
