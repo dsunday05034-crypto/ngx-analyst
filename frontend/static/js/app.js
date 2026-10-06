@@ -3222,6 +3222,24 @@ function initSupabaseAuth() {
                     if (error || !data || !data.user) {
                         console.warn("User account no longer exists in Supabase. Clearing stale session...");
                         handleLogout("Account not found. Signed out.");
+                        return;
+                    }
+
+                    // Check if account is within 30-day grace period
+                    const meta = data.user.user_metadata || {};
+                    if (meta.deletion_status === "pending_deletion") {
+                        const schedStr = meta.deletion_scheduled_at;
+                        let remaining = 30;
+                        if (schedStr) {
+                            try {
+                                const schedDate = new Date(schedStr);
+                                const daysElapsed = Math.floor((Date.now() - schedDate.getTime()) / (1000 * 60 * 60 * 24));
+                                remaining = Math.max(1, 30 - daysElapsed);
+                            } catch (e) {}
+                        }
+                        if (typeof showAccountRestoreModal === "function") {
+                            showAccountRestoreModal(remaining);
+                        }
                     }
                 }).catch(() => {});
             }
@@ -3435,6 +3453,127 @@ function initSupabaseAuth() {
     window.handleLogout = handleLogout;
     logoutBtn?.addEventListener("click", () => handleLogout());
     logoutMobileBtn?.addEventListener("click", () => handleLogout());
+
+    // ==========================================
+    // ACCOUNT SETTINGS & 30-DAY DELETION GRACE PERIOD
+    // ==========================================
+    const accountSettingsModal = document.getElementById("account-settings-modal");
+    const closeAccountSettingsBtn = document.getElementById("close-account-settings-btn");
+    const openAccountSettingsBtn = document.getElementById("open-account-settings-btn");
+    const openAccountSettingsMobileBtn = document.getElementById("open-account-settings-mobile-btn");
+    const accountSettingsGearBtn = document.getElementById("account-settings-gear-btn");
+    const accountSettingsGearMobileBtn = document.getElementById("account-settings-gear-mobile-btn");
+    const scheduleAccountDeleteBtn = document.getElementById("schedule-account-delete-btn");
+    const deleteBtnSpinner = document.getElementById("delete-btn-spinner");
+    const settingsModalEmail = document.getElementById("settings-modal-email");
+
+    // Restore Prompt Modal Elements
+    const accountRestoreModal = document.getElementById("account-restore-modal");
+    const restoreRemainingDaysEl = document.getElementById("restore-remaining-days");
+    const confirmRestoreBtn = document.getElementById("confirm-restore-btn");
+    const declineRestoreBtn = document.getElementById("decline-restore-btn");
+    const restoreSpinner = document.getElementById("restore-spinner");
+
+    function openAccountSettingsModal() {
+        if (!window.currentUser && !window.currentUserToken) {
+            window.openAuthModal("Please sign in to access your account settings.");
+            return;
+        }
+        if (settingsModalEmail) {
+            settingsModalEmail.textContent = window.currentUser?.email || "";
+        }
+        accountSettingsModal?.classList.remove("hidden");
+    }
+
+    function closeAccountSettingsModal() {
+        accountSettingsModal?.classList.add("hidden");
+    }
+
+    openAccountSettingsBtn?.addEventListener("click", openAccountSettingsModal);
+    openAccountSettingsMobileBtn?.addEventListener("click", openAccountSettingsModal);
+    accountSettingsGearBtn?.addEventListener("click", openAccountSettingsModal);
+    accountSettingsGearMobileBtn?.addEventListener("click", openAccountSettingsModal);
+    closeAccountSettingsBtn?.addEventListener("click", closeAccountSettingsModal);
+
+    // Schedule Account Deletion with 30-day grace period
+    scheduleAccountDeleteBtn?.addEventListener("click", async () => {
+        const confirmed = confirm(
+            "Are you sure you want to schedule your account for deletion?\n\n" +
+            "Your account will enter a 30-day grace period. Your portfolio and watchlists will be preserved. " +
+            "You can log back in at any time within 30 days to restore your account. " +
+            "After 30 days, your account and all data will be permanently deleted."
+        );
+        if (!confirmed) return;
+
+        if (deleteBtnSpinner) deleteBtnSpinner.classList.remove("hidden");
+        if (scheduleAccountDeleteBtn) scheduleAccountDeleteBtn.disabled = true;
+
+        try {
+            const res = await fetch("/api/account/schedule-deletion", {
+                method: "POST",
+                headers: getAuthHeaders()
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || "Failed to schedule account deletion");
+
+            closeAccountSettingsModal();
+            handleLogout("Account scheduled for deletion. You have 30 days to log back in to restore it.");
+        } catch (err) {
+            alert(err.message || "Failed to schedule account deletion. Please try again.");
+        } finally {
+            if (deleteBtnSpinner) deleteBtnSpinner.classList.add("hidden");
+            if (scheduleAccountDeleteBtn) scheduleAccountDeleteBtn.disabled = false;
+        }
+    });
+
+    // Display Account Restore Modal
+    function showAccountRestoreModal(remainingDays) {
+        if (restoreRemainingDaysEl) {
+            restoreRemainingDaysEl.textContent = remainingDays;
+        }
+        accountRestoreModal?.classList.remove("hidden");
+    }
+    window.showAccountRestoreModal = showAccountRestoreModal;
+
+    // Confirm Restore
+    confirmRestoreBtn?.addEventListener("click", async () => {
+        if (restoreSpinner) restoreSpinner.classList.remove("hidden");
+        if (confirmRestoreBtn) confirmRestoreBtn.disabled = true;
+
+        try {
+            const res = await fetch("/api/account/restore", {
+                method: "POST",
+                headers: getAuthHeaders()
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || "Failed to restore account");
+
+            // Also update local Supabase user metadata
+            if (supabaseClient && supabaseClient.auth) {
+                try {
+                    await supabaseClient.auth.updateUser({
+                        data: { deletion_status: null, deletion_scheduled_at: null }
+                    });
+                } catch (e) {}
+            }
+
+            accountRestoreModal?.classList.add("hidden");
+            showGlobalToast("🎉 Welcome back! Your account has been fully restored.");
+            if (document.getElementById("portfolio-table-body")) loadPortfolio();
+            if (document.getElementById("watchlist-table-body")) loadWatchlist();
+        } catch (err) {
+            alert(err.message || "Failed to restore account. Please try again.");
+        } finally {
+            if (restoreSpinner) restoreSpinner.classList.add("hidden");
+            if (confirmRestoreBtn) confirmRestoreBtn.disabled = false;
+        }
+    });
+
+    // Decline Restore (Keep Pending Deletion & Sign Out)
+    declineRestoreBtn?.addEventListener("click", () => {
+        accountRestoreModal?.classList.add("hidden");
+        handleLogout("Account remains scheduled for deletion.");
+    });
 }
 
 // ==========================================

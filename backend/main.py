@@ -11,7 +11,7 @@ import os
 import hmac
 import hashlib
 import logging
-from .api.routes import stocks, analysis, portfolio, watchlist, email, planner
+from .api.routes import stocks, analysis, portfolio, watchlist, email, planner, account
 from .config import settings
 from .services.opportunity_scanner import opportunity_scanner
 from .services.email_notifier import email_notifier
@@ -36,6 +36,14 @@ async def _dispatch_daily_digest_batch(trigger_source: str = "autonomous_worker"
     if lagos_now.weekday() >= 5:
         logger.info(f"[{trigger_source}] Weekend detected (Day {lagos_now.weekday()}). NGX market is closed. Skipping digest.")
         return {"status": "skipped", "reason": "market_closed_weekend"}
+
+    # Purge any accounts whose 30-day grace period has elapsed
+    try:
+        purged = await supabase_db.purge_expired_accounts()
+        if purged > 0:
+            logger.info(f"[{trigger_source}] Purged {purged} expired deleted accounts.")
+    except Exception as purge_err:
+        logger.warning(f"[{trigger_source}] Expired account purge check note: {purge_err}")
 
     subs = await supabase_db.get_subscribers()
     if not subs:
@@ -210,6 +218,7 @@ app.include_router(portfolio.router, prefix="/api/portfolio", tags=["portfolio"]
 app.include_router(watchlist.router, prefix="/api/watchlist", tags=["watchlist"])
 app.include_router(email.router, prefix="/api/email", tags=["email"])
 app.include_router(planner.router, prefix="/api/planner", tags=["planner"])
+app.include_router(account.router, prefix="/api/account", tags=["account"])
 
 # Web UI Routes
 @app.head("/")

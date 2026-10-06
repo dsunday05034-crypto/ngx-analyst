@@ -240,4 +240,136 @@ class SupabaseDB:
         except Exception as e:
             logger.warning(f"Supabase update_subscriber_last_sent error: {e}")
 
+    # ==========================================
+    # ACCOUNT LIFECYCLE & 30-DAY GRACE PERIOD
+    # ==========================================
+    async def schedule_account_deletion(self, user_id: str, user_token: Optional[str] = None) -> bool:
+        """Schedules an account for deletion with a 30-day grace period by updating user_metadata."""
+        if not settings.HAS_SUPABASE or not user_id:
+            return False
+
+        auth_url = f"{self.base_url}/auth/v1/user"
+        headers = self._headers(user_token)
+        payload = {
+            "data": {
+                "deletion_status": "pending_deletion",
+                "deletion_scheduled_at": datetime.utcnow().isoformat()
+            }
+        }
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                res = await client.put(auth_url, json=payload, headers=headers)
+                if res.status_code == 200:
+                    await self.unsubscribe_by_user_id(user_id)
+                    return True
+        except Exception as e:
+            logger.error(f"Error scheduling account deletion for user {user_id}: {e}")
+
+        # Admin fallback
+        admin_url = f"{self.base_url}/auth/v1/admin/users/{user_id}"
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                admin_res = await client.put(
+                    admin_url,
+                    json={"user_metadata": payload["data"]},
+                    headers=self._admin_headers()
+                )
+                if admin_res.status_code == 200:
+                    await self.unsubscribe_by_user_id(user_id)
+                    return True
+        except Exception as e:
+            logger.error(f"Admin error scheduling deletion: {e}")
+            return False
+        return False
+
+    async def restore_account(self, user_id: str, user_token: Optional[str] = None) -> bool:
+        """Restores an account during the 30-day grace period, clearing pending deletion flags."""
+        if not settings.HAS_SUPABASE or not user_id:
+            return False
+
+        auth_url = f"{self.base_url}/auth/v1/user"
+        headers = self._headers(user_token)
+        payload = {
+            "data": {
+                "deletion_status": None,
+                "deletion_scheduled_at": None
+            }
+        }
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                res = await client.put(auth_url, json=payload, headers=headers)
+                if res.status_code == 200:
+                    return True
+        except Exception as e:
+            logger.error(f"Error restoring account for user {user_id}: {e}")
+
+        # Admin fallback
+        admin_url = f"{self.base_url}/auth/v1/admin/users/{user_id}"
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                admin_res = await client.put(
+                    admin_url,
+                    json={"user_metadata": {"deletion_status": None, "deletion_scheduled_at": None}},
+                    headers=self._admin_headers()
+                )
+                return admin_res.status_code == 200
+        except Exception as e:
+            logger.error(f"Admin error restoring account: {e}")
+            return False
+
+    async def unsubscribe_by_user_id(self, user_id: str) -> bool:
+        if not settings.HAS_SUPABASE or not user_id:
+            return False
+        url = f"{self.rest_url}/email_subscribers"
+        params = {"user_id": f"eq.{user_id}"}
+        payload = {"is_active": False}
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                res = await client.patch(url, params=params, json=payload, headers=self._admin_headers())
+                return res.status_code in (200, 204)
+        except Exception as e:
+            logger.error(f"Error unlinking email subscriber for user {user_id}: {e}")
+            return False
+
+    async def purge_expired_accounts(self) -> int:
+        """Finds and permanently deletes accounts whose 30-day grace period has passed."""
+        if not settings.HAS_SUPABASE:
+            return 0
+
+        admin_list_url = f"{self.base_url}/auth/v1/admin/users?per_page=100"
+        purged_count = 0
+        now = datetime.utcnow()
+
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await client.get(admin_list_url, headers=self._admin_headers())
+                if res.status_code != 200:
+                    return 0
+                users_data = res.json().get("users", [])
+
+                for u in users_data:
+                    meta = u.get("user_metadata", {}) or {}
+                    if meta.get("deletion_status") == "pending_deletion":
+                        sched_str = meta.get("deletion_scheduled_at")
+                        if sched_str:
+                            try:
+                                clean_dt = sched_str.replace("Z", "+00:00").split(".")[0]
+                                sched_dt = datetime.fromisoformat(clean_dt)
+                                days_elapsed = (now - sched_dt.replace(tzinfo=None)).total_seconds() / 86400
+                                if days_elapsed >= 30:
+                                    uid = u.get("id")
+                                    await client.delete(f"{self.rest_url}/portfolio_items", params={"user_id": f"eq.{uid}"}, headers=self._admin_headers())
+                                    await client.delete(f"{self.rest_url}/watchlist_items", params={"user_id": f"eq.{uid}"}, headers=self._admin_headers())
+                                    await client.delete(f"{self.rest_url}/email_subscribers", params={"user_id": f"eq.{uid}"}, headers=self._admin_headers())
+                                    del_res = await client.delete(f"{self.base_url}/auth/v1/admin/users/{uid}", headers=self._admin_headers())
+                                    if del_res.status_code in (200, 204):
+                                        purged_count += 1
+                                        logger.info(f"Purged expired account {uid} after 30-day grace period.")
+                            except Exception as parse_err:
+                                logger.warning(f"Failed to check deletion date for user: {parse_err}")
+        except Exception as e:
+            logger.error(f"Error purging expired deleted accounts: {e}")
+
+        return purged_count
+
 supabase_db = SupabaseDB()

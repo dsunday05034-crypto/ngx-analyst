@@ -140,7 +140,7 @@
                     </button>
 
                     <div id="user-profile-badge" class="hidden flex items-center justify-between p-2 rounded-xl bg-[#121c16] border border-emerald-900/40">
-                        <div class="flex items-center gap-2 min-w-0">
+                        <button id="open-account-settings-btn" type="button" class="flex items-center gap-2 min-w-0 text-left hover:opacity-85 transition-opacity" title="Account Settings">
                             <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-xs shrink-0">
                                 👤
                             </div>
@@ -150,12 +150,20 @@
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Active Investor
                                 </span>
                             </div>
-                        </div>
-                        <button id="logout-btn" title="Log out" aria-label="Log out" class="p-1.5 text-rose-400 hover:text-rose-300 rounded-lg hover:bg-rose-950/50 transition-colors flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                            </svg>
                         </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button id="account-settings-gear-btn" title="Account Settings" aria-label="Account Settings" class="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </button>
+                            <button id="logout-btn" title="Log out" aria-label="Log out" class="p-1.5 text-rose-400 hover:text-rose-300 rounded-lg hover:bg-rose-950/50 transition-colors flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -272,7 +280,7 @@
                     <span class="text-xs text-gray-500">→</span>
                 </button>
                 <div id="user-profile-badge-mobile" class="hidden items-center justify-between p-2 rounded-xl bg-[#121c16] border border-emerald-900/40">
-                    <div class="flex items-center gap-2 min-w-0">
+                    <button id="open-account-settings-mobile-btn" type="button" class="flex items-center gap-2 min-w-0 text-left hover:opacity-85 transition-opacity" title="Account Settings">
                         <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-xs shrink-0">
                             👤
                         </div>
@@ -280,12 +288,20 @@
                             <span id="user-email-display-mobile" class="text-xs font-bold text-white truncate block"></span>
                             <span class="text-[10px] text-emerald-400">Active Investor</span>
                         </div>
-                    </div>
-                    <button id="logout-mobile-btn" title="Log out" aria-label="Log out" class="p-1.5 text-rose-400 hover:text-rose-300 rounded-lg hover:bg-rose-950/50 transition-colors flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
                     </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button id="account-settings-gear-mobile-btn" title="Account Settings" aria-label="Account Settings" class="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </button>
+                        <button id="logout-mobile-btn" title="Log out" aria-label="Log out" class="p-1.5 text-rose-400 hover:text-rose-300 rounded-lg hover:bg-rose-950/50 transition-colors flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -472,6 +488,99 @@
         </div>
     </div>
 
+    <!-- Account Settings & Security Modal -->
+    <div id="account-settings-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-emerald-950 border border-emerald-700 flex items-center justify-center text-sm">
+                        ⚙️
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Account Settings</h3>
+                        <p class="text-[11px] text-gray-400">Security & membership controls</p>
+                    </div>
+                </div>
+                <button id="close-account-settings-btn" class="text-gray-400 hover:text-white text-xl font-bold p-1 leading-none">&times;</button>
+            </div>
+
+            <!-- Profile Overview Card -->
+            <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-gray-400">Signed In As:</span>
+                    <span id="settings-modal-email" class="text-emerald-400 font-bold font-mono"></span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-gray-400">Membership Status:</span>
+                    <span class="text-xs font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-800 px-2 py-0.5 rounded">Active Investor</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-gray-400">Cloud Storage:</span>
+                    <span class="text-xs text-gray-300">Supabase Private Cloud</span>
+                </div>
+            </div>
+
+            <!-- Danger Zone / Delete Account -->
+            <div class="border border-rose-900/60 bg-rose-950/20 rounded-xl p-4 space-y-3">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-rose-400 text-lg shrink-0">⚠️</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-rose-300">Delete Account</h4>
+                        <p class="text-[11px] text-gray-300 mt-1 leading-relaxed">
+                            Deleting your account starts a <strong class="text-white">30-day grace period</strong>. Your portfolio and watchlists will be safely held for 30 days. You can cancel deletion anytime by simply logging back in.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" id="schedule-account-delete-btn" class="w-full py-2.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-md shadow-rose-950/40">
+                        <span id="delete-btn-spinner" class="hidden animate-spin">🔄</span>
+                        <span>Request Account Deletion (30-Day Grace Period)</span>
+                    </button>
+                    <p class="text-[10px] text-gray-400 text-center mt-2">
+                        After 30 days without restoration, all data is permanently purged.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Restore Prompt Modal (Triggered on login during 30-day grace period) -->
+    <div id="account-restore-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative space-y-5 text-center">
+            <div class="w-16 h-16 rounded-full bg-amber-950/80 border border-amber-600/60 flex items-center justify-center mx-auto text-3xl">
+                ⏳
+            </div>
+
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-950/60 px-2.5 py-1 rounded-full border border-amber-700/60">
+                    30-Day Grace Period Active
+                </span>
+                <h3 class="text-xl font-black text-white mt-3">Account Scheduled for Deletion</h3>
+                <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+                    This account was previously scheduled for deletion. You currently have:
+                </p>
+                <div class="my-3 py-2.5 px-4 bg-slate-800/90 rounded-xl border border-slate-700 inline-block">
+                    <span id="restore-remaining-days" class="text-2xl font-black text-amber-400 font-mono">30</span>
+                    <span class="text-xs font-bold text-gray-300 ml-1">days remaining</span>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    Would you like to restore your account now and keep all your saved portfolio items and watchlists?
+                </p>
+            </div>
+
+            <div class="space-y-2 pt-1">
+                <button type="button" id="confirm-restore-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2">
+                    <span id="restore-spinner" class="hidden animate-spin">🔄</span>
+                    <span>✓ Restore My Account</span>
+                </button>
+                <button type="button" id="decline-restore-btn" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-gray-300 font-semibold rounded-lg text-xs transition-colors">
+                    Keep Pending Deletion & Sign Out
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Comprehensive Beginner's Guide: Stocks Made Simple -->
     <div id="beginner-guide-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-4">
         <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
@@ -602,7 +711,7 @@
         </div>
     </div>
 
-    <script src="/static/js/app.js?v=20261006_v1"></script>
+    <script src="/static/js/app.js?v=20261006_v2"></script>
     <script>
         // Responsive Mobile Drawer Toggle
         const mobileMenuBtn = document.getElementById("mobile-menu-btn");
