@@ -3208,6 +3208,11 @@ function initSupabaseAuth() {
                 statusMsg.textContent = decodeURIComponent((errorDesc || "Verification failed").replace(/\+/g, " "));
             }
             window.history.replaceState(null, null, window.location.pathname);
+        } else if (hash.includes("type=recovery")) {
+            window.history.replaceState(null, null, window.location.pathname);
+            const resetModal = document.getElementById("reset-password-modal");
+            resetModal?.classList.remove("hidden");
+            setTimeout(() => document.getElementById("reset-new-password")?.focus(), 250);
         } else if (hash.includes("type=signup") || hash.includes("type=email_change")) {
             isVerifyingSignup = true;
             let verifiedEmail = "";
@@ -3303,6 +3308,12 @@ function initSupabaseAuth() {
 
     // Listen to Supabase Auth State changes
     supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+            const resetModal = document.getElementById("reset-password-modal");
+            resetModal?.classList.remove("hidden");
+            setTimeout(() => document.getElementById("reset-new-password")?.focus(), 250);
+        }
+
         if (isVerifyingSignup) {
             if (event === "SIGNED_OUT") {
                 isVerifyingSignup = false;
@@ -3700,6 +3711,64 @@ function initSupabaseAuth() {
     declineRestoreBtn?.addEventListener("click", () => {
         accountRestoreModal?.classList.add("hidden");
         handleLogout("Account remains scheduled for deletion.");
+    });
+
+    // ==========================================
+    // SET NEW PASSWORD FORM (Password Recovery)
+    // ==========================================
+    const resetModal = document.getElementById("reset-password-modal");
+    const closeResetBtn = document.getElementById("close-reset-password-btn");
+    const resetForm = document.getElementById("reset-password-form");
+    const resetNewPass = document.getElementById("reset-new-password");
+    const resetConfirmPass = document.getElementById("reset-confirm-password");
+    const resetMsg = document.getElementById("reset-password-msg");
+    const resetSubmitBtn = document.getElementById("reset-password-submit-btn");
+    const resetSpinner = document.getElementById("reset-password-spinner");
+
+    closeResetBtn?.addEventListener("click", () => resetModal?.classList.add("hidden"));
+
+    resetForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const p1 = resetNewPass?.value || "";
+        const p2 = resetConfirmPass?.value || "";
+
+        if (p1.length < 6) {
+            if (resetMsg) {
+                resetMsg.className = "text-xs py-2 px-3 rounded-lg bg-amber-950/80 text-amber-300 border border-amber-800 block";
+                resetMsg.textContent = "Password must be at least 6 characters long.";
+                resetMsg.classList.remove("hidden");
+            }
+            return;
+        }
+        if (p1 !== p2) {
+            if (resetMsg) {
+                resetMsg.className = "text-xs py-2 px-3 rounded-lg bg-amber-950/80 text-amber-300 border border-amber-800 block";
+                resetMsg.textContent = "Passwords do not match. Please re-enter.";
+                resetMsg.classList.remove("hidden");
+            }
+            return;
+        }
+
+        if (resetSubmitBtn) resetSubmitBtn.disabled = true;
+        if (resetSpinner) resetSpinner.classList.remove("hidden");
+        if (resetMsg) resetMsg.classList.add("hidden");
+
+        try {
+            const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+            if (error) throw error;
+            resetModal?.classList.add("hidden");
+            if (resetForm) resetForm.reset();
+            showGlobalToast("🎉 Password updated successfully! Your account is secure.");
+        } catch (err) {
+            if (resetMsg) {
+                resetMsg.className = "text-xs py-2 px-3 rounded-lg bg-rose-950/80 text-rose-300 border border-rose-800 block";
+                resetMsg.textContent = err.message || "Failed to update password. Please try again.";
+                resetMsg.classList.remove("hidden");
+            }
+        } finally {
+            if (resetSubmitBtn) resetSubmitBtn.disabled = false;
+            if (resetSpinner) resetSpinner.classList.add("hidden");
+        }
     });
 }
 
