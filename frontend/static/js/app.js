@@ -3276,6 +3276,7 @@ function initSupabaseAuth() {
             // Pre-fill email alert input
             const alertEmail = document.getElementById("alert-email-input");
             if (alertEmail && !alertEmail.value) alertEmail.value = session.user.email;
+            if (typeof window.syncNewsletterState === "function") window.syncNewsletterState();
 
             // Live server validation: ensure user was not deleted or invalidated in Supabase
             if (supabaseClient && supabaseClient.auth) {
@@ -3482,6 +3483,7 @@ function initSupabaseAuth() {
         } catch (e) {}
 
         updateAuthBadgeUI(false);
+        if (typeof window.syncNewsletterState === "function") window.syncNewsletterState();
         const msg = (typeof toastMsg === "string") ? toastMsg : "Logged out successfully.";
         showGlobalToast(msg);
 
@@ -3862,13 +3864,25 @@ function initInlineNewsletter() {
         btn.className = "px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap touch-manipulation";
     }
 
-    const saved = (localStorage.getItem("ngx_subscribed_email") || "").toLowerCase().trim();
-    if (saved) {
-        input.value = saved;
-        setSubscribed();
-    } else if (window.currentUser && window.currentUser.email) {
-        input.value = window.currentUser.email;
-    }
+    window.syncNewsletterState = function() {
+        const saved = (localStorage.getItem("ngx_subscribed_email") || "").toLowerCase().trim();
+        if (window.currentUser && window.currentUser.email) {
+            input.value = window.currentUser.email;
+            if (saved && saved === window.currentUser.email.toLowerCase().trim()) {
+                setSubscribed();
+            } else {
+                resetSubscribed();
+            }
+        } else if (saved) {
+            input.value = saved;
+            setSubscribed();
+        } else {
+            input.value = "";
+            resetSubscribed();
+        }
+    };
+
+    window.syncNewsletterState();
 
     input.addEventListener("input", (e) => {
         const val = e.target.value.toLowerCase().trim();
@@ -3898,9 +3912,10 @@ function initInlineNewsletter() {
         btn.innerHTML = `<span>⏳</span> Subscribing...`;
 
         try {
+            const headers = typeof getAuthHeaders === "function" ? getAuthHeaders() : { "Content-Type": "application/json" };
             const res = await fetch("/api/email/subscribe", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: headers,
                 body: JSON.stringify({ email })
             });
             const data = await res.json();
