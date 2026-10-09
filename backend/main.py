@@ -149,6 +149,7 @@ templates = Jinja2Templates(directory=templates_dir)
 
 templates.env.globals["supabase_url"] = settings.SUPABASE_URL
 templates.env.globals["supabase_anon_key"] = settings.SUPABASE_ANON_KEY
+templates.env.globals["support_email"] = settings.SUPPORT_EMAIL
 
 # Healthcheck & DB Keep-Alive
 @app.get("/healthz")

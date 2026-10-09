@@ -9,6 +9,7 @@ class Settings:
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     RESEND_API_KEY: str = os.getenv("RESEND_API_KEY", "")
     RESEND_FROM_EMAIL: str = os.getenv("RESEND_FROM_EMAIL", "alerts@danielsunday.name.ng")
+    SUPPORT_EMAIL: str = os.getenv("SUPPORT_EMAIL", "support@danielsunday.name.ng")
     NGN_MARKET_BASE_URL: str = 'https://api.ngnmarket.com/v1'
     
     # Supabase Cloud Database & Auth
