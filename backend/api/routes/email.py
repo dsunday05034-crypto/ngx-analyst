@@ -37,6 +37,13 @@ class OpportunityAlertPayload(BaseModel):
     email: str = Field(..., example="investor@gmail.com")
     turnstile_token: Optional[str] = Field(default=None, description="Cloudflare Turnstile verification response token")
 
+class FeedbackPayload(BaseModel):
+    email: str = Field(..., example="investor@gmail.com")
+    category: str = Field(default="general", example="bug")
+    message: str = Field(..., min_length=5, max_length=5000)
+    page_url: Optional[str] = Field(default=None)
+    turnstile_token: Optional[str] = Field(default=None)
+
 @router.post("/subscribe")
 async def subscribe_user(request: Request, payload: SubscribePayload) -> Dict[str, Any]:
     if not validate_email_format(payload.email):
@@ -189,3 +196,45 @@ async def cron_scan_and_alert(request: Request, key: Optional[str] = None) -> Di
 async def unsubscribe_user(email: str) -> Dict[str, Any]:
     deleted = await supabase_db.remove_subscriber(email) if hasattr(supabase_db, 'remove_subscriber') else False
     return {"success": deleted, "email": email}
+
+@router.post("/feedback")
+async def submit_user_feedback(request: Request, payload: FeedbackPayload) -> Dict[str, Any]:
+    """Receives in-app feedback from modal and dispatches directly to admin inbox via Resend."""
+    if not validate_email_format(payload.email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address so we can reply to you.")
+
+    if not payload.message or len(payload.message.strip()) < 5:
+        raise HTTPException(status_code=400, detail="Message is too short. Please provide a brief explanation (at least 5 characters).")
+
+    user = await get_current_user_optional(request)
+    client_ip = get_client_ip(request)
+
+    # Cloudflare Turnstile Bot Verification for unauthenticated users if token provided
+    if not user and payload.turnstile_token:
+        is_human = await verify_turnstile_token(payload.turnstile_token, remote_ip=client_ip)
+        if not is_human:
+            raise HTTPException(
+                status_code=403,
+                detail="Bot verification challenge failed. Please refresh and try again."
+            )
+
+    meta = {
+        "page_url": payload.page_url or request.headers.get("referer", "App Terminal"),
+        "user_ip": client_ip,
+        "is_authenticated": bool(user),
+        "user_id": user.get("id") if user else None
+    }
+
+    result = await email_notifier.send_feedback(
+        user_email=payload.email,
+        category=payload.category,
+        message=payload.message,
+        metadata=meta
+    )
+
+    return {
+        "success": True,
+        "message": "Thank you! Your feedback has been sent directly to the development team. We will review and reply to your email shortly.",
+        "provider": result.get("provider")
+    }
+

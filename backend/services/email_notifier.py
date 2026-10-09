@@ -5,6 +5,7 @@ import logging
 import httpx
 import hmac
 import hashlib
+import html
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from datetime import datetime
@@ -599,5 +600,137 @@ Do not include markdown codeblocks or text outside the JSON object.
         result["radar_data"] = radar_data
         result["preview_html"] = html_content
         return result
+
+    async def send_feedback(
+        self,
+        user_email: str,
+        category: str,
+        message: str,
+        metadata: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """Dispatches user feedback/complaint directly to admin inbox with reply_to set to user."""
+        clean_user_email = user_email.strip().lower()
+        admin_recipient = getattr(settings, "ADMIN_EMAIL", "dsunday05034@gmail.com").strip().lower()
+        metadata = metadata or {}
+
+        category_labels = {
+            "bug": "🐛 Bug Report / Technical Issue",
+            "data": "📈 Stock Data / Valuation Query",
+            "feature": "💡 Feature Request / Idea",
+            "account": "💼 Account / Portfolio Question",
+            "general": "💬 General Support / Feedback"
+        }
+        category_label = category_labels.get(category.lower(), f"Feedback: {category.title()}")
+        submitted_at = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+
+        escaped_message = html.escape(message.strip()).replace("\n", "<br>")
+        page_url = html.escape(str(metadata.get("page_url", "Not specified")))
+        user_ip = html.escape(str(metadata.get("user_ip", "Unknown")))
+        is_auth = "Yes (Logged in user)" if metadata.get("is_authenticated") else "No (Guest visitor)"
+
+        subject = f"[NGX Feedback] {category_label} from {clean_user_email}"
+
+        html_body = f"""<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{subject}</title>
+</head>
+<body style="margin: 0; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0b130e; color: #f1f5f9;">
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; background-color: #121c16; border: 1px solid #1e3a29; border-radius: 16px; overflow: hidden;">
+        <tr>
+            <td style="padding: 24px 28px; background: linear-gradient(135deg, #062414 0%, #104427 100%); border-bottom: 1px solid #1e4a30;">
+                <span style="font-size: 24px; vertical-align: middle;">💬</span>
+                <span style="font-size: 18px; font-weight: 800; color: #ffffff; margin-left: 8px; vertical-align: middle;">NGX Analyst Support Desk</span>
+                <div style="font-size: 12px; color: #6ee7b7; font-weight: 600; margin-top: 4px;">New User Message Received</div>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 24px 28px;">
+                <table width="100%" border="0" cellspacing="0" cellpadding="6" style="font-size: 13px; margin-bottom: 20px; background-color: #0c1510; border-radius: 10px; border: 1px solid #193122; padding: 10px;">
+                    <tr>
+                        <td style="color: #94a3b8; width: 120px;"><strong>From:</strong></td>
+                        <td style="color: #34d399; font-weight: bold;"><a href="mailto:{clean_user_email}" style="color: #34d399; text-decoration: underline;">{clean_user_email}</a></td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8;"><strong>Category:</strong></td>
+                        <td style="color: #f8fafc; font-weight: bold;">{category_label}</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8;"><strong>Submitted At:</strong></td>
+                        <td style="color: #cbd5e1;">{submitted_at}</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8;"><strong>Page / Context:</strong></td>
+                        <td style="color: #94a3b8; font-family: monospace; font-size: 11px;">{page_url}</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8;"><strong>User Status:</strong></td>
+                        <td style="color: #94a3b8;">{is_auth}</td>
+                    </tr>
+                </table>
+
+                <div style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">User Message:</div>
+                <div style="background-color: #070d09; border: 1px solid #1d3325; border-left: 4px solid #10b981; border-radius: 8px; padding: 18px; font-size: 14px; line-height: 1.6; color: #f8fafc; margin-bottom: 24px;">
+                    {escaped_message}
+                </div>
+
+                <div style="background-color: #102619; border: 1px solid #1c5232; border-radius: 8px; padding: 14px; font-size: 12px; color: #a7f3d0; text-align: center;">
+                    💡 <strong>Quick Reply:</strong> Simply hit <strong>Reply</strong> in your email client to answer {clean_user_email} directly.
+                </div>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>"""
+
+        # 1. Try Resend with reply_to
+        if settings.RESEND_API_KEY and settings.RESEND_API_KEY.strip() and settings.RESEND_API_KEY != "your_resend_api_key_here":
+            try:
+                url = "https://api.resend.com/emails"
+                headers = {
+                    "Authorization": f"Bearer {settings.RESEND_API_KEY.strip()}",
+                    "Content-Type": "application/json"
+                }
+                from_email = settings.RESEND_FROM_EMAIL.strip() or "alerts@danielsunday.name.ng"
+                payload = {
+                    "from": f"NGX Analyst Feedback <{from_email}>",
+                    "to": [admin_recipient],
+                    "reply_to": clean_user_email,
+                    "subject": subject,
+                    "html": html_body
+                }
+                async with httpx.AsyncClient(timeout=12.0) as client:
+                    res = await client.post(url, json=payload, headers=headers)
+                    if res.status_code in (200, 201):
+                        data = res.json()
+                        logger.info(f"Feedback email delivered to {admin_recipient} via Resend (ID: {data.get('id')})")
+                        return {"success": True, "provider": "resend", "id": data.get("id")}
+                    else:
+                        logger.warning(f"Resend feedback delivery failed ({res.status_code}): {res.text}. Trying fallback...")
+            except Exception as e:
+                logger.error(f"Error dispatching feedback via Resend: {e}")
+
+        # 2. Try SMTP fallback if configured
+        if self.smtp_user and self.smtp_password:
+            try:
+                msg = MIMEMultipart()
+                msg["From"] = f"NGX Analyst <{self.sender_email}>"
+                msg["To"] = admin_recipient
+                msg["Reply-To"] = clean_user_email
+                msg["Subject"] = subject
+                msg.attach(MIMEText(html_body, "html"))
+
+                server = smtplib.SMTP(self.smtp_host, self.smtp_port, timeout=10)
+                server.starttls()
+                server.login(self.smtp_user, self.smtp_password)
+                server.send_message(msg)
+                server.quit()
+                return {"success": True, "provider": "smtp"}
+            except Exception as e:
+                logger.error(f"SMTP feedback delivery failed: {e}")
+
+        logger.info(f"[DEV FEEDBACK LOG] To: {admin_recipient} | From: {clean_user_email} | Category: {category} | Msg: {message[:100]}...")
+        return {"success": True, "provider": "mock_logged"}
 
 email_notifier = EmailNotifier()
