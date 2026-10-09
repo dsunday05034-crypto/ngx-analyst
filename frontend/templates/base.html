@@ -208,6 +208,18 @@
 
                 <!-- Right Header Actions (Responsive buttons) -->
                 <div class="flex items-center gap-2 shrink-0">
+                    <!-- Live NGX Market Status Indicator (Desktop & Tablet) -->
+                    <div id="ngx-market-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 hover:border-slate-300 shadow-xs select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT (Click for info)">
+                        <span id="market-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span id="market-status-text" class="tracking-tight">NGX Closed</span>
+                    </div>
+
+                    <!-- Mobile Market Status Badge -->
+                    <div id="ngx-market-status-pill-mobile" class="inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT">
+                        <span id="market-status-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        <span id="market-status-text-mobile" class="tracking-tight">Closed</span>
+                    </div>
+
                     <button type="button" class="open-guide-trigger inline-flex items-center justify-center w-8 h-8 md:w-auto md:h-auto px-0 md:px-3.5 py-0 md:py-1.5 rounded-full bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-all shadow-xs" title="60-Sec Beginner's Guide">
                         <span class="text-sm">💡</span>
                         <span class="hidden md:inline ml-1.5">60-Sec Guide</span>
@@ -1103,6 +1115,141 @@
                     if (spinner) spinner.classList.add("hidden");
                 }
             });
+        })();
+
+        // Real-Time NGX Market Status Indicator (Lagos WAT: Mon-Fri 10:00 AM - 2:30 PM)
+        (function initMarketStatusTicker() {
+            const pillDesktop = document.getElementById("ngx-market-status-pill");
+            const dotDesktop = document.getElementById("market-status-dot");
+            const textDesktop = document.getElementById("market-status-text");
+
+            const pillMobile = document.getElementById("ngx-market-status-pill-mobile");
+            const dotMobile = document.getElementById("market-status-dot-mobile");
+            const textMobile = document.getElementById("market-status-text-mobile");
+
+            function getLagosTime() {
+                try {
+                    const now = new Date();
+                    const formatter = new Intl.DateTimeFormat('en-US', {
+                        timeZone: 'Africa/Lagos',
+                        weekday: 'short',
+                        hour: 'numeric',
+                        minute: 'numeric',
+                        hour12: false
+                    });
+                    const parts = formatter.formatToParts(now);
+                    const map = {};
+                    parts.forEach(p => map[p.type] = p.value);
+
+                    const days = { 'Sun': 0, 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6 };
+                    const day = days[map.weekday] ?? now.getDay();
+                    const hour = parseInt(map.hour, 10);
+                    const minute = parseInt(map.minute, 10);
+                    const totalMinutes = hour * 60 + minute;
+                    return { day, hour, minute, totalMinutes };
+                } catch (e) {
+                    const now = new Date();
+                    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+                    const wat = new Date(utc + (3600000 * 1));
+                    return {
+                        day: wat.getDay(),
+                        hour: wat.getHours(),
+                        minute: wat.getMinutes(),
+                        totalMinutes: wat.getHours() * 60 + wat.getMinutes()
+                    };
+                }
+            }
+
+            function updateMarketStatus() {
+                if (!pillDesktop || !dotDesktop || !textDesktop) return;
+
+                const { day, totalMinutes } = getLagosTime();
+                const isWeekday = day >= 1 && day <= 5; // Monday=1 ... Friday=5
+
+                // Session timings in minutes:
+                // Pre-open: 9:30 AM (570) to 10:00 AM (600)
+                // Continuous Open: 10:00 AM (600) to 2:30 PM (870)
+                let state = "closed";
+                let desktopLabel = "";
+                let mobileLabel = "";
+                let titleDesc = "";
+
+                if (isWeekday && totalMinutes >= 600 && totalMinutes < 870) {
+                    state = "open";
+                    const remainingMin = 870 - totalMinutes;
+                    const remHours = Math.floor(remainingMin / 60);
+                    const remMins = remainingMin % 60;
+                    const remText = remHours > 0 ? `${remHours}h ${remMins}m` : `${remMins}m`;
+
+                    desktopLabel = `NGX Live • Closes in ${remText}`;
+                    mobileLabel = `Live (${remText})`;
+                    titleDesc = "NGX is currently trading live! Continuous session closes at 2:30 PM WAT.";
+                } else if (isWeekday && totalMinutes >= 570 && totalMinutes < 600) {
+                    state = "pre_open";
+                    const toOpen = 600 - totalMinutes;
+                    desktopLabel = `NGX Pre-Open • Opens in ${toOpen}m`;
+                    mobileLabel = `Pre-Open (${toOpen}m)`;
+                    titleDesc = "NGX Pre-Opening Auction in progress. Continuous trading begins at 10:00 AM WAT.";
+                } else {
+                    state = "closed";
+                    if ((day === 5 && totalMinutes >= 870) || day === 6 || day === 0) {
+                        desktopLabel = "NGX Closed • Opens Mon 10:00 AM";
+                        mobileLabel = "Closed (Mon 10am)";
+                    } else if (isWeekday && totalMinutes < 570) {
+                        desktopLabel = "NGX Closed • Opens 10:00 AM";
+                        mobileLabel = "Closed (10am)";
+                    } else {
+                        desktopLabel = "NGX Closed • Opens Tomorrow 10:00 AM";
+                        mobileLabel = "Closed (10am)";
+                    }
+                    titleDesc = "NGX trading floor is closed. Market quotes reflect the official previous close price.";
+                }
+
+                // Render styles
+                if (state === "open") {
+                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 shadow-xs select-none";
+                    dotDesktop.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                    textDesktop.textContent = desktopLabel;
+                    textDesktop.className = "tracking-tight text-emerald-900";
+
+                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-emerald-50 text-emerald-800 border-emerald-300 select-none";
+                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+                    if (textMobile) textMobile.textContent = mobileLabel;
+                } else if (state === "pre_open") {
+                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shadow-xs select-none";
+                    dotDesktop.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+                    textDesktop.textContent = desktopLabel;
+                    textDesktop.className = "tracking-tight text-amber-900";
+
+                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-amber-50 text-amber-800 border-amber-300 select-none";
+                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse";
+                    if (textMobile) textMobile.textContent = mobileLabel;
+                } else {
+                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70 shadow-xs select-none";
+                    dotDesktop.className = "w-2 h-2 rounded-full bg-slate-400";
+                    textDesktop.textContent = desktopLabel;
+                    textDesktop.className = "tracking-tight text-slate-600";
+
+                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 select-none";
+                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-slate-400";
+                    if (textMobile) textMobile.textContent = mobileLabel;
+                }
+
+                pillDesktop.title = `${titleDesc} Click for trading hours schedule.`;
+                if (pillMobile) pillMobile.title = `${titleDesc} Click for trading hours schedule.`;
+            }
+
+            function handlePillClick() {
+                if (typeof showGlobalToast === "function") {
+                    showGlobalToast("⏰ NGX Official Trading: Mon–Fri, 10:00 AM – 2:30 PM WAT (Lagos Time).");
+                }
+            }
+
+            pillDesktop?.addEventListener("click", handlePillClick);
+            pillMobile?.addEventListener("click", handlePillClick);
+
+            updateMarketStatus();
+            setInterval(updateMarketStatus, 30000);
         })();
     </script>
 </body>
