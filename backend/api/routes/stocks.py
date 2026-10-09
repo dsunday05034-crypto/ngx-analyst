@@ -217,6 +217,10 @@ async def get_targets_advisor(ticker: str) -> Dict[str, Any]:
         dip_pct = -8.5
         dip_reason = "Standard -8.5% pullback & value accumulation support level"
 
+    eps_val = float(info.get("eps", 0) or 0)
+    if eps_val < 0:
+        dip_reason = f"⚠️ Stop-loss defense level (Negative EPS ₦{eps_val:.2f} — Avoid averaging down)"
+
     return {
         "ticker": ticker,
         "name": info.get("name", ticker),

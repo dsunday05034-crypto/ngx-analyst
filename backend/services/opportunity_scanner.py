@@ -130,9 +130,17 @@ class OpportunityScanner:
 
         enriched_opportunities = []
         for cand in top_candidates:
-            cand["tech_score"] = 75
-            cand["rsi"] = 58.2
-            cand["macd_signal"] = "bullish"
+            sym = cand.get("ticker", "")
+            try:
+                hist = await self.data_service.get_historical_data(sym, base_price=cand.get("price", 100.0))
+                tech = self.tech_analyzer.get_full_analysis(hist)
+                cand["tech_score"] = tech.get("score", cand.get("scanner_score", 75))
+                cand["rsi"] = tech.get("rsi", {}).get("value", 55.0)
+                cand["macd_signal"] = tech.get("macd", {}).get("signal", "bullish")
+            except Exception:
+                cand["tech_score"] = cand.get("scanner_score", 75)
+                cand["rsi"] = 55.0
+                cand["macd_signal"] = "bullish"
             enriched_opportunities.append(cand)
 
         # Gemini AI Opportunity Synthesis
@@ -184,7 +192,7 @@ class OpportunityScanner:
                     "category": "Industrial Value",
                     "horizon": "Short-Term Momentum Swing (2-8 Weeks)",
                     "horizon_badge": "⚡ Short-Term Swing",
-                    "dip_safety": "🚀 Golden Rule: Bullish Breakout (No Dip Active)",
+                    "dip_safety": "🚀 Golden Rule: Bullish Momentum Expansion (Ride Trend with Trailing Stops)",
                     "strategy": "Short-term swing play (2-8 weeks). Ride breakout momentum toward the ₦365 resistance target, then take profit.",
                     "catalyst": "Expanding plant capacity and resilient domestic infrastructure demand supporting revenue expansion.",
                     "entry_target": "₦295.00 - ₦310.00",

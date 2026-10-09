@@ -48,6 +48,8 @@ class FundamentalAnalyzer:
             score += 5
             
         score = max(0, min(100, score))
+        if eps < 0:
+            score = min(score, 38)
         
         return {
             "pe_assessment": pe_assessment,
