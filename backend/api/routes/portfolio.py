@@ -8,6 +8,7 @@ import asyncio
 from ...models.supabase_db import supabase_db
 from ...services.ngx_data import NGXDataService
 from ...services.ai_analyst import AIAnalyst
+from ...services.dip_safety import DipSafetyAnalyzer
 from ...config import settings
 from ..auth import get_current_user_optional
 
@@ -98,38 +99,44 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
 
         is_long_compounder = (div_y >= 5.0) or (("bank" in sector_str or "financial" in sector_str or "telecom" in sector_str or "industrial" in sector_str) and (0 < pe_v <= 22))
 
-        # Golden Rule Dip / Falling Knife Assessment
-        is_falling_knife = False
-        dip_warning = ""
-        knife_badge = ""
+        # Golden Rule Dip & Range Context Evaluation via DipSafetyAnalyzer
+        p_snapshot = {"price": current_price, "change": day_change}
+        dip_eval = DipSafetyAnalyzer.evaluate(comp_info, p_snapshot)
+        dip_status = dip_eval.get("status", "NORMAL")
+        is_falling_knife = (dip_status == "FALLING_KNIFE") or (eps_v < 0)
+        knife_badge = dip_eval.get("badge", "")
+        dip_warning = dip_eval.get("action_plan", "")
 
-        if pnl_pct < -5.0 or day_change < -2.0:
-            if eps_v < 0 or pe_v < 0:
-                is_falling_knife = True
-                knife_badge = "🛑 Falling Knife Alert"
-                dip_warning = f"Falling knife risk: Negative earnings (EPS ₦{eps_v:.2f}). Avoid averaging down; consider stop-loss!"
-            elif is_long_compounder or eps_v > 2.0:
-                knife_badge = "💎 Quality Pullback"
-                dip_warning = f"Quality dip: Profitable business (EPS ₦{eps_v:.2f}, Yield {div_y:.1f}%). Safe to hold or accumulate on dips."
-            else:
-                knife_badge = "⚠️ Watch Support"
-                dip_warning = "Pullback in progress. Monitor support levels before deploying additional capital."
-
-        if is_long_compounder:
+        if is_falling_knife:
+            h_type = "EXIT"
+            h_label = "🛑 Falling Knife"
+            h_strategy = "Compromised business earnings. Do not average down on Bamboo; enforce capital preservation or stop-loss."
+            h_badge_color = "bg-rose-50 text-rose-700 border-rose-300 animate-pulse"
+        elif pnl_pct >= 25.0:
+            h_type = "SHORT_TERM"
+            h_label = f"🎯 Profit Harvest ({pnl_pct:+.1f}%)"
+            h_strategy = f"Position is up {pnl_pct:+.1f}%. Consider harvesting partial profits (e.g. 15-20%) into cash reserves."
+            h_badge_color = "bg-amber-50 text-amber-700 border-amber-200"
+        elif dip_status == "MOMENTUM_EXPANSION":
+            h_type = "SHORT_TERM"
+            h_label = "🚀 Momentum Expansion"
+            h_strategy = "Bullish momentum in progress. Ride the trend with disciplined trailing stops on Bamboo."
+            h_badge_color = "bg-blue-50 text-blue-700 border-blue-200"
+        elif dip_status == "CONSOLIDATION_VALUE":
+            h_type = "LONG_TERM"
+            h_label = "📦 Value Consolidation"
+            h_strategy = "Consolidating near support. Safe to hold for cash dividends and accumulate in staged tranches."
+            h_badge_color = "bg-teal-50 text-teal-700 border-teal-200"
+        elif dip_status == "QUALITY_DIP":
+            h_type = "LONG_TERM"
+            h_label = "💎 Quality Pullback"
+            h_strategy = "High-quality dip opportunity. Profitable business on discount; safe to accumulate."
+            h_badge_color = "bg-emerald-50 text-emerald-700 border-emerald-200"
+        elif is_long_compounder:
             h_type = "LONG_TERM"
             h_label = "🏛️ Long-Term Core"
             h_strategy = "Core wealth compounder. Keep holding for dividend payouts and multi-year organic growth on Bamboo."
             h_badge_color = "bg-emerald-50 text-emerald-700 border-emerald-200"
-        elif pnl_pct >= 25.0:
-            h_type = "SHORT_TERM"
-            h_label = "⚡ Short-Term Gain (Take Profit?)"
-            h_strategy = f"Up {pnl_pct:+.1f}%. Consider taking partial profits or setting a trailing stop."
-            h_badge_color = "bg-amber-50 text-amber-700 border-amber-200"
-        elif abs(day_change) >= 2.0:
-            h_type = "SHORT_TERM"
-            h_label = "⚡ Tactical Swing / Volatile"
-            h_strategy = "High volatility momentum position. Monitor resistance targets before adding fresh cash."
-            h_badge_color = "bg-purple-50 text-purple-700 border-purple-200"
         else:
             h_type = "LONG_TERM"
             h_label = "🏛️ Long-Term Core Hold"
@@ -301,7 +308,10 @@ async def get_portfolio_ai_brief(request: Request) -> Dict[str, Any]:
     if ai_analyst.model:
         try:
             holdings_summary_str = "\n".join([
-                f"- {h['ticker']} ({h['name']}): {h['shares']} shares @ avg ₦{h['buy_price']}, current price ₦{h['current_price']}, Value: ₦{h['current_value']:,.2f}, P/L: {h['pnl_percent']:.2f}%"
+                f"- {h['ticker']} ({h['name']}) [{h.get('sector', 'Unknown')}]: {h['shares']} shares @ avg cost ₦{h['buy_price']}, "
+                f"current price ₦{h['current_price']} (Total Value: ₦{h['current_value']:,.2f}, P/L: {h['pnl_percent']:+.1f}%), "
+                f"P/E: {h.get('pe_ratio', 'N/A')}x, Trailing EPS: ₦{h.get('eps', 'N/A')}, Dividend Yield: {h.get('dividend_yield', 0.0)}%, "
+                f"Golden Rule Status: {h.get('knife_badge', 'Standard')} ({'WARNING: FALLING KNIFE' if h.get('is_falling_knife') else 'Profitable'})"
                 for h in holdings
             ])
 
@@ -317,23 +327,26 @@ Sector Allocation Breakdown (%): {json.dumps(sector_alloc)}
 Holdings List:
 {holdings_summary_str}
 
-CRITICAL INSTRUCTIONS FOR TONE:
-- Write in clear, direct, and actionable English that is practical and insightful for all investors.
-- Avoid unnecessary Wall Street jargon, and keep all strategic advice direct and easy to execute.
-- For recommendations, give 3 practical, step-by-step tips. Prefix each tip with an emoji:
-  1) Risk & Spreading Capital (e.g. ⚖️ Spread your risk: Don't let 1 stock dominate the portfolio...)
-  2) Dividends & Accumulation (e.g. 💰 Cash champions: How to accumulate solid dividend payers on pullbacks...)
-  3) Profit-taking & Capital Protection (e.g. 🎯 Take your profit: Trimming fast-moving or volatile stocks...)
+CRITICAL INSTRUCTIONS FOR PORTFOLIO DIAGNOSTICS:
+1. Capital Concentration & Sector Risk: If any single holding exceeds 35% of total portfolio value or any single sector (e.g. Banking) exceeds 45%, advise rebalancing into uncorrelated sectors.
+2. The Golden Rule of Dips & Capital Preservation: If any holding has negative EPS or is flagged as a Falling Knife, explicitly warn the investor: DO NOT average down on a falling knife; advise setting strict stop-losses or reallocating to profitable dividend champions.
+3. Quality Compounders & Staged Accumulation: Identify solid, dividend-paying businesses (EPS > 0, attractive valuation) and advise accumulating in staged tranches near support on Bamboo.
+4. Profit Harvesting: Identify fast-rising positions up 15-25%+ and advise locking in partial profits into cash reserves.
+5. Write in clear, actionable English practical for all investors. Avoid unnecessary Wall Street jargon.
+6. Provide 3 practical, step-by-step recommendations prefixed with emojis:
+   1) ⚖️ Capital Sizing / Spread your risk
+   2) 💰 Golden Rule Dip & Dividend Accumulation / 🛑 Capital Preservation
+   3) 🎯 Profit-taking / Macro cushion
 
 Respond ONLY with a valid JSON object matching this schema:
 {{
   "risk_profile": "Conservative" | "Moderate" | "Aggressive" | "High Concentration",
   "diversification_score": <integer from 1 to 100>,
-  "executive_summary": "<2 concise paragraphs in clear, objective English explaining the health of the portfolio, sector balance, and NGX market considerations>",
+  "executive_summary": "<2 concise paragraphs in clear, objective English explaining portfolio health, sector balance, and NGX market considerations>",
   "top_recommendations": [
-    "⚖️ Spread your risk: <clear advice on not letting 1 company take over 40% of their money>",
-    "💰 Buy the dip on cash champions: <clear advice on accumulating reliable dividend stocks on pullbacks>",
-    "🎯 Take your profits: <clear advice on locking in gains when fast-rising stocks jump 15-25%>"
+    "⚖️ <sizing and sector diversification advice>",
+    "💰 or 🛑 <Golden Rule advice on dipping vs avoiding knives>",
+    "🎯 <profit harvesting or macro cushion advice>"
   ]
 }}
 Do not include markdown fences or text outside the JSON.
@@ -373,21 +386,27 @@ Do not include markdown fences or text outside the JSON.
                 f"⚖️ Balanced Sizing: Your largest position ({top_pos['ticker']}) sits at a healthy {top_weight:.1f}% allocation. Maintain this disciplined position sizing across future buys."
             )
 
-    # 2. Performance & Tactical Action
+    # 2. Performance, Falling Knife Prevention & Tactical Action
+    knife_holdings = [h for h in holdings if h.get("is_falling_knife")]
     top_winner = max(holdings, key=lambda h: h.get("pnl_percent", 0.0))
     top_loser = min(holdings, key=lambda h: h.get("pnl_percent", 0.0))
 
-    if top_winner.get("pnl_percent", 0.0) >= 15.0:
+    if knife_holdings:
+        kh = knife_holdings[0]
         dynamic_recs.append(
-            f"🎯 Profit Harvest ({top_winner['ticker']}): {top_winner['name']} is up {top_winner['pnl_percent']:+.1f}%. Consider taking partial profits (e.g. 15–20%) to secure realized gains before potential volatility."
+            f"🛑 Capital Preservation Alert ({kh['ticker']}): {kh['name']} is experiencing negative or distressed earnings (EPS: ₦{kh.get('eps', 0):.2f}). The Golden Rule mandates: DO NOT average down on a falling knife. Enforce capital preservation, consider a stop-loss, or rotate capital into profitable dividend payers on Bamboo."
         )
-    elif top_loser.get("pnl_percent", 0.0) <= -8.0:
+    elif top_winner.get("pnl_percent", 0.0) >= 20.0:
         dynamic_recs.append(
-            f"💰 Cost-Averaging ({top_loser['ticker']}): {top_loser['name']} is trading at {top_loser['pnl_percent']:.1f}% below your weighted entry. If its fundamentals and earnings remain solid, small incremental buys on dips can effectively lower your average cost."
+            f"🎯 Profit Harvest ({top_winner['ticker']}): {top_winner['name']} is up {top_winner['pnl_percent']:+.1f}%. Consider taking partial profits (e.g. 15–20%) into cash reserves before potential market volatility."
+        )
+    elif top_loser.get("pnl_percent", 0.0) <= -8.0 and float(top_loser.get("eps", 0) or 0) > 0:
+        dynamic_recs.append(
+            f"💎 Quality Dip Accumulation ({top_loser['ticker']}): {top_loser['name']} is down {top_loser['pnl_percent']:.1f}%, but retains solid profitability (EPS: ₦{top_loser.get('eps', 0):.2f}, Yield: {top_loser.get('dividend_yield', 0):.1f}%). Safe to accumulate in small staged limit orders near support on Bamboo."
         )
     else:
         dynamic_recs.append(
-            f"💰 Steady Accumulation: Your positions are trading near cost basis ({top_pos['ticker'] if top_pos else 'Holdings'}). Continue holding for dividend eligibility and add shares selectively on pullback days."
+            f"💰 Cash Dividend Compounding: Your holdings ({top_pos['ticker'] if top_pos else 'Core'}) are positioned near support. Maintain discipline, reinvest upcoming cash dividend distributions on Bamboo, and avoid chasing unhedged breakouts."
         )
 
     # 3. Sector & Macro Cushion

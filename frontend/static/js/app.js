@@ -2128,12 +2128,17 @@ async function runPortfolioAIDiagnosis() {
                 <div>
                     <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2.5">Recommended Action Steps</h3>
                     <ul class="space-y-2 text-sm text-gray-300">
-                        ${(brief.top_recommendations || []).map(r => `
-                            <li class="flex items-start gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800/80">
-                                <span class="text-emerald-400 font-bold shrink-0 text-sm">💡</span>
-                                <span class="leading-relaxed text-xs sm:text-[13px] text-gray-200">${r}</span>
+                        ${(brief.top_recommendations || []).map(r => {
+                            const isDanger = String(r).includes('🛑') || String(r).includes('Falling Knife') || String(r).includes('Capital Preservation Alert');
+                            const borderCls = isDanger ? 'bg-rose-950/40 border-rose-850/80 shadow-xs' : 'bg-slate-900/70 border-slate-800/80';
+                            const icon = isDanger ? '🛑' : '💡';
+                            return `
+                            <li class="flex items-start gap-2.5 p-3 rounded-xl border ${borderCls}">
+                                <span class="font-bold shrink-0 text-sm">${icon}</span>
+                                <span class="leading-relaxed text-xs sm:text-[13px] ${isDanger ? 'text-rose-200 font-semibold' : 'text-gray-200'}">${r}</span>
                             </li>
-                        `).join("")}
+                            `;
+                        }).join("")}
                     </ul>
                 </div>
             </div>
