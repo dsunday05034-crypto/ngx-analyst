@@ -108,10 +108,11 @@ Execution Timing Context & Golden Rule Assessment:
 
 IMPORTANT INSTRUCTIONS:
 1. Reconcile valuation with entry timing. Do NOT issue an unhedged immediate "BUY" if the stock is extended at 52-week highs or resistance.
-2. If the stock has great valuation but is moving sideways/consolidating in a value range, choose "ACCUMULATE" and advise staged tranche buying.
-3. If the stock is in an active quality pullback to support, choose "BUY".
-4. If the stock is near 52-week highs or overbought resistance, choose "HOLD" (or advise waiting for support on watchlist).
-5. If the stock has negative EPS or severe balance sheet distress, choose "SELL".
+2. If the stock has great valuation but is moving sideways/consolidating in a value range (Timing State: ACCUMULATE_TRANCHES), choose "ACCUMULATE" and advise staged tranche buying.
+3. If the stock is in an active quality pullback to support (Timing State: BUY_DIP), choose "BUY" and discuss the dip entry.
+4. If the stock is experiencing a bullish momentum rally (Timing State: MOMENTUM_RUN), choose "BUY" and explain the momentum trend expansion and trailing stop risk management (do NOT claim the stock is dipping).
+5. If the stock is near 52-week highs or overbought resistance (Timing State: WAIT_PULLBACK), choose "HOLD" (or advise waiting for support on watchlist).
+6. If the stock has negative EPS or severe balance sheet distress (Timing State: AVOID_KNIFE), choose "SELL".
 
 Respond ONLY with a valid JSON object matching this schema:
 {{
@@ -133,7 +134,7 @@ Do not include markdown codeblocks or text outside the JSON object.
 """
             response = await asyncio.wait_for(
                 self.model.generate_content_async(prompt),
-                timeout=4.5
+                timeout=8.0
             )
             raw_text = response.text.strip()
             
@@ -167,6 +168,7 @@ Do not include markdown codeblocks or text outside the JSON object.
         c_info = company_info or {}
         pe_str = f"P/E: {c_info.get('pe_ratio', 'N/A')}x"
         div_str = f"Yield: {c_info.get('dividend_yield', 'N/A')}%"
+        change_val = float(price_data.get("change", 0) or 0)
         
         # 1. Falling Knife
         if timing_stance == "AVOID_KNIFE" or (fund_score < 42):
@@ -184,8 +186,25 @@ Do not include markdown codeblocks or text outside the JSON object.
                 f"{ticker} maintains a solid business profile ({fund_score}/100), but is currently trading near overhead resistance / 52-week highs. "
                 "Entering at current levels carries an unfavorable risk-to-reward ratio. Add to Watchlist and wait for a natural dip toward support before deploying capital."
             )
-        # 3. Value Consolidation (e.g. UBA sideways at ₦44.50, ~19% off highs)
-        elif timing_stance == "ACCUMULATE_TRANCHES" or (fund_score >= 68 and abs(float(price_data.get("change", 0) or 0)) <= 0.6):
+        # 3. Bullish Momentum Expansion (Rally in progress)
+        elif timing_stance == "MOMENTUM_RUN":
+            verdict = "BUY"
+            confidence = 84.0
+            reasoning = (
+                f"{ticker} is experiencing bullish momentum expansion on the NGX (24h: {change_val:+.2f}%, {discount_pct:.1f}% below 52-week peak). "
+                f"Supported by solid fundamental health ({fund_score}/100) and healthy trading velocity, the stock is breaking out to higher price levels. "
+                "Momentum buyers can participate with disciplined trailing stop-loss orders on Bamboo, while long-term investors should hold existing positions to capture continued upside."
+            )
+        # 4. Active Quality Dip
+        elif timing_stance == "BUY_DIP":
+            verdict = "BUY"
+            confidence = 84.0
+            reasoning = (
+                f"{ticker} is undergoing an approved Quality Dip. Proven balance sheet strength ({fund_score}/100) paired with temporary price softness "
+                f"({discount_pct:.1f}% off 52-week highs) offers a high-probability entry for long-term compounding and dividend harvesting on Bamboo."
+            )
+        # 5. Value Consolidation (e.g. sideways in value range)
+        elif timing_stance == "ACCUMULATE_TRANCHES":
             verdict = "ACCUMULATE"
             confidence = 78.0
             reasoning = (
@@ -193,21 +212,29 @@ Do not include markdown codeblocks or text outside the JSON object.
                 f"With the stock consolidating sideways {discount_pct:.1f}% below its 52-week high, the market is presenting a favorable accumulation window. "
                 "Rather than executing unhedged market orders, investors should scale into positions in staged tranches near support on Bamboo."
             )
-        # 4. Active Quality Dip
-        elif timing_stance == "BUY_DIP" or (fund_score >= 68 and avg_score >= 62):
-            verdict = "BUY"
-            confidence = 84.0
+        # 6. Speculative Dip
+        elif timing_stance == "CAUTION_PULLBACK":
+            verdict = "HOLD"
+            confidence = 62.0
             reasoning = (
-                f"{ticker} is undergoing an approved Quality Dip. Proven balance sheet strength ({fund_score}/100) paired with temporary price softness "
-                f"({discount_pct:.1f}% off 52-week highs) offers a high-probability entry for long-term compounding and dividend harvesting on Bamboo."
+                f"{ticker} is pulling back ({discount_pct:.1f}% off 52-week highs), but fundamental metrics remain moderate ({fund_score}/100). "
+                "While not an outright falling knife, the margin of safety is narrow. Investors are advised to wait for selling volume to dry up and a confirmed support bounce."
             )
-        # 5. Bullish Momentum Expansion
-        elif timing_stance == "MOMENTUM_RUN" or (avg_score >= 68):
-            verdict = "BUY"
-            confidence = 80.0
+        # Generic score-based fallbacks only when timing_stance is NEUTRAL / unassigned
+        elif fund_score >= 68 and abs(change_val) <= 0.6:
+            verdict = "ACCUMULATE"
+            confidence = 78.0
             reasoning = (
-                f"{ticker} exhibits positive upward momentum on the NGX. Supported by solid fundamental health ({fund_score}/100), "
-                "institutional accumulation is pushing the trend higher. Momentum buyers can participate with disciplined trailing stops."
+                f"{ticker} offers an attractive fundamental valuation profile ({pe_str}, {div_str}, Score: {fund_score}/100). "
+                f"With the stock consolidating sideways {discount_pct:.1f}% below its 52-week high, the market is presenting a favorable accumulation window. "
+                "Rather than executing unhedged market orders, investors should scale into positions in staged tranches near support on Bamboo."
+            )
+        elif fund_score >= 68 and avg_score >= 62:
+            verdict = "BUY"
+            confidence = 82.0
+            reasoning = (
+                f"{ticker} is backed by solid fundamental quality ({fund_score}/100) and steady technical structure. "
+                f"Trading {discount_pct:.1f}% off 52-week highs, long-term investors can establish positions on Bamboo."
             )
         else:
             verdict = "HOLD"

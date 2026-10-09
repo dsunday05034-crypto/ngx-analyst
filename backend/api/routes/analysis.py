@@ -78,6 +78,21 @@ def reconcile_recommendation(
             ai_verdict["confidence"] = max(80.0, min(92.0, confidence))
         return ai_verdict
 
+    # 5. Bullish Momentum Expansion: Confirm BUY and sanitize any dip references
+    if timing_stance == "MOMENTUM_RUN":
+        if "BUY" in raw_verdict or raw_verdict == "ACCUMULATE":
+            ai_verdict["verdict"] = "BUY"
+            ai_verdict["confidence"] = max(80.0, min(92.0, confidence))
+            reasoning_lower = ai_verdict.get("reasoning", "").lower()
+            if "quality dip" in reasoning_lower or "price softness" in reasoning_lower or "pullback" in reasoning_lower:
+                change_val = float(price_info.get("change", 0) or 0)
+                ai_verdict["reasoning"] = (
+                    f"{company_info.get('name', 'This company')} is experiencing bullish momentum expansion on the NGX ({change_val:+.2f}% 24h change). "
+                    f"With strong upward velocity and sitting {discount_pct:.1f}% below its 52-week peak, the stock is breaking higher. "
+                    "Momentum buyers can participate with tight trailing stops on Bamboo, while long-term holders should maintain existing positions for continued appreciation."
+                )
+        return ai_verdict
+
     return ai_verdict
 
 @router.get("/{ticker}")

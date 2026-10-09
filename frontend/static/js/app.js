@@ -993,11 +993,21 @@ function populateUI(data) {
             takeawayTitle.textContent = "Daily AI Limit Reached (3 of 3 Stocks Used)";
             takeawayTitle.className = "text-xs font-bold text-amber-400 uppercase tracking-wider";
             takeawayDesc.innerHTML = `You have used your 3 free guest analyses for today. <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="text-emerald-400 font-bold underline hover:text-emerald-300">Sign in or create a free account</a> to get unlimited AI recommendations, portfolio tracking, and price target alerts.`;
+        } else if (dip && (dip.status === 'MOMENTUM_EXPANSION' || dip.timing_stance === 'MOMENTUM_RUN')) {
+            if (takeawayIcon) takeawayIcon.textContent = "🚀";
+            takeawayTitle.textContent = "Key Takeaway: Bullish Momentum in Motion";
+            takeawayTitle.className = "text-xs font-bold text-blue-400 uppercase tracking-wider";
+            takeawayDesc.textContent = `The stock is breaking higher with positive price velocity and volume. Momentum traders can ride the trend using disciplined trailing stops on Bamboo, while long-term investors should hold their positions for continued upside.`;
         } else if (vUpper.includes("ACCUMULATE")) {
             if (takeawayIcon) takeawayIcon.textContent = "📦";
             takeawayTitle.textContent = "Key Takeaway: Staged Accumulation Zone";
             takeawayTitle.className = "text-xs font-bold text-teal-400 uppercase tracking-wider";
             takeawayDesc.textContent = `Strong fundamental value consolidating near support. The stock offers attractive long-term valuation metrics, but isn't rushing upward today. Build positions gradually with staged limit orders on Bamboo rather than placing urgent market orders.`;
+        } else if (dip && (dip.status === 'QUALITY_DIP' || dip.timing_stance === 'BUY_DIP')) {
+            if (takeawayIcon) takeawayIcon.textContent = "💎";
+            takeawayTitle.textContent = "Key Takeaway: Prime Quality Dip";
+            takeawayTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wider";
+            takeawayDesc.textContent = `A fundamentally strong, profitable company trading at a temporary discount. This represents a high-probability window to accumulate shares for long-term compounding and dividends on Bamboo.`;
         } else if (vUpper.includes("BUY")) {
             if (takeawayIcon) takeawayIcon.textContent = "🟢";
             takeawayTitle.textContent = "Key Takeaway: Attractive Buying Opportunity";
