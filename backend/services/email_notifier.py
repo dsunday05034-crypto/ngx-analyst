@@ -610,7 +610,7 @@ Do not include markdown codeblocks or text outside the JSON object.
     ) -> Dict[str, Any]:
         """Dispatches user feedback/complaint directly to admin inbox with reply_to set to user."""
         clean_user_email = user_email.strip().lower()
-        admin_recipient = getattr(settings, "ADMIN_EMAIL", "dsunday05034@gmail.com").strip().lower()
+        admin_recipient = getattr(settings, "ADMIN_EMAIL", getattr(settings, "SUPPORT_EMAIL", "support@danielsunday.name.ng")).strip().lower()
         metadata = metadata or {}
 
         category_labels = {

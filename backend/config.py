@@ -10,7 +10,7 @@ class Settings:
     RESEND_API_KEY: str = os.getenv("RESEND_API_KEY", "")
     RESEND_FROM_EMAIL: str = os.getenv("RESEND_FROM_EMAIL", "alerts@danielsunday.name.ng")
     SUPPORT_EMAIL: str = os.getenv("SUPPORT_EMAIL", "support@danielsunday.name.ng")
-    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "dsunday05034@gmail.com")
+    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "support@danielsunday.name.ng")
     NGN_MARKET_BASE_URL: str = 'https://api.ngnmarket.com/v1'
     
     # Supabase Cloud Database & Auth
