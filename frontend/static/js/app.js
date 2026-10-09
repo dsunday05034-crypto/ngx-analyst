@@ -802,10 +802,13 @@ function formatTrillion(num) {
 
 function getSignalColorClass(signal, isVerdict = false) {
     const s = String(signal).toLowerCase();
-    if (s.includes('bullish') || s === 'buy' || s.includes('undervalued') || s.includes('positive') || s.includes('high yield')) {
+    if (s.includes('accumulate')) {
+        return 'bg-teal-950 text-teal-300 border border-teal-700 shadow-sm';
+    }
+    if (s.includes('bullish') || s.includes('buy') || s.includes('undervalued') || s.includes('positive') || s.includes('high yield')) {
         return 'bg-emerald-900/50 text-emerald-400 border border-emerald-800';
     }
-    if (s.includes('bearish') || s === 'sell' || s.includes('overvalued') || s.includes('negative') || s.includes('overbought')) {
+    if (s.includes('bearish') || s.includes('sell') || s.includes('knife') || s.includes('avoid') || s.includes('overvalued') || s.includes('negative') || s.includes('overbought')) {
         return 'bg-red-900/50 text-red-400 border border-red-800';
     }
     if (s.includes('oversold')) {
@@ -922,7 +925,7 @@ function populateUI(data) {
         if (dip.status === 'FALLING_KNIFE') {
             if (grIcon) grIcon.textContent = "🛑";
             if (grBadge) {
-                grBadge.textContent = "🛑 Falling Knife Alert (High Risk)";
+                grBadge.textContent = dip.badge || "🛑 Falling Knife Alert (High Risk)";
                 grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-rose-950 text-rose-300 border border-rose-700 animate-pulse";
             }
             grCard.className = "mb-5 p-4 rounded-xl border border-rose-800/80 bg-rose-950/20 shadow-sm transition-all duration-300";
@@ -930,28 +933,51 @@ function populateUI(data) {
         } else if (dip.status === 'QUALITY_DIP') {
             if (grIcon) grIcon.textContent = "💎";
             if (grBadge) {
-                grBadge.textContent = "💎 Quality Dip (Safe Accumulation)";
+                grBadge.textContent = dip.badge || "💎 Quality Dip (Prime Accumulation)";
                 grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-emerald-950 text-emerald-300 border border-emerald-700";
             }
             grCard.className = "mb-5 p-4 rounded-xl border border-emerald-800/80 bg-emerald-950/20 shadow-sm transition-all duration-300";
             if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-emerald-800/60 bg-emerald-950/40";
+        } else if (dip.status === 'CONSOLIDATION_VALUE') {
+            if (grIcon) grIcon.textContent = "📦";
+            if (grBadge) {
+                grBadge.textContent = dip.badge || "📦 Value Consolidation (Staged Accumulation)";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-teal-950 text-teal-300 border border-teal-700";
+            }
+            grCard.className = "mb-5 p-4 rounded-xl border border-teal-800/80 bg-teal-950/20 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-teal-800/60 bg-teal-950/40";
+        } else if (dip.status === 'EXTENDED_RESISTANCE') {
+            if (grIcon) grIcon.textContent = "⏸️";
+            if (grBadge) {
+                grBadge.textContent = dip.badge || "⏸️ Extended Near Resistance (Wait for Pullback)";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700";
+            }
+            grCard.className = "mb-5 p-4 rounded-xl border border-amber-800/80 bg-amber-950/20 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-amber-800/60 bg-amber-950/40";
+        } else if (dip.status === 'MOMENTUM_EXPANSION') {
+            if (grIcon) grIcon.textContent = "🚀";
+            if (grBadge) {
+                grBadge.textContent = dip.badge || "🚀 Bullish Momentum Expansion";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700";
+            }
+            grCard.className = "mb-5 p-4 rounded-xl border border-blue-800/80 bg-blue-950/20 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-blue-800/60 bg-blue-950/40";
         } else if (dip.status === 'SPECULATIVE_DIP') {
             if (grIcon) grIcon.textContent = "⚠️";
             if (grBadge) {
-                grBadge.textContent = "⚠️ Speculative Dip (Wait for Support)";
+                grBadge.textContent = dip.badge || "⚠️ Speculative Dip (Wait for Support)";
                 grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700";
             }
             grCard.className = "mb-5 p-4 rounded-xl border border-amber-800/80 bg-amber-950/20 shadow-sm transition-all duration-300";
             if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-amber-800/60 bg-amber-950/40";
         } else {
-            // NO_DIP_RALLY
-            if (grIcon) grIcon.textContent = "🚀";
+            if (grIcon) grIcon.textContent = "ℹ️";
             if (grBadge) {
-                grBadge.textContent = "🚀 Momentum Rally (No Dip Active)";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-teal-950 text-teal-300 border border-teal-700";
+                grBadge.textContent = dip.badge || "Market Status Normal";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-teal-800/80 bg-teal-950/20 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-teal-800/60 bg-teal-950/40";
+            grCard.className = "mb-5 p-4 rounded-xl border border-slate-800 bg-slate-900/40 shadow-sm transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-slate-800 bg-slate-900/60";
         }
     }
 
@@ -967,16 +993,21 @@ function populateUI(data) {
             takeawayTitle.textContent = "Daily AI Limit Reached (3 of 3 Stocks Used)";
             takeawayTitle.className = "text-xs font-bold text-amber-400 uppercase tracking-wider";
             takeawayDesc.innerHTML = `You have used your 3 free guest analyses for today. <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="text-emerald-400 font-bold underline hover:text-emerald-300">Sign in or create a free account</a> to get unlimited AI recommendations, portfolio tracking, and price target alerts.`;
+        } else if (vUpper.includes("ACCUMULATE")) {
+            if (takeawayIcon) takeawayIcon.textContent = "📦";
+            takeawayTitle.textContent = "Key Takeaway: Staged Accumulation Zone";
+            takeawayTitle.className = "text-xs font-bold text-teal-400 uppercase tracking-wider";
+            takeawayDesc.textContent = `Strong fundamental value consolidating near support. The stock offers attractive long-term valuation metrics, but isn't rushing upward today. Build positions gradually with staged limit orders on Bamboo rather than placing urgent market orders.`;
         } else if (vUpper.includes("BUY")) {
             if (takeawayIcon) takeawayIcon.textContent = "🟢";
             takeawayTitle.textContent = "Key Takeaway: Attractive Buying Opportunity";
             takeawayTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wider";
             takeawayDesc.textContent = `This stock looks fundamentally sound and reasonably valued on the exchange. If you are building a long-term Nigerian portfolio for share price growth and dividend payouts, this is an attractive time to accumulate shares on Bamboo.`;
-        } else if (vUpper.includes("HOLD")) {
+        } else if (vUpper.includes("HOLD") || vUpper.includes("WATCHLIST")) {
             if (takeawayIcon) takeawayIcon.textContent = "🟡";
-            takeawayTitle.textContent = "Key Takeaway: Keep Holding, Don't Rush";
+            takeawayTitle.textContent = "Key Takeaway: Keep Holding / Add to Watchlist";
             takeawayTitle.className = "text-xs font-bold text-amber-400 uppercase tracking-wider";
-            takeawayDesc.textContent = `The business is stable, but current prices already reflect fair value. If you already own shares on Bamboo, keep holding them for dividends. If you don't own it yet, there's no rush to buy today—wait for a better entry price.`;
+            takeawayDesc.textContent = `The business is stable, but price is near short-term resistance or fair value. If you already own shares on Bamboo, keep holding them for dividends. If you don't own it yet, there's no rush to buy today—wait for a natural pullback toward support.`;
         } else {
             if (takeawayIcon) takeawayIcon.textContent = "🔴";
             takeawayTitle.textContent = "Key Takeaway: Exercise Caution";

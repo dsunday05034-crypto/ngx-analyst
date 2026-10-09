@@ -34,7 +34,8 @@ class AIAnalyst:
         price_data: Dict[str, Any],
         technical_analysis: Dict[str, Any],
         fundamental_analysis: Dict[str, Any],
-        company_info: Optional[Dict[str, Any]] = None
+        company_info: Optional[Dict[str, Any]] = None,
+        dip_safety: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         cache_key = ticker.strip().upper()
         now = time.time()
@@ -44,7 +45,7 @@ class AIAnalyst:
                 return cached_data
 
         if not self.model:
-            return self._get_mock_analysis(ticker, price_data, technical_analysis, fundamental_analysis)
+            return self._get_mock_analysis(ticker, price_data, technical_analysis, fundamental_analysis, company_info, dip_safety)
             
         try:
             name = company_info.get("name", ticker) if company_info else ticker
@@ -71,14 +72,24 @@ class AIAnalyst:
             dividend_analysis = fundamental_analysis.get("dividend_analysis", "Neutral")
             market_cap_category = fundamental_analysis.get("market_cap_category", "Large Cap")
 
+            # Timing & Range Context
+            h52 = company_info.get("52_week_high", "N/A") if company_info else "N/A"
+            l52 = company_info.get("52_week_low", "N/A") if company_info else "N/A"
+            discount_pct = dip_safety.get("discount_from_high_pct", "N/A") if dip_safety else "N/A"
+            timing_stance = dip_safety.get("timing_stance", "NEUTRAL") if dip_safety else "NEUTRAL"
+            timing_headline = dip_safety.get("headline", "Standard assessment") if dip_safety else "Standard assessment"
+            timing_action = dip_safety.get("action_plan", "Standard assessment") if dip_safety else "Standard assessment"
+
             prompt = f"""
-You are an expert equity research analyst specializing in Nigerian Stock Exchange (NGX) equities.
-Analyze the following asset data for {name} ({ticker}) in the {sector} sector:
+You are a senior equity research analyst specializing in the Nigerian Stock Exchange (NGX).
+Evaluate the investment thesis for {name} ({ticker}) in the {sector} sector:
 
-Current Price: ₦{price}
-24h Price Change: {change}%
+Current Market Snapshot:
+- Current Price: ₦{price}
+- 24h Price Change: {change}%
+- 52-Week Range: Low ₦{l52} — High ₦{h52} (Discount from 52-Week Peak: {discount_pct}%)
 
-Technical Indicators (Technical Health Score: {tech_score}/100):
+Technical Indicators (Technical Composite Score: {tech_score}/100):
 - RSI (14): {rsi_value} ({rsi_signal})
 - MACD Line: {macd_val} (Signal: {macd_signal})
 - Moving Averages: SMA20={sma20}, SMA50={sma50} (Signal: {ma_signal})
@@ -86,20 +97,31 @@ Technical Indicators (Technical Health Score: {tech_score}/100):
 
 Fundamental Indicators (Fundamental Health Score: {fund_score}/100):
 - P/E Ratio: {pe_val} (Assessment: {pe_assessment})
-- Earnings Per Share (EPS): ₦{eps_val} (Trend: {eps_trend})
+- Trailing EPS: ₦{eps_val} (Trend: {eps_trend})
 - Dividend Yield: {div_val}% (Assessment: {dividend_analysis})
 - Market Cap Tier: {market_cap_category}
 
-Deliver an objective recommendation for a Nigerian retail investor deciding whether to buy this stock today.
+Execution Timing Context & Golden Rule Assessment:
+- Timing State: {timing_stance}
+- Market Context: {timing_headline}
+- Execution Guidance: {timing_action}
+
+IMPORTANT INSTRUCTIONS:
+1. Reconcile valuation with entry timing. Do NOT issue an unhedged immediate "BUY" if the stock is extended at 52-week highs or resistance.
+2. If the stock has great valuation but is moving sideways/consolidating in a value range, choose "ACCUMULATE" and advise staged tranche buying.
+3. If the stock is in an active quality pullback to support, choose "BUY".
+4. If the stock is near 52-week highs or overbought resistance, choose "HOLD" (or advise waiting for support on watchlist).
+5. If the stock has negative EPS or severe balance sheet distress, choose "SELL".
+
 Respond ONLY with a valid JSON object matching this schema:
 {{
-  "verdict": "BUY" | "HOLD" | "SELL",
-  "confidence": <integer from 1 to 100>,
-  "reasoning": "<concise 2-3 paragraph explanation of the decision, mentioning key catalysts and technical setup in Nigerian Naira>",
+  "verdict": "BUY" | "ACCUMULATE" | "HOLD" | "SELL",
+  "confidence": <integer from 50 to 95>,
+  "reasoning": "<concise 2-3 paragraph institutional analysis explaining valuation, price context, and exact execution approach in Nigerian Naira>",
   "key_points": [
-    "<strength or positive catalyst 1>",
-    "<strength or positive catalyst 2>",
-    "<strength or positive catalyst 3>"
+    "<catalyst or core fundamental strength 1>",
+    "<catalyst or core fundamental strength 2>",
+    "<timing/valuation setup 3>"
   ],
   "risks": [
     "<specific risk factor 1>",
@@ -111,7 +133,7 @@ Do not include markdown codeblocks or text outside the JSON object.
 """
             response = await asyncio.wait_for(
                 self.model.generate_content_async(prompt),
-                timeout=4.0
+                timeout=4.5
             )
             raw_text = response.text.strip()
             
@@ -126,38 +148,87 @@ Do not include markdown codeblocks or text outside the JSON object.
             
         except Exception as e:
             logger.warning(f"AI analysis failed: {e}. Falling back to mock analysis.")
-            return self._get_mock_analysis(ticker, price_data, technical_analysis, fundamental_analysis)
+            return self._get_mock_analysis(ticker, price_data, technical_analysis, fundamental_analysis, company_info, dip_safety)
 
-    def _get_mock_analysis(self, ticker: str, price_data: Dict[str, Any], tech: Dict[str, Any], fund: Dict[str, Any]) -> Dict[str, Any]:
+    def _get_mock_analysis(
+        self,
+        ticker: str,
+        price_data: Dict[str, Any],
+        tech: Dict[str, Any],
+        fund: Dict[str, Any],
+        company_info: Optional[Dict[str, Any]] = None,
+        dip_safety: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         tech_score = tech.get("score", 50)
         fund_score = fund.get("score", 50)
         avg_score = (tech_score + fund_score) / 2
+        timing_stance = dip_safety.get("timing_stance", "NEUTRAL") if dip_safety else "NEUTRAL"
+        discount_pct = dip_safety.get("discount_from_high_pct", 15.0) if dip_safety else 15.0
+        c_info = company_info or {}
+        pe_str = f"P/E: {c_info.get('pe_ratio', 'N/A')}x"
+        div_str = f"Yield: {c_info.get('dividend_yield', 'N/A')}%"
         
-        if avg_score >= 68:
-            verdict = "BUY"
-            confidence = round(min(95.0, avg_score + 8), 1)
-            reasoning = f"{ticker} exhibits compelling momentum on the NGX. With a fundamental rating of {fund_score}/100 and solid technical alignment ({tech_score}/100), the risk-to-reward ratio currently tilts favorably for accumulation."
-        elif avg_score <= 42:
+        # 1. Falling Knife
+        if timing_stance == "AVOID_KNIFE" or (fund_score < 42):
             verdict = "SELL"
-            confidence = round(min(90.0, 100 - avg_score), 1)
-            reasoning = f"{ticker} is encountering headwinds. With technical weakness at {tech_score}/100 and valuation/earnings pressure ({fund_score}/100), capital preservation and taking profit or waiting on the sidelines is recommended."
+            confidence = 88.0
+            reasoning = (
+                f"{ticker} presents elevated downside risk. Despite optical price discounts, fundamental health is compromised "
+                f"({fund_score}/100 rating). The Golden Rule dictates capital preservation: avoid averaging down until audited earnings stabilize."
+            )
+        # 2. Extended at Resistance / 52W High
+        elif timing_stance == "WAIT_PULLBACK":
+            verdict = "HOLD"
+            confidence = 68.0
+            reasoning = (
+                f"{ticker} maintains a solid business profile ({fund_score}/100), but is currently trading near overhead resistance / 52-week highs. "
+                "Entering at current levels carries an unfavorable risk-to-reward ratio. Add to Watchlist and wait for a natural dip toward support before deploying capital."
+            )
+        # 3. Value Consolidation (e.g. UBA sideways at ₦44.50, ~19% off highs)
+        elif timing_stance == "ACCUMULATE_TRANCHES" or (fund_score >= 68 and abs(float(price_data.get("change", 0) or 0)) <= 0.6):
+            verdict = "ACCUMULATE"
+            confidence = 78.0
+            reasoning = (
+                f"{ticker} offers an attractive fundamental valuation profile ({pe_str}, {div_str}, Score: {fund_score}/100). "
+                f"With the stock consolidating sideways {discount_pct:.1f}% below its 52-week high, the market is presenting a favorable accumulation window. "
+                "Rather than executing unhedged market orders, investors should scale into positions in staged tranches near support on Bamboo."
+            )
+        # 4. Active Quality Dip
+        elif timing_stance == "BUY_DIP" or (fund_score >= 68 and avg_score >= 62):
+            verdict = "BUY"
+            confidence = 84.0
+            reasoning = (
+                f"{ticker} is undergoing an approved Quality Dip. Proven balance sheet strength ({fund_score}/100) paired with temporary price softness "
+                f"({discount_pct:.1f}% off 52-week highs) offers a high-probability entry for long-term compounding and dividend harvesting on Bamboo."
+            )
+        # 5. Bullish Momentum Expansion
+        elif timing_stance == "MOMENTUM_RUN" or (avg_score >= 68):
+            verdict = "BUY"
+            confidence = 80.0
+            reasoning = (
+                f"{ticker} exhibits positive upward momentum on the NGX. Supported by solid fundamental health ({fund_score}/100), "
+                "institutional accumulation is pushing the trend higher. Momentum buyers can participate with disciplined trailing stops."
+            )
         else:
             verdict = "HOLD"
-            confidence = round(max(55.0, 100 - abs(50 - avg_score) * 2), 1)
-            reasoning = f"{ticker} shows balanced signals. The technical score of {tech_score}/100 and fundamental score of {fund_score}/100 reflect consolidation. Investors should wait for a decisive breakout above resistance before committing new capital."
+            confidence = 60.0
+            reasoning = (
+                f"{ticker} reflects balanced, sideways conditions. With technical indicators at {tech_score}/100 and fundamentals at {fund_score}/100, "
+                "the stock lacks an immediate directional catalyst. Monitor price action near key moving averages before taking new positions."
+            )
             
         return {
             "verdict": verdict,
             "confidence": confidence,
             "reasoning": reasoning,
             "key_points": [
-                f"Technical Composite: {tech_score}/100 ({tech.get('macd', {}).get('signal', 'neutral')} MACD)",
                 f"Fundamental Valuation: {fund_score}/100 ({fund.get('pe_assessment', 'Neutral')})",
-                f"Market Capitalization: {fund.get('market_cap_category', 'Large Cap')}"
+                f"Technical Composite: {tech_score}/100 ({tech.get('macd', {}).get('signal', 'neutral')} MACD)",
+                f"Timing Setup: {dip_safety.get('headline', 'Market consolidation') if dip_safety else 'Consolidation'}"
             ],
             "risks": [
-                "Macroeconomic and inflation volatility in Nigeria",
-                "Foreign exchange and monetary policy rate adjustments",
-                "Sector liquidity and institutional trading volume"
+                "Macroeconomic interest rate and inflation shifts in Nigeria",
+                "Foreign exchange and banking sector regulatory adjustments",
+                "Exchange liquidity and institutional order-book volatility"
             ]
         }
