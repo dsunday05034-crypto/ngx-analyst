@@ -9,85 +9,85 @@
     <!-- Market Status Banner -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
         <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 inline-flex items-center gap-1.5 shadow-2xs">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live NGX Market Pulse
+            <span class="text-[11px] font-black uppercase tracking-wider text-[#ccff00] bg-[#121217] px-2.5 py-1 rounded-full border border-zinc-800 inline-flex items-center gap-1.5 shadow-2xs">
+                <span class="w-2 h-2 rounded-full bg-[#ccff00] animate-pulse"></span> Live NGX Market Pulse
             </span>
-            <span class="text-xs text-slate-400 font-medium hidden sm:inline">•</span>
-            <p class="text-xs text-slate-500 font-medium">Real-time Nigerian equities overview, AI radar & institutional convictions</p>
+            <span class="text-xs text-zinc-500 font-medium hidden sm:inline">•</span>
+            <p class="text-xs text-zinc-400 font-medium">Real-time Nigerian equities overview, AI radar & institutional convictions</p>
         </div>
     </div>
 
     <!-- TOP BENTO ROW: 3 STAT CARDS -->
     <div id="market-pulse-section" class="grid grid-cols-1 md:grid-cols-3 gap-4">
         
-        <!-- CARD 1: ASI (Crisp White Card with Mini Green Trend Bars) -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 relative overflow-hidden flex flex-col justify-between bento-card">
+        <!-- CARD 1: ASI (Obsidian Bento Card with Mini Trend Bars) -->
+        <div class="bg-[#121217] rounded-2xl p-5 border border-zinc-800 shadow-sm text-white relative overflow-hidden flex flex-col justify-between bento-card">
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">All-Share Index (ASI)</span>
-                    <button type="button" class="term-help-btn text-xs text-emerald-600 hover:text-emerald-700" data-term="asi">ℹ️</button>
+                    <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">All-Share Index (ASI)</span>
+                    <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="asi">ℹ️</button>
                 </div>
-                <div class="text-2xl lg:text-3xl font-extrabold font-mono text-slate-900 tracking-tight" id="asi-val">Loading...</div>
-                <div class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 mt-1.5" id="asi-change">
+                <div class="text-2xl lg:text-3xl font-black font-mono text-white tracking-tight" id="asi-val">Loading...</div>
+                <div class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 mt-1.5" id="asi-change">
                     +0.00%
                 </div>
             </div>
-            <div class="flex items-end justify-between mt-4 pt-3 border-t border-slate-100">
-                <span class="text-[11px] text-slate-500">Market Thermometer</span>
-                <!-- Mini Vertical Green Bars (AeuxGlobal accent) -->
+            <div class="flex items-end justify-between mt-4 pt-3 border-t border-zinc-800/80">
+                <span class="text-[11px] text-zinc-400">Market Thermometer</span>
+                <!-- Mini Vertical Green Bars -->
                 <div class="flex items-end gap-1 h-6 opacity-90">
-                    <span class="w-1.5 h-2.5 bg-emerald-300 rounded-full"></span>
-                    <span class="w-1.5 h-4 bg-emerald-400 rounded-full"></span>
-                    <span class="w-1.5 h-3 bg-emerald-500 rounded-full"></span>
-                    <span class="w-1.5 h-5 bg-emerald-600 rounded-full"></span>
-                    <span class="w-1.5 h-6 bg-emerald-500 rounded-full animate-pulse"></span>
+                    <span class="w-1.5 h-2.5 bg-emerald-600 rounded-full"></span>
+                    <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
+                    <span class="w-1.5 h-3 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-[#ccff00] rounded-full animate-pulse"></span>
                 </div>
             </div>
         </div>
 
-        <!-- CARD 2: Total Market Cap (Crisp White Card with Mini Indicators) -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 flex flex-col justify-between bento-card relative">
+        <!-- CARD 2: Total Market Cap -->
+        <div class="bg-[#121217] rounded-2xl p-5 border border-zinc-800 shadow-sm text-white flex flex-col justify-between bento-card relative">
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Market Cap</span>
-                    <button type="button" class="term-help-btn text-xs text-emerald-600 hover:text-emerald-700" data-term="market_cap">ℹ️</button>
+                    <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Total Market Cap</span>
+                    <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="market_cap">ℹ️</button>
                 </div>
-                <div class="text-2xl lg:text-3xl font-extrabold font-mono text-slate-900 tracking-tight" id="mcap-val">Loading...</div>
-                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 mt-1.5">
+                <div class="text-2xl lg:text-3xl font-black font-mono text-white tracking-tight" id="mcap-val">Loading...</div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#ccff00] bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800 mt-1.5">
                     Equities & Bonds
                 </span>
             </div>
-            <div class="flex items-end justify-between mt-4 pt-3 border-t border-slate-100">
-                <span class="text-[11px] text-slate-500">Listed valuation</span>
+            <div class="flex items-end justify-between mt-4 pt-3 border-t border-zinc-800/80">
+                <span class="text-[11px] text-zinc-400">Listed valuation</span>
                 <!-- Mini Indicator Bars -->
                 <div class="flex items-end gap-1 h-6">
-                    <span class="w-1.5 h-4 bg-rose-400 rounded-full"></span>
+                    <span class="w-1.5 h-4 bg-rose-500 rounded-full"></span>
                     <span class="w-1.5 h-6 bg-emerald-400 rounded-full"></span>
-                    <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-[#ccff00] rounded-full"></span>
                 </div>
             </div>
         </div>
 
-        <!-- CARD 3: Trading Activity (Crisp White Card) -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm text-slate-800 flex flex-col justify-between bento-card relative">
+        <!-- CARD 3: Trading Activity -->
+        <div class="bg-[#121217] rounded-2xl p-5 border border-zinc-800 shadow-sm text-white flex flex-col justify-between bento-card relative">
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Trading Activity</span>
-                    <button type="button" class="term-help-btn text-xs text-emerald-600 hover:text-emerald-700" data-term="trading_activity">ℹ️</button>
+                    <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Trading Activity</span>
+                    <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="trading_activity">ℹ️</button>
                 </div>
-                <div class="text-2xl lg:text-3xl font-extrabold font-mono text-slate-900 tracking-tight" id="deals-val">Loading...</div>
-                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full mt-1.5" id="vol-val">
+                <div class="text-2xl lg:text-3xl font-black font-mono text-white tracking-tight" id="deals-val">Loading...</div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-300 bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800 mt-1.5" id="vol-val">
                     Shares
                 </span>
             </div>
-            <div class="flex items-end justify-between mt-4 pt-3 border-t border-slate-100">
-                <span class="text-[11px] text-slate-500">Deals & volume</span>
-                <!-- Mini Green Bars -->
+            <div class="flex items-end justify-between mt-4 pt-3 border-t border-zinc-800/80">
+                <span class="text-[11px] text-zinc-400">Deals & volume</span>
+                <!-- Mini Trend Bars -->
                 <div class="flex items-end gap-1 h-6">
-                    <span class="w-1.5 h-2 bg-emerald-300 rounded-full"></span>
-                    <span class="w-1.5 h-4 bg-emerald-400 rounded-full"></span>
-                    <span class="w-1.5 h-6 bg-emerald-500 rounded-full"></span>
-                    <span class="w-1.5 h-5 bg-emerald-600 rounded-full"></span>
+                    <span class="w-1.5 h-2 bg-zinc-600 rounded-full"></span>
+                    <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-[#ccff00] rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-emerald-400 rounded-full"></span>
                 </div>
             </div>
         </div>
@@ -95,21 +95,21 @@
     </div>
 
     <!-- NGX EXCHANGE MOMENTUM (FULL WIDTH) -->
-    <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm bento-card flex flex-col justify-between">
+    <div class="bg-[#121217] rounded-2xl p-6 border border-zinc-800 shadow-sm bento-card flex flex-col justify-between">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
                 <div class="flex items-center gap-2 mb-0.5">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">NGX Market Momentum</h2>
-                    <span id="momentum-live-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">● ALL-SHARE INDEX (ASI)</span>
+                    <h2 class="text-base sm:text-lg font-black text-white tracking-tight">NGX Market Momentum</h2>
+                    <span id="momentum-live-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#ccff00]/15 text-[#ccff00] border border-[#ccff00]/30">● ALL-SHARE INDEX (ASI)</span>
                 </div>
-                <p class="text-xs text-slate-500">Live exchange trajectory & institutional volume velocity</p>
+                <p class="text-xs text-zinc-400">Live exchange trajectory & institutional volume velocity</p>
             </div>
             <!-- Period Selector Pills -->
-            <div id="momentum-period-controls" class="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200/60 touch-manipulation">
-                <button type="button" data-period="1D" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">1D</button>
-                <button type="button" data-period="1W" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">1W</button>
-                <button type="button" data-period="1M" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold text-white bg-slate-900 shadow-xs transition-all">1M</button>
-                <button type="button" data-period="1Y" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">1Y</button>
+            <div id="momentum-period-controls" class="flex items-center bg-[#09090b] p-1 rounded-xl self-start sm:self-auto border border-zinc-800 touch-manipulation">
+                <button type="button" data-period="1D" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all">1D</button>
+                <button type="button" data-period="1W" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all">1W</button>
+                <button type="button" data-period="1M" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-black text-black bg-[#ccff00] shadow-md shadow-[#ccff00]/20 transition-all">1M</button>
+                <button type="button" data-period="1Y" class="momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all">1Y</button>
             </div>
         </div>
 
@@ -121,30 +121,30 @@
 
     <!-- DEDICATED SEARCH BAR (Directly above Popular Market Leaders) -->
     <div class="relative">
-        <div class="relative rounded-2xl bg-white p-3.5 sm:p-4 border border-slate-200/90 shadow-sm bento-card">
+        <div class="relative rounded-2xl bg-[#121217] p-3.5 sm:p-4 border border-zinc-800 shadow-sm bento-card">
             <div class="flex items-center justify-between gap-2 mb-2 sm:mb-2.5">
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                        <span class="text-emerald-600">🔍</span> Search Nigerian Equities
+                    <span class="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="text-[#ccff00]">🔍</span> Search Nigerian Equities
                     </span>
-                    <span class="hidden sm:inline text-[11px] text-slate-400">• Instant live ticker & company lookup</span>
+                    <span class="hidden sm:inline text-[11px] text-zinc-400">• Instant live ticker & company lookup</span>
                 </div>
-                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">Live NGX</span>
+                <span class="text-[10px] font-black text-[#ccff00] bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">Live NGX</span>
             </div>
             <div class="relative rounded-xl shadow-xs">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                 </div>
                 <input type="text" name="q" id="hero-search" autocomplete="off"
-                    class="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200/90 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white focus:ring-1 focus:ring-emerald-600 transition-all font-medium"
+                    class="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-[#09090b] border border-zinc-800 rounded-xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00] transition-all font-medium"
                     placeholder="Search any Nigerian stock (e.g. MTN, GTCO, Dangote, Zenith, Seplat, Oando)..."
                     hx-get="/api/stocks/search"
                     hx-trigger="keyup changed delay:300ms, search"
                     hx-target="#hero-search-results">
             </div>
-            <div id="hero-search-results" class="absolute z-30 left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden hidden text-left mx-3.5 sm:mx-4">
+            <div id="hero-search-results" class="absolute z-30 left-0 right-0 mt-2 bg-[#121217] border border-zinc-800 rounded-xl shadow-2xl overflow-hidden hidden text-left mx-3.5 sm:mx-4">
                 <!-- Search Results Injected -->
             </div>
         </div>
@@ -153,14 +153,14 @@
     <!-- THIRD BENTO ROW: MARKET LEADERS TABLE + MOVERS RADAR -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- LEFT (2/3 width): Popular Stocks Table (Plastic Recycling by Region Style) -->
-        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm bento-card overflow-hidden">
+        <!-- LEFT (2/3 width): Popular Stocks Table -->
+        <div class="lg:col-span-2 bg-[#121217] rounded-2xl p-6 border border-zinc-800 shadow-sm bento-card overflow-hidden">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Popular Market Leaders</h3>
-                    <p class="text-xs text-slate-500">Quickly analyze high-volume Nigerian market equities <span class="sm:hidden text-[10px] text-slate-400 font-normal">• swipe table ↔</span></p>
+                    <h3 class="text-base sm:text-lg font-black text-white tracking-tight">Popular Market Leaders</h3>
+                    <p class="text-xs text-zinc-400">Quickly analyze high-volume Nigerian market equities <span class="sm:hidden text-[10px] text-zinc-500 font-normal">• swipe table ↔</span></p>
                 </div>
-                <a href="/compare" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 transition-colors self-start sm:self-auto shrink-0 flex items-center gap-1">
+                <a href="/compare" class="text-xs font-bold text-[#ccff00] hover:underline transition-colors self-start sm:self-auto shrink-0 flex items-center gap-1">
                     Compare Side-by-Side →
                 </a>
             </div>
@@ -168,105 +168,105 @@
             <div class="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
                 <table class="w-full text-left border-collapse min-w-[560px]">
                     <thead>
-                        <tr class="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                        <tr class="border-b border-zinc-800 text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
                             <th class="pb-3 pl-1">Company</th>
                             <th class="pb-3 px-3">Sector</th>
                             <th class="pb-3 px-3">Live Price</th>
                             <th class="pb-3 pr-1 text-right">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 text-xs">
+                    <tbody class="divide-y divide-zinc-800/80 text-xs">
                         <!-- Row: MTNN -->
-                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                        <tr class="hover:bg-[#181820] transition-colors group">
                             <td class="py-3.5 pl-1">
                                 <a href="/stock/MTN" class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-lg bg-yellow-400/20 text-yellow-800 font-bold flex items-center justify-center text-xs">
+                                    <div class="w-7 h-7 rounded-lg bg-yellow-400/20 text-yellow-300 font-bold flex items-center justify-center text-xs">
                                         M
                                     </div>
                                     <div>
-                                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block">MTN Nigeria</span>
-                                        <span class="text-[10px] text-slate-400 font-mono">MTNN</span>
+                                        <span class="font-bold text-white group-hover:text-[#ccff00] block">MTN Nigeria</span>
+                                        <span class="text-[10px] text-zinc-400 font-mono">MTNN</span>
                                     </div>
                                 </a>
                             </td>
                             <td class="py-3.5 px-3">
-                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-semibold">ICT</span>
+                                <span class="bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded-full text-[10px] font-semibold">ICT</span>
                             </td>
-                            <td class="py-3.5 px-3 font-mono font-bold text-slate-900" id="pop-price-MTNN">₦863.00</td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-white" id="pop-price-MTNN">₦863.00</td>
                             <td class="py-3.5 pr-1 text-right">
-                                <a href="/stock/MTN" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] inline-block transition-colors">
+                                <a href="/stock/MTN" class="px-2.5 py-1 bg-zinc-900 hover:bg-[#ccff00] hover:text-black text-white border border-zinc-700 hover:border-[#ccff00] rounded-lg font-bold text-[11px] inline-block transition-all">
                                     Analyze →
                                 </a>
                             </td>
                         </tr>
 
                         <!-- Row: Dangote Cement -->
-                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                        <tr class="hover:bg-[#181820] transition-colors group">
                             <td class="py-3.5 pl-1">
                                 <a href="/stock/DANGCEM" class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-800 font-bold flex items-center justify-center text-xs">
+                                    <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center text-xs">
                                         D
                                     </div>
                                     <div>
-                                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block">Dangote Cement</span>
-                                        <span class="text-[10px] text-slate-400 font-mono">DANGCEM</span>
+                                        <span class="font-bold text-white group-hover:text-[#ccff00] block">Dangote Cement</span>
+                                        <span class="text-[10px] text-zinc-400 font-mono">DANGCEM</span>
                                     </div>
                                 </a>
                             </td>
                             <td class="py-3.5 px-3">
-                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-semibold">Industrial</span>
+                                <span class="bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded-full text-[10px] font-semibold">Industrial</span>
                             </td>
-                            <td class="py-3.5 px-3 font-mono font-bold text-slate-900" id="pop-price-DANGCEM">₦1,066.70</td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-white" id="pop-price-DANGCEM">₦1,066.70</td>
                             <td class="py-3.5 pr-1 text-right">
-                                <a href="/stock/DANGCEM" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] inline-block transition-colors">
+                                <a href="/stock/DANGCEM" class="px-2.5 py-1 bg-zinc-900 hover:bg-[#ccff00] hover:text-black text-white border border-zinc-700 hover:border-[#ccff00] rounded-lg font-bold text-[11px] inline-block transition-all">
                                     Analyze →
                                 </a>
                             </td>
                         </tr>
 
                         <!-- Row: GTCO -->
-                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                        <tr class="hover:bg-[#181820] transition-colors group">
                             <td class="py-3.5 pl-1">
                                 <a href="/stock/GTCO" class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-800 font-bold flex items-center justify-center text-xs">
+                                    <div class="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-300 font-bold flex items-center justify-center text-xs">
                                         G
                                     </div>
                                     <div>
-                                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block">GTCO</span>
-                                        <span class="text-[10px] text-slate-400 font-mono">GTCO</span>
+                                        <span class="font-bold text-white group-hover:text-[#ccff00] block">GTCO</span>
+                                        <span class="text-[10px] text-zinc-400 font-mono">GTCO</span>
                                     </div>
                                 </a>
                             </td>
                             <td class="py-3.5 px-3">
-                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-semibold">Banking</span>
+                                <span class="bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded-full text-[10px] font-semibold">Banking</span>
                             </td>
-                            <td class="py-3.5 px-3 font-mono font-bold text-slate-900" id="pop-price-GTCO">₦133.50</td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-white" id="pop-price-GTCO">₦133.50</td>
                             <td class="py-3.5 pr-1 text-right">
-                                <a href="/stock/GTCO" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] inline-block transition-colors">
+                                <a href="/stock/GTCO" class="px-2.5 py-1 bg-zinc-900 hover:bg-[#ccff00] hover:text-black text-white border border-zinc-700 hover:border-[#ccff00] rounded-lg font-bold text-[11px] inline-block transition-all">
                                     Analyze →
                                 </a>
                             </td>
                         </tr>
 
                         <!-- Row: Zenith Bank -->
-                        <tr class="hover:bg-slate-50/80 transition-colors group">
+                        <tr class="hover:bg-[#181820] transition-colors group">
                             <td class="py-3.5 pl-1">
                                 <a href="/stock/ZENITHBANK" class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-lg bg-red-500/20 text-red-800 font-bold flex items-center justify-center text-xs">
+                                    <div class="w-7 h-7 rounded-lg bg-red-500/20 text-red-300 font-bold flex items-center justify-center text-xs">
                                         Z
                                     </div>
                                     <div>
-                                        <span class="font-bold text-slate-900 group-hover:text-emerald-600 block">Zenith Bank</span>
-                                        <span class="text-[10px] text-slate-400 font-mono">ZENITHBANK</span>
+                                        <span class="font-bold text-white group-hover:text-[#ccff00] block">Zenith Bank</span>
+                                        <span class="text-[10px] text-zinc-400 font-mono">ZENITHBANK</span>
                                     </div>
                                 </a>
                             </td>
                             <td class="py-3.5 px-3">
-                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-semibold">Banking</span>
+                                <span class="bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded-full text-[10px] font-semibold">Banking</span>
                             </td>
-                            <td class="py-3.5 px-3 font-mono font-bold text-slate-900" id="pop-price-ZENITHBANK">₦134.00</td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-white" id="pop-price-ZENITHBANK">₦134.00</td>
                             <td class="py-3.5 pr-1 text-right">
-                                <a href="/stock/ZENITHBANK" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] inline-block transition-colors">
+                                <a href="/stock/ZENITHBANK" class="px-2.5 py-1 bg-zinc-900 hover:bg-[#ccff00] hover:text-black text-white border border-zinc-700 hover:border-[#ccff00] rounded-lg font-bold text-[11px] inline-block transition-all">
                                     Analyze →
                                 </a>
                             </td>
@@ -276,15 +276,15 @@
             </div>
         </div>
 
-        <!-- RIGHT (1/3 width): Dark Movers Radar (Global pollution Map Style) -->
-        <div class="bg-[#0c1611] rounded-2xl p-6 border border-emerald-950/60 text-white shadow-sm flex flex-col justify-between dark-bento-card">
+        <!-- RIGHT (1/3 width): Movers Radar -->
+        <div class="bg-[#121217] rounded-2xl p-6 border border-zinc-800 text-white shadow-sm flex flex-col justify-between dark-bento-card">
             <div>
-                <div class="flex items-center justify-between pb-3 border-b border-emerald-950/60 mb-4">
+                <div class="flex items-center justify-between pb-3 border-b border-zinc-800 mb-4">
                     <div class="flex items-center gap-2">
-                        <span class="text-base text-emerald-400">⚡</span>
-                        <h3 class="text-sm font-bold text-white tracking-tight">Market Movers Radar</h3>
+                        <span class="text-base text-[#ccff00]">⚡</span>
+                        <h3 class="text-sm font-black text-white tracking-tight">Market Movers Radar</h3>
                     </div>
-                    <span class="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-800/60">Live</span>
+                    <span class="text-[10px] font-mono font-bold text-[#ccff00] bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">Live</span>
                 </div>
 
                 <div class="space-y-4">
@@ -293,42 +293,42 @@
                             <span>▲ Top Daily Gainers</span>
                             <span>24h Gain</span>
                         </div>
-                        <div class="divide-y divide-emerald-950/50" id="top-gainers-list">
+                        <div class="divide-y divide-zinc-800/80" id="top-gainers-list">
                             <!-- Populated dynamically -->
-                            <div class="py-2 text-xs text-gray-500">Loading top gainers...</div>
+                            <div class="py-2 text-xs text-zinc-500">Loading top gainers...</div>
                         </div>
                     </div>
 
-                    <div class="pt-3 border-t border-emerald-950/60">
+                    <div class="pt-3 border-t border-zinc-800">
                         <div class="flex items-center justify-between text-[11px] font-bold text-rose-400 mb-2">
                             <span>▼ Top Daily Losers</span>
                             <span>24h Loss</span>
                         </div>
-                        <div class="divide-y divide-emerald-950/50" id="top-losers-list">
+                        <div class="divide-y divide-zinc-800/80" id="top-losers-list">
                             <!-- Populated dynamically -->
-                            <div class="py-2 text-xs text-gray-500">Loading top losers...</div>
+                            <div class="py-2 text-xs text-zinc-500">Loading top losers...</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-emerald-950/60 text-[10px] text-gray-500 text-center">
+            <div class="mt-4 pt-3 border-t border-zinc-800 text-[10px] text-zinc-500 text-center">
                 Updates every session from NGN Market Feed
             </div>
         </div>
     </div>
 
     <!-- INVESTMENT PLANNER HERO LAUNCH CARD -->
-    <div class="bg-gradient-to-r from-[#0d2a19] via-[#091f13] to-[#0d2218] rounded-2xl p-6 sm:p-7 border border-emerald-800/70 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden bento-card">
-        <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+    <div class="bg-gradient-to-r from-[#121217] via-[#181820] to-[#121217] rounded-2xl p-6 sm:p-7 border border-zinc-800 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden bento-card">
+        <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-[#ccff00]/5 rounded-full blur-2xl pointer-events-none"></div>
         <div class="max-w-xl text-left relative z-10">
             <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Have Capital to Deploy on the NGX?</h2>
-            <p class="text-xs sm:text-sm text-emerald-100/80 mt-1.5 leading-relaxed">
+            <p class="text-xs sm:text-sm text-zinc-300 mt-1.5 leading-relaxed">
                 Enter your exact budget (e.g. ₦50k, ₦250k, ₦1M+) and let AI calculate the optimal stock basket—giving you exact share counts, expected dividend yield, and concentration vs diversification strategy.
             </p>
         </div>
         <div class="relative z-10 shrink-0">
-            <a href="/planner" class="w-full sm:w-auto px-6 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 touch-manipulation group">
+            <a href="/planner" class="w-full sm:w-auto px-6 py-3.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-[#ccff00]/20 flex items-center justify-center gap-2 touch-manipulation group">
                 <span>Launch Investment Planner</span>
                 <span class="group-hover:translate-x-1 transition-transform">→</span>
             </a>
@@ -336,11 +336,11 @@
     </div>
 
     <!-- FOURTH BENTO ROW: MEMBER INTELLIGENCE SUITE (DAILY DIGEST & TOP STOCK PICKS) -->
-    <div id="ai-digest-suite-card" class="bg-gradient-to-r from-emerald-950/40 via-slate-900 to-[#0c1611] text-white rounded-2xl p-6 sm:p-8 border border-emerald-900/50 shadow-xl bento-card space-y-6">
+    <div id="ai-digest-suite-card" class="bg-[#121217] text-white rounded-2xl p-6 sm:p-8 border border-zinc-800 shadow-xl bento-card space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="max-w-xl text-left">
-                <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Daily NGX AI Digest & Top Stock Picks</h2>
-                <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+                <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Daily NGX AI Digest & Top Stock Picks</h2>
+                <p class="text-xs text-zinc-300 mt-2 leading-relaxed">
                     Automated market intelligence scanning 80+ Nigerian listings for valuation dips, dividend declarations, and accumulation ranges. Subscribe for daily alerts or generate on-demand memos below.
                 </p>
             </div>
@@ -349,9 +349,9 @@
             <div class="w-full lg:w-auto">
                 <form id="inline-newsletter-form" class="flex flex-col sm:flex-row gap-2 max-w-md">
                     <input type="email" id="inline-newsletter-email" required placeholder="Enter your email address..." 
-                        class="px-4 py-3 bg-[#0a120e] border border-emerald-950 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500 w-full sm:w-64 font-medium">
+                        class="px-4 py-3 bg-[#09090b] border border-zinc-800 rounded-xl text-white text-xs sm:text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00] w-full sm:w-64 font-medium">
                     <button type="submit" id="inline-newsletter-btn" 
-                        class="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap touch-manipulation">
+                        class="px-5 py-3 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-xl text-xs sm:text-sm transition-all shadow-md shadow-[#ccff00]/20 flex items-center justify-center gap-1.5 whitespace-nowrap touch-manipulation">
                         <span>✓</span> Subscribe
                     </button>
                 </form>
@@ -360,37 +360,37 @@
         </div>
 
         <!-- On-Demand Actions Bar -->
-        <div class="pt-5 border-t border-emerald-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="pt-5 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Instant Research Memos:</span>
-                <span class="text-[10px] text-gray-400 hidden md:inline">• On-demand AI market brief</span>
+                <span class="text-xs font-bold text-[#ccff00] uppercase tracking-wider">Instant Research Memos:</span>
+                <span class="text-[10px] text-zinc-400 hidden md:inline">• On-demand AI market brief</span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 <button type="button" id="inline-view-digest-btn" 
-                    class="flex-1 sm:flex-initial px-4 py-2.5 bg-[#12261b] hover:bg-[#183324] border border-emerald-800/60 text-emerald-300 font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-2 touch-manipulation">
+                    class="flex-1 sm:flex-initial px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-2 touch-manipulation">
                     <span>🚀</span> View Daily Digest
                 </button>
                 <button type="button" id="inline-view-picks-btn" 
-                    class="flex-1 sm:flex-initial px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-2 touch-manipulation">
+                    class="flex-1 sm:flex-initial px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-2 touch-manipulation">
                     <span>💎</span> View Top Stock Picks
                 </button>
             </div>
         </div>
 
         <!-- Live Inline Memo Preview Container (Hidden by default until clicked) -->
-        <div id="inline-memo-container" class="hidden pt-4 border-t border-emerald-900/60 transition-all duration-300">
+        <div id="inline-memo-container" class="hidden pt-4 border-t border-zinc-800 transition-all duration-300">
             <div class="flex items-center justify-between mb-3">
                 <div class="flex items-center gap-2">
-                    <span id="inline-memo-badge" class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
+                    <span id="inline-memo-badge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#ccff00]/20 text-[#ccff00] border border-[#ccff00]/40">
                         Live Memo
                     </span>
-                    <h4 id="inline-memo-title" class="text-xs font-bold text-gray-200">Executive Market Intelligence</h4>
+                    <h4 id="inline-memo-title" class="text-xs font-bold text-zinc-200">Executive Market Intelligence</h4>
                 </div>
-                <button type="button" id="inline-memo-close-btn" class="text-xs text-gray-400 hover:text-white font-semibold transition-colors flex items-center gap-1 touch-manipulation">
+                <button type="button" id="inline-memo-close-btn" class="text-xs text-zinc-400 hover:text-white font-semibold transition-colors flex items-center gap-1 touch-manipulation">
                     <span>✕ Close</span>
                 </button>
             </div>
-            <div id="inline-memo-body" class="bg-[#08100b] p-4 sm:p-5 rounded-xl border border-emerald-950 text-xs text-gray-300 max-h-96 overflow-y-auto space-y-3">
+            <div id="inline-memo-body" class="bg-[#09090b] p-4 sm:p-5 rounded-xl border border-zinc-800 text-xs text-zinc-300 max-h-96 overflow-y-auto space-y-3">
                 <!-- Dynamically loaded memo injects here -->
             </div>
         </div>
@@ -399,24 +399,24 @@
     <!-- FIFTH BENTO ROW: HOW IT WORKS (1-2-3) -->
     <div>
         <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">How It Works</h3>
-            <span class="text-xs text-slate-500">3-Step Smart Investing on Bamboo</span>
+            <h3 class="text-base sm:text-lg font-black text-white tracking-tight">How It Works</h3>
+            <span class="text-xs text-zinc-400">3-Step Smart Investing on Bamboo</span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm bento-card">
-                <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-800 text-sm mb-3">1</div>
-                <h4 class="text-sm font-bold text-slate-900 mb-1">Search</h4>
-                <p class="text-xs text-slate-500 leading-relaxed">Find any listed company on the Nigerian Stock Exchange using live NGN Market search.</p>
+            <div class="bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm bento-card">
+                <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center font-black text-[#ccff00] text-sm mb-3">1</div>
+                <h4 class="text-sm font-bold text-white mb-1">Search</h4>
+                <p class="text-xs text-zinc-400 leading-relaxed">Find any listed company on the Nigerian Stock Exchange using live NGN Market search.</p>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm bento-card">
-                <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-800 text-sm mb-3">2</div>
-                <h4 class="text-sm font-bold text-slate-900 mb-1">Analyze</h4>
-                <p class="text-xs text-slate-500 leading-relaxed">Our engine calculates real RSI, MACD, Moving Averages, and evaluates P/E & dividend fundamentals.</p>
+            <div class="bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm bento-card">
+                <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center font-black text-[#ccff00] text-sm mb-3">2</div>
+                <h4 class="text-sm font-bold text-white mb-1">Analyze</h4>
+                <p class="text-xs text-zinc-400 leading-relaxed">Our engine calculates real RSI, MACD, Moving Averages, and evaluates P/E & dividend fundamentals.</p>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm bento-card">
-                <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-800 text-sm mb-3">3</div>
-                <h4 class="text-sm font-bold text-slate-900 mb-1">Decide & Invest</h4>
-                <p class="text-xs text-slate-500 leading-relaxed">Review the AI verdict, dividend yield, and fair value target before executing your investment seamlessly on Bamboo.</p>
+            <div class="bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm bento-card">
+                <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center font-black text-[#ccff00] text-sm mb-3">3</div>
+                <h4 class="text-sm font-bold text-white mb-1">Decide & Invest</h4>
+                <p class="text-xs text-zinc-400 leading-relaxed">Review the AI verdict, dividend yield, and fair value target before executing your investment seamlessly on Bamboo.</p>
             </div>
         </div>
     </div>

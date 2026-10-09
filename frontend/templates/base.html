@@ -46,11 +46,19 @@
                         mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
-                        forest: {
-                            950: '#050f09',
-                            900: '#0b130e',
-                            850: '#0f1c14',
-                            800: '#14261c',
+                        lime: {
+                            DEFAULT: '#ccff00',
+                            400: '#d4ff1a',
+                            500: '#ccff00',
+                            600: '#b8e600',
+                            950: '#141a00'
+                        },
+                        obsidian: {
+                            950: '#09090b',
+                            900: '#0d0d12',
+                            850: '#121217',
+                            800: '#181820',
+                            700: '#27272a'
                         }
                     }
                 }
@@ -59,31 +67,31 @@
         window.SUPABASE_URL = "{{ supabase_url or '' }}";
         window.SUPABASE_ANON_KEY = "{{ supabase_anon_key or '' }}";
     </script>
-    <link rel="stylesheet" href="/static/css/custom.css?v=20261003_v2">
+    <link rel="stylesheet" href="/static/css/custom.css?v=20261009_v4">
 </head>
-<body class="bg-[#0b130e] min-h-screen text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white p-0 flex flex-col touch-manipulation">
+<body class="bg-[#09090b] min-h-screen text-zinc-100 font-sans antialiased selection:bg-[#ccff00] selection:text-black p-0 flex flex-col touch-manipulation">
 
     <!-- FULL-SCREEN DASHBOARD CANVAS (Edge-to-Edge Architecture) -->
-    <div class="w-full bg-[#0b130e] flex flex-col lg:flex-row min-h-screen">
+    <div class="w-full bg-[#09090b] flex flex-col lg:flex-row min-h-screen">
         
         <!-- DESKTOP LEFT SIDEBAR (Sticky on Desktop) -->
-        <aside id="app-sidebar" class="hidden lg:flex w-64 bg-[#0b130e] border-r border-emerald-950/60 p-5 flex-col justify-between shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+        <aside id="app-sidebar" class="hidden lg:flex w-64 bg-[#0d0d12] border-r border-zinc-800/80 p-5 flex-col justify-between shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
             <div class="space-y-6">
                 <!-- Brand Logo & Name -->
                 <div class="flex items-center justify-between">
                     <a href="/" class="flex items-center gap-3 group">
-                        <img src="/static/logo.svg" onerror="this.src='/static/logo.png'" alt="NGX Analyst" class="w-9 h-9 rounded-xl object-contain ring-1 ring-emerald-500/40 shadow-md group-hover:scale-105 transition-transform bg-[#05110a] p-1">
+                        <img src="/static/logo.svg" onerror="this.src='/static/logo.png'" alt="NGX Analyst" class="w-9 h-9 rounded-xl object-contain ring-1 ring-[#ccff00]/40 shadow-md group-hover:scale-105 transition-transform bg-[#121217] p-1">
                         <div>
                             <span class="font-extrabold text-base text-white tracking-tight block leading-tight">NGX Analyst</span>
-                            <span class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider block">AI Market Terminal</span>
+                            <span class="text-[10px] text-[#ccff00] font-mono font-bold uppercase tracking-wider block">Quant Capital Engine</span>
                         </div>
                     </a>
                 </div>
 
                 <!-- Active Market Workspace Pill -->
-                <div class="bg-[#121c16] border border-emerald-900/50 rounded-xl p-2.5 flex items-center justify-between shadow-xs">
+                <div class="bg-[#14141a] border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between shadow-xs">
                     <div class="flex items-center gap-2.5">
-                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full overflow-hidden shrink-0 ring-1 ring-emerald-500/40 shadow-xs">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full overflow-hidden shrink-0 ring-1 ring-zinc-700 shadow-xs">
                             <svg class="w-full h-full" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <rect width="12" height="36" fill="#008751"/>
                                 <rect x="12" width="12" height="36" fill="#FFFFFF"/>
@@ -92,11 +100,11 @@
                         </span>
                         <div class="text-left">
                             <span class="text-xs font-bold text-white block leading-tight">NGX Exchange</span>
-                            <span class="text-[10px] text-emerald-400 font-medium">Equities & Bonds</span>
+                            <span class="text-[10px] text-zinc-400 font-mono">Lagos Equities</span>
                         </div>
                     </div>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-700/60 text-[10px] font-bold text-emerald-400">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1b2203] border border-[#ccff00]/30 text-[10px] font-bold text-[#ccff00] font-mono">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#ccff00] animate-pulse"></span>
                         Live
                     </span>
                 </div>
@@ -104,65 +112,65 @@
 
                 <!-- Navigation List: Section NAVIGATION -->
                 <div class="space-y-1">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 px-3 mb-2">Navigation</p>
-                    <a href="/" data-nav-path="/" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group">
-                        <span class="text-base text-emerald-400">📊</span>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 font-mono px-3 mb-2">Navigation</p>
+                    <a href="/" data-nav-path="/" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-[#181820] transition-all group">
+                        <span class="text-base text-[#ccff00]">📊</span>
                         <span>Dashboard</span>
                     </a>
-                    <a href="/planner" data-nav-path="/planner" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group">
-                        <span class="text-base text-emerald-400">🧭</span>
+                    <a href="/planner" data-nav-path="/planner" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-[#181820] transition-all group">
+                        <span class="text-base text-[#ccff00]">🧭</span>
                         <span>Investment Planner</span>
                     </a>
-                    <a href="/compare" data-nav-path="/compare" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group">
+                    <a href="/compare" data-nav-path="/compare" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-[#181820] transition-all group">
                         <span class="text-base text-purple-400">⚖️</span>
                         <span>Compare Stocks</span>
                     </a>
-                    <a href="/portfolio" data-nav-path="/portfolio" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group">
-                        <span class="text-base text-emerald-400">💼</span>
+                    <a href="/portfolio" data-nav-path="/portfolio" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-[#181820] transition-all group">
+                        <span class="text-base text-[#ccff00]">💼</span>
                         <span>Portfolio Tracker</span>
                     </a>
-                    <a href="/watchlist" data-nav-path="/watchlist" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group">
+                    <a href="/watchlist" data-nav-path="/watchlist" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-[#181820] transition-all group">
                         <span class="text-base text-amber-400">⭐</span>
                         <span>Watchlist & Radar</span>
                     </a>
-                    <button type="button" class="open-feedback-trigger w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group text-left" title="Send Feedback / Contact Support">
-                        <span class="text-base text-emerald-400">💬</span>
+                    <button type="button" class="open-feedback-trigger w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-[#181820] transition-all group text-left" title="Send Feedback / Contact Support">
+                        <span class="text-base text-[#ccff00]">💬</span>
                         <span>Support & Feedback</span>
                     </button>
                 </div>
             </div>
 
             <!-- Bottom: User Account Pill -->
-            <div class="pt-4 border-t border-emerald-950/60">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 px-2 mb-2">User Account</p>
+            <div class="pt-4 border-t border-zinc-800/80">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 font-mono px-2 mb-2">User Account</p>
                 <div id="auth-nav-container">
-                    <button id="open-auth-modal-btn" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#121c16] hover:bg-[#16241c] border border-emerald-900/40 text-left transition-all">
+                    <button id="open-auth-modal-btn" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#14141a] hover:bg-[#1c1c24] border border-zinc-800 text-left transition-all">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-full bg-emerald-900/60 border border-emerald-600/50 flex items-center justify-center text-xs text-emerald-300 font-bold">
+                            <div class="w-7 h-7 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-xs text-[#ccff00] font-bold">
                                 🔐
                             </div>
                             <div>
                                 <span class="text-xs font-bold text-white block leading-tight">Sign In / Sign Up</span>
-                                <span class="text-[10px] text-gray-400 block">Sync Portfolio & Watchlists</span>
+                                <span class="text-[10px] text-zinc-400 block">Sync Portfolio & Watchlists</span>
                             </div>
                         </div>
-                        <span class="text-xs text-gray-500">→</span>
+                        <span class="text-xs text-zinc-500">→</span>
                     </button>
 
-                    <div id="user-profile-badge" class="hidden flex items-center justify-between p-2 rounded-xl bg-[#121c16] border border-emerald-900/40">
+                    <div id="user-profile-badge" class="hidden flex items-center justify-between p-2 rounded-xl bg-[#14141a] border border-zinc-800">
                         <button id="open-account-settings-btn" type="button" class="flex items-center gap-2 min-w-0 text-left hover:opacity-85 transition-opacity" title="Account Settings">
-                            <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-xs shrink-0">
+                            <div class="w-7 h-7 rounded-full bg-[#ccff00] text-black font-black flex items-center justify-center text-xs shrink-0">
                                 👤
                             </div>
                             <div class="min-w-0">
                                 <span id="user-email-display" class="text-xs font-bold text-white truncate block"></span>
-                                <span class="text-[10px] text-emerald-400 flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Active Investor
+                                <span class="text-[10px] text-[#ccff00] flex items-center gap-1 font-mono">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#ccff00]"></span> Active Investor
                                 </span>
                             </div>
                         </button>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button id="account-settings-gear-btn" title="Account Settings" aria-label="Account Settings" class="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center">
+                            <button id="account-settings-gear-btn" title="Account Settings" aria-label="Account Settings" class="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors flex items-center justify-center">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -180,13 +188,13 @@
         </aside>
 
         <!-- MAIN DASHBOARD CANVAS (Responsive Bento Canvas) -->
-        <div class="flex-1 bg-[#f4f7f5] flex flex-col min-w-0">
+        <div class="flex-1 bg-[#09090b] flex flex-col min-w-0">
             
             <!-- TOP APP HEADER (Smart Auto-Reveal Header) -->
-            <header id="top-app-header" class="px-4 sm:px-8 py-3.5 sm:py-4 bg-white/85 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 flex items-center justify-between gap-3 transition-transform duration-300 ease-in-out">
+            <header id="top-app-header" class="px-4 sm:px-8 py-3.5 sm:py-4 bg-[#0d0d12]/95 backdrop-blur-md border-b border-zinc-800/80 sticky top-0 z-30 flex items-center justify-between gap-3 transition-transform duration-300 ease-in-out">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <!-- Mobile Hamburger Button -->
-                    <button id="mobile-menu-btn" type="button" aria-label="Open Navigation Menu" class="lg:hidden p-2 text-slate-700 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors shrink-0">
+                    <button id="mobile-menu-btn" type="button" aria-label="Open Navigation Menu" class="lg:hidden p-2 text-zinc-300 hover:text-white rounded-xl hover:bg-zinc-800 transition-colors shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
@@ -194,13 +202,13 @@
                     
                     <!-- Mobile Brand Logo & Name -->
                     <a href="/" class="lg:hidden flex items-center gap-1.5 shrink-0" title="NGX Analyst Home">
-                        <img src="/static/logo.svg" onerror="this.src='/static/logo.png'" alt="NGX Analyst" class="w-7 h-7 rounded-lg object-contain ring-1 ring-emerald-500/40 bg-[#05110a] p-0.5">
-                        <span class="font-extrabold text-xs text-slate-900 tracking-tight whitespace-nowrap">NGX Analyst</span>
+                        <img src="/static/logo.svg" onerror="this.src='/static/logo.png'" alt="NGX Analyst" class="w-7 h-7 rounded-lg object-contain ring-1 ring-[#ccff00]/40 bg-[#121217] p-0.5">
+                        <span class="font-extrabold text-xs text-white tracking-tight whitespace-nowrap">NGX Analyst</span>
                     </a>
 
                     <!-- Dynamic Page Title (Prominently displayed on Desktop & Tablet) -->
                     <div class="min-w-0 hidden sm:flex items-center">
-                        <h1 class="text-sm sm:text-base lg:text-lg font-black text-slate-900 tracking-tight whitespace-nowrap flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base lg:text-lg font-black text-white tracking-tight whitespace-nowrap flex items-center gap-2">
                             {% block page_title %}Dashboard{% endblock %}
                         </h1>
                     </div>
@@ -209,24 +217,24 @@
                 <!-- Right Header Actions (Responsive buttons) -->
                 <div class="flex items-center gap-2 shrink-0">
                     <!-- Live NGX Market Status Indicator (Desktop & Tablet) -->
-                    <div id="ngx-market-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 hover:border-slate-300 shadow-xs select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT (Click for info)">
-                        <span id="market-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <div id="ngx-market-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700 shadow-xs select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT (Click for info)">
+                        <span id="market-status-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
                         <span id="market-status-text" class="tracking-tight">NGX Closed</span>
                     </div>
 
                     <!-- Mobile Market Status Badge -->
-                    <div id="ngx-market-status-pill-mobile" class="inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT">
-                        <span id="market-status-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                    <div id="ngx-market-status-pill-mobile" class="inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-zinc-900 text-zinc-300 border-zinc-800 select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT">
+                        <span id="market-status-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
                         <span id="market-status-text-mobile" class="tracking-tight">Closed</span>
                     </div>
 
-                    <button type="button" class="open-guide-trigger inline-flex items-center justify-center w-8 h-8 md:w-auto md:h-auto px-0 md:px-3.5 py-0 md:py-1.5 rounded-full bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-all shadow-xs" title="60-Sec Beginner's Guide">
+                    <button type="button" class="open-guide-trigger inline-flex items-center justify-center w-8 h-8 md:w-auto md:h-auto px-0 md:px-3.5 py-0 md:py-1.5 rounded-full bg-zinc-900 border border-zinc-700/80 hover:bg-zinc-800 text-zinc-300 hover:text-white text-xs font-bold transition-all shadow-xs" title="60-Sec Beginner's Guide">
                         <span class="text-sm">💡</span>
                         <span class="hidden md:inline ml-1.5">60-Sec Guide</span>
                     </button>
 
                     <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#0c1611] hover:bg-[#14241c] text-white text-xs font-bold transition-all shadow-sm">
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#ccff00] hover:bg-[#d4ff1a] text-black text-xs font-black transition-all shadow-md shadow-[#ccff00]/20">
                         <span>🌿</span>
                         <span class="hidden md:inline">Trade on Bamboo ↗</span>
                         <span class="inline md:hidden text-[11px]">Bamboo ↗</span>
@@ -235,32 +243,32 @@
             </header>
 
             <!-- MAIN CONTENT (Bento Grid) -->
-            <main class="flex-grow p-3.5 sm:p-6 lg:p-8 pb-24 sm:pb-8 w-full max-w-full min-w-0 overflow-x-hidden">
+            <main class="flex-grow p-3.5 sm:p-6 lg:p-8 pb-24 sm:pb-8 w-full max-w-full min-w-0 overflow-x-hidden bg-[#09090b]">
                 {% block content %}{% endblock %}
             </main>
 
             <!-- MINIMAL CLEAN FOOTER -->
-            <footer class="px-5 sm:px-8 py-6 border-t border-slate-200/80 bg-white/70 text-xs text-slate-500 space-y-3">
+            <footer class="px-5 sm:px-8 py-6 border-t border-zinc-800/80 bg-[#0d0d12] text-xs text-zinc-400 space-y-3">
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div class="text-center sm:text-left font-bold text-slate-700">&copy; 2026 NGX Analyst. Powered by Nigerian Capital Market Data.</div>
-                    <div class="flex flex-wrap items-center justify-center gap-3 text-slate-500 font-medium text-[11px]">
+                    <div class="text-center sm:text-left font-bold text-zinc-300">&copy; 2026 NGX Analyst. Powered by Nigerian Capital Market Data.</div>
+                    <div class="flex flex-wrap items-center justify-center gap-3 text-zinc-400 font-medium text-[11px]">
                         <span>NGN Market Live</span>
                         <span>•</span>
                         <span>Supabase Encrypted Cloud</span>
                         <span>•</span>
                         <span>Bamboo Tradable</span>
                         <span>•</span>
-                        <button type="button" class="open-feedback-trigger text-emerald-700 hover:text-emerald-600 font-semibold underline decoration-emerald-300 hover:decoration-emerald-500 inline-flex items-center gap-1 transition-colors">
+                        <button type="button" class="open-feedback-trigger text-[#ccff00] hover:text-[#d4ff1a] font-bold underline decoration-[#ccff00]/40 hover:decoration-[#ccff00] inline-flex items-center gap-1 transition-colors">
                             <span>💬</span> Support & Feedback
                         </button>
                     </div>
                 </div>
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 border-t border-zinc-800/60 text-[11px] text-zinc-400">
                     <div class="text-center sm:text-left">
-                        Need help, have feedback, or want to report an issue? <button type="button" class="open-feedback-trigger font-bold text-emerald-700 hover:text-emerald-600 underline decoration-emerald-300">Send in-app feedback</button> or email us at <a href="mailto:{{ support_email }}?subject=NGX%20Analyst%20Support" class="font-bold text-emerald-700 hover:text-emerald-600 underline decoration-emerald-300">{{ support_email }}</a>
+                        Need help, have feedback, or want to report an issue? <button type="button" class="open-feedback-trigger font-bold text-[#ccff00] hover:underline decoration-[#ccff00]/40">Send in-app feedback</button> or email us at <a href="mailto:{{ support_email }}?subject=NGX%20Analyst%20Support" class="font-bold text-white hover:text-[#ccff00] underline decoration-zinc-700">{{ support_email }}</a>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-relaxed text-center sm:text-left border-t border-slate-100 pt-3">
+                <p class="text-[11px] text-zinc-500 leading-relaxed text-center sm:text-left border-t border-zinc-800/60 pt-3">
                     <strong>Regulatory Disclaimer:</strong> NGX Analyst is an automated financial research and algorithmic analysis platform provided strictly for educational and informational purposes. It does not constitute investment advice, financial planning, or a recommendation to buy, hold, or sell any security under the Nigerian Investments and Securities Act (ISA) or Securities and Exchange Commission (SEC) regulations. Market quotes and calculated indicators may be delayed. Always perform independent due diligence or consult a licensed broker/dealer registered with the Nigerian Exchange (NGX) before investing.
                 </p>
             </footer>
@@ -268,28 +276,41 @@
     </div>
 
     <!-- Mobile Drawer Sidebar (Sliding Menu) -->
-    <div id="mobile-sidebar-drawer" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex transition-opacity duration-300">
-        <div class="w-72 max-w-[85vw] bg-[#0b130e] h-full p-5 flex flex-col justify-between shadow-2xl relative overflow-y-auto">
-            <button id="close-mobile-drawer-btn" aria-label="Close Menu" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl font-bold p-1">&times;</button>
+    <div id="mobile-sidebar-drawer" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex transition-opacity duration-300">
+        <div class="w-72 max-w-[85vw] bg-[#0d0d12] border-r border-zinc-800 h-full p-5 flex flex-col justify-between shadow-2xl relative overflow-y-auto">
+            <button id="close-mobile-drawer-btn" aria-label="Close Menu" class="absolute top-4 right-4 text-zinc-400 hover:text-white text-2xl font-bold p-1">&times;</button>
             <div class="space-y-6">
                 <div class="flex items-center gap-3 pt-1">
-                    <img src="/static/logo.png" alt="NGX Analyst" class="w-8 h-8 rounded-xl object-cover ring-1 ring-emerald-500/40">
+                    <img src="/static/logo.svg" onerror="this.src='/static/logo.png'" alt="NGX Analyst" class="w-8 h-8 rounded-xl object-cover ring-1 ring-[#ccff00]/40 bg-[#121217] p-0.5">
                     <div>
                         <span class="font-extrabold text-white text-base block leading-tight">NGX Analyst</span>
-                        <span class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider block">AI Market Terminal</span>
+                        <span class="text-[10px] text-[#ccff00] font-mono font-bold uppercase tracking-wider block">Quant Capital Engine</span>
                     </div>
                 </div>
 
                 <!-- Drawer Navigation -->
                 <div class="space-y-1.5">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 px-2 mb-1">Navigation</p>
-                    <a href="/" data-nav-path="/" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-[#121c16] transition-all">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 font-mono px-2 mb-1">Navigation</p>
+                    <a href="/" data-nav-path="/" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[#181820] transition-all">
                         <span>📊</span> <span>Dashboard</span>
                     </a>
-                    <a href="/planner" data-nav-path="/planner" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-[#121c16] transition-all">
+                    <a href="/planner" data-nav-path="/planner" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[#181820] transition-all">
                         <span>🧭</span> <span>Investment Planner</span>
                     </a>
-                    <a href="/compare" data-nav-path="/compare" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-[#121c16] transition-all">
+                    <a href="/compare" data-nav-path="/compare" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[#181820] transition-all">
+                        <span>⚖️</span> <span>Compare Stocks</span>
+                    </a>
+                    <a href="/portfolio" data-nav-path="/portfolio" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[#181820] transition-all">
+                        <span>💼</span> <span>Portfolio Tracker</span>
+                    </a>
+                    <a href="/watchlist" data-nav-path="/watchlist" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[#181820] transition-all">
+                        <span>⭐</span> <span>Watchlist & Radar</span>
+                    </a>
+                    <button type="button" class="open-feedback-trigger mobile-drawer-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[#181820] transition-all text-left">
+                        <span>💬</span> <span>Support & Feedback</span>
+                    </button>
+                </div>
+            </div>
                         <span>⚖️</span> <span>Compare Stocks</span>
                     </a>
                     <a href="/portfolio" data-nav-path="/portfolio" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-[#121c16] transition-all">
@@ -345,48 +366,48 @@
     <div id="global-toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
     <!-- Supabase Auth Modal (Sign In / Sign Up) -->
-    <div id="auth-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center hidden p-4">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-700 mb-4">
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-4">
+        <div class="bg-[#121217] border border-zinc-800 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800 mb-4">
                 <div class="flex items-center gap-2">
                     <span class="text-2xl">🔐</span>
-                    <h3 class="text-lg font-bold text-white" id="auth-modal-title">Sign In to NGX Analyst</h3>
+                    <h3 class="text-lg font-black text-white" id="auth-modal-title">Sign In to NGX Analyst</h3>
                 </div>
-                <button id="close-auth-modal-btn" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+                <button id="close-auth-modal-btn" class="text-zinc-400 hover:text-white text-xl font-bold">&times;</button>
             </div>
 
             <!-- Tab Switcher -->
-            <div id="auth-tabs-container" class="flex bg-slate-900 p-1 rounded-xl mb-4 border border-slate-700">
-                <button id="auth-tab-signin" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition-all shadow-sm">
+            <div id="auth-tabs-container" class="flex bg-[#09090b] p-1 rounded-xl mb-4 border border-zinc-800">
+                <button id="auth-tab-signin" class="flex-1 py-1.5 text-xs font-black rounded-lg bg-[#ccff00] text-black transition-all shadow-md shadow-[#ccff00]/20">
                     Sign In
                 </button>
-                <button id="auth-tab-signup" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-all">
+                <button id="auth-tab-signup" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-zinc-400 hover:text-white transition-all">
                     Create Account
                 </button>
             </div>
 
             <form id="auth-form" class="space-y-3">
                 <div id="auth-fullname-field" class="hidden">
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Full Name</label>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">Full Name</label>
                     <input type="text" id="auth-fullname-input" placeholder="Daniel Okafor" 
-                        class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
+                        class="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00]">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Email Address</label>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">Email Address</label>
                     <input type="email" id="auth-email-input" required placeholder="investor@gmail.com" 
-                        class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
+                        class="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00]">
                 </div>
 
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password</label>
-                        <button type="button" id="auth-forgot-password-btn" class="text-[11px] text-emerald-400 hover:text-emerald-300 transition-colors font-medium">Forgot password?</button>
+                        <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider">Password</label>
+                        <button type="button" id="auth-forgot-password-btn" class="text-[11px] text-[#ccff00] hover:underline transition-colors font-medium">Forgot password?</button>
                     </div>
                     <div class="relative">
                         <input type="password" id="auth-password-input" required minlength="6" placeholder="••••••••" 
-                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
-                        <button type="button" id="toggle-password-visibility-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors" title="Toggle password visibility">
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00]">
+                        <button type="button" id="toggle-password-visibility-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white transition-colors" title="Toggle password visibility">
                             <span id="eye-icon" class="text-sm select-none">👁️</span>
                         </button>
                     </div>
@@ -397,7 +418,7 @@
 
                 <div id="auth-status-msg" class="text-xs py-2 px-3 rounded-lg hidden"></div>
 
-                <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2">
+                <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-sm transition-all shadow-md shadow-[#ccff00]/20 flex items-center justify-center gap-2">
                     <span id="auth-submit-spinner" class="hidden animate-spin">🔄</span>
                     <span id="auth-submit-label">Sign In</span>
                 </button>
@@ -405,72 +426,72 @@
 
             <!-- Verification / Confirmation Sent Screen -->
             <div id="auth-confirmation-screen" class="hidden text-center py-4 space-y-4">
-                <div class="w-16 h-16 bg-emerald-900/40 border border-emerald-500/40 rounded-full flex items-center justify-center mx-auto text-3xl">
+                <div class="w-16 h-16 bg-[#181820] border border-[#ccff00]/40 rounded-full flex items-center justify-center mx-auto text-3xl">
                     📬
                 </div>
                 <div>
                     <h4 class="text-lg font-bold text-white">Check Your Email</h4>
-                    <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+                    <p class="text-xs text-zinc-300 mt-2 leading-relaxed">
                         We sent a verification link to:<br>
-                        <strong id="confirmed-email-target" class="text-emerald-400 font-mono text-sm inline-block mt-1"></strong>
+                        <strong id="confirmed-email-target" class="text-[#ccff00] font-mono text-sm inline-block mt-1"></strong>
                     </p>
-                    <p class="text-xs text-gray-400 mt-2 leading-relaxed">
-                        Please open the email and click the confirmation link to activate your account. Be sure to check your <span class="text-gray-300 font-semibold">Spam or Junk</span> folder if it does not appear in your inbox right away.
+                    <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+                        Please open the email and click the confirmation link to activate your account. Be sure to check your <span class="text-zinc-200 font-semibold">Spam or Junk</span> folder if it does not appear in your inbox right away.
                     </p>
                 </div>
                 <div class="pt-2 flex flex-col gap-2">
-                    <button type="button" id="confirm-screen-signin-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition-all shadow-lg shadow-emerald-950/50">
+                    <button type="button" id="confirm-screen-signin-btn" class="w-full py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-sm transition-all shadow-md shadow-[#ccff00]/20">
                         Back to Sign In
                     </button>
-                    <button type="button" id="confirm-screen-resend-btn" class="text-xs text-gray-400 hover:text-emerald-400 underline transition-colors pt-1">
+                    <button type="button" id="confirm-screen-resend-btn" class="text-xs text-zinc-400 hover:text-[#ccff00] underline transition-colors pt-1">
                         Didn't receive email? Resend verification link
                     </button>
                 </div>
             </div>
 
-            <p id="auth-modal-footer-note" class="text-center text-xs text-gray-400 mt-4">
-                Secured by <strong class="text-emerald-400">Supabase Cloud Auth</strong>. Your portfolio and watchlists are strictly private to you.
+            <p id="auth-modal-footer-note" class="text-center text-xs text-zinc-400 mt-4">
+                Secured by <strong class="text-[#ccff00]">Supabase Cloud Auth</strong>. Your portfolio and watchlists are strictly private to you.
             </p>
         </div>
     </div>
 
     <!-- Email Alerts Modal -->
-    <div id="email-alerts-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center hidden p-4">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-700 mb-5">
+    <div id="email-alerts-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-4">
+        <div class="bg-[#121217] border border-zinc-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-zinc-800 mb-5">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">📧</span>
                     <div>
-                        <h3 class="text-lg font-bold text-white">NGX AI Investment Alerts</h3>
-                        <p class="text-xs text-gray-400">Automated stock picks delivered to your email</p>
+                        <h3 class="text-lg font-black text-white">NGX AI Investment Alerts</h3>
+                        <p class="text-xs text-zinc-400">Automated stock picks delivered to your email</p>
                     </div>
                 </div>
-                <button id="close-email-modal-btn" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+                <button id="close-email-modal-btn" class="text-zinc-400 hover:text-white text-xl font-bold">&times;</button>
             </div>
 
             <div class="space-y-4">
-                <p class="text-sm text-gray-300 leading-relaxed">
+                <p class="text-sm text-zinc-300 leading-relaxed">
                     Receive curated Nigerian stock research from our AI analyst evaluating dividend champions, undervalued blue chips, and institutional accumulation — perfect for building your portfolio on Bamboo.
                 </p>
 
                 <form id="email-alert-form" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Your Email Address</label>
+                        <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Your Email Address</label>
                         <input type="email" id="alert-email-input" required placeholder="e.g. daniel@gmail.com" 
-                            class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
+                            class="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00]">
                     </div>
 
                     <!-- Cloudflare Turnstile Bot Protection Widget -->
                     <div id="email-turnstile-container" class="my-2.5 flex justify-center min-h-[65px]"></div>
 
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <button type="submit" id="subscribe-email-btn" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5">
+                        <button type="submit" id="subscribe-email-btn" class="flex-1 py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-xs transition-colors shadow-md shadow-[#ccff00]/20 flex items-center justify-center gap-1.5">
                             <span>✓</span> Subscribe
                         </button>
-                        <button type="button" id="send-now-email-btn" class="flex-1 py-2.5 bg-[#12261b] hover:bg-[#183324] border border-emerald-800/60 text-emerald-300 font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <button type="button" id="send-now-email-btn" class="flex-1 py-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
                             <span>🚀</span> Daily Digest
                         </button>
-                        <button type="button" id="send-radar-email-btn" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <button type="button" id="send-radar-email-btn" class="flex-1 py-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
                             <span>💎</span> Top Stock Picks
                         </button>
                     </div>
@@ -479,9 +500,9 @@
                 <div id="email-status-message" class="text-xs py-2 px-3 rounded-lg hidden"></div>
 
                 <!-- Live Brief Preview Container -->
-                <div id="email-preview-container" class="hidden pt-3 border-t border-slate-700/60">
-                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Digest Preview</h4>
-                    <div id="email-preview-body" class="bg-slate-900 p-4 rounded-xl border border-slate-700/80 text-xs text-gray-300 max-h-60 overflow-y-auto space-y-2">
+                <div id="email-preview-container" class="hidden pt-3 border-t border-zinc-800">
+                    <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Digest Preview</h4>
+                    <div id="email-preview-body" class="bg-[#09090b] p-4 rounded-xl border border-zinc-800 text-xs text-zinc-300 max-h-60 overflow-y-auto space-y-2">
                         <!-- Preview injected -->
                     </div>
                 </div>
@@ -491,34 +512,34 @@
 
     <!-- Quick Term Explainer Modal -->
     <div id="term-explainer-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-4">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-700 mb-4">
+        <div class="bg-[#121217] border border-zinc-800 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800 mb-4">
                 <div class="flex items-center gap-2">
                     <span class="text-2xl" id="term-modal-icon">💡</span>
                     <div>
                         <h3 class="text-base font-bold text-white" id="term-modal-title">Stock Metric</h3>
-                        <span class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Beginner Friendly Explanation</span>
+                        <span class="text-[10px] text-[#ccff00] font-semibold uppercase tracking-wider">Beginner Friendly Explanation</span>
                     </div>
                 </div>
-                <button id="close-term-modal-btn" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+                <button id="close-term-modal-btn" class="text-zinc-400 hover:text-white text-xl font-bold">&times;</button>
             </div>
             <div class="space-y-4">
-                <div class="bg-emerald-950/60 border border-emerald-800/80 rounded-xl p-3.5 text-xs text-emerald-200 font-medium" id="term-modal-short">
+                <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 text-xs text-zinc-200 font-medium" id="term-modal-short">
                     <!-- Quick definition -->
                 </div>
-                <div class="text-xs text-gray-300 leading-relaxed whitespace-pre-line bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60" id="term-modal-detail">
+                <div class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line bg-[#09090b] p-3.5 rounded-xl border border-zinc-800" id="term-modal-detail">
                     <!-- Detailed explanation -->
                 </div>
-                <div class="bg-emerald-950/40 border border-emerald-800/60 rounded-xl p-3 text-xs text-emerald-200">
-                    <div class="flex items-center gap-1.5 font-bold mb-1">
+                <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-300">
+                    <div class="flex items-center gap-1.5 font-bold mb-1 text-white">
                         <span>🌿</span>
                         <span>What this means when buying on Bamboo:</span>
                     </div>
-                    <p id="term-modal-action" class="text-gray-300 text-[11px] leading-relaxed">
+                    <p id="term-modal-action" class="text-zinc-400 text-[11px] leading-relaxed">
                         Use this to decide your entry price and confidence.
                     </p>
                 </div>
-                <button type="button" id="dismiss-term-modal-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-all shadow-lg shadow-emerald-950/50">
+                <button type="button" id="dismiss-term-modal-btn" class="w-full py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-xs transition-all shadow-md shadow-[#ccff00]/20">
                     Got it, thanks! 👍
                 </button>
             </div>
@@ -526,48 +547,48 @@
     </div>
 
     <!-- Account Settings & Security Modal -->
-    <div id="account-settings-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-5">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+    <div id="account-settings-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-4">
+        <div class="bg-[#121217] border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-emerald-950 border border-emerald-700 flex items-center justify-center text-sm">
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-sm">
                         ⚙️
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-white">Account Settings</h3>
-                        <p class="text-[11px] text-gray-400">Security & membership controls</p>
+                        <p class="text-[11px] text-zinc-400">Security & membership controls</p>
                     </div>
                 </div>
-                <button id="close-account-settings-btn" class="text-gray-400 hover:text-white text-xl font-bold p-1 leading-none">&times;</button>
+                <button id="close-account-settings-btn" class="text-zinc-400 hover:text-white text-xl font-bold p-1 leading-none">&times;</button>
             </div>
 
             <!-- Profile Overview Card -->
-            <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 space-y-2">
                 <div class="flex justify-between items-center text-xs">
-                    <span class="text-gray-400">Signed In As:</span>
-                    <span id="settings-modal-email" class="text-emerald-400 font-bold font-mono"></span>
+                    <span class="text-zinc-400">Signed In As:</span>
+                    <span id="settings-modal-email" class="text-[#ccff00] font-bold font-mono"></span>
                 </div>
                 <div class="flex justify-between items-center text-xs">
-                    <span class="text-gray-400">Membership Status:</span>
-                    <span class="text-xs font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-800 px-2 py-0.5 rounded">Active Investor</span>
+                    <span class="text-zinc-400">Membership Status:</span>
+                    <span class="text-xs font-bold text-[#ccff00] bg-zinc-950 border border-zinc-800 px-2 py-0.5 rounded">Active Investor</span>
                 </div>
-                <div class="flex justify-between items-center text-xs pt-1.5 border-t border-slate-750">
-                    <span class="text-gray-400">Daily Digest & AI Alerts:</span>
-                    <span id="settings-modal-digest-status" class="text-[11px] font-bold text-gray-400 bg-slate-900 border border-slate-700 px-2 py-0.5 rounded flex items-center gap-1">Checking...</span>
+                <div class="flex justify-between items-center text-xs pt-1.5 border-t border-zinc-800">
+                    <span class="text-zinc-400">Daily Digest & AI Alerts:</span>
+                    <span id="settings-modal-digest-status" class="text-[11px] font-bold text-zinc-400 bg-zinc-950 border border-zinc-800 px-2 py-0.5 rounded flex items-center gap-1">Checking...</span>
                 </div>
             </div>
 
             <!-- Support & Feedback Card -->
-            <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 space-y-2">
                 <div class="flex items-center gap-2">
-                    <span class="text-base text-emerald-400">💬</span>
+                    <span class="text-base text-[#ccff00]">💬</span>
                     <div>
                         <h4 class="text-xs font-bold text-white">Need Help or Have Feedback?</h4>
-                        <p class="text-[11px] text-gray-400">Questions, bug reports, data queries, or feature requests</p>
+                        <p class="text-[11px] text-zinc-400">Questions, bug reports, data queries, or feature requests</p>
                     </div>
                 </div>
                 <div class="pt-1">
-                    <button type="button" class="open-feedback-trigger w-full py-2 px-3 rounded-lg bg-emerald-950 hover:bg-emerald-900/90 border border-emerald-700/60 text-emerald-300 font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm">
+                    <button type="button" class="open-feedback-trigger w-full py-2 px-3 rounded-lg bg-zinc-950 hover:bg-[#181820] border border-zinc-700 text-[#ccff00] font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm">
                         <span>💬</span>
                         <span>Send In-App Feedback</span>
                     </button>
@@ -580,7 +601,7 @@
                     <span class="text-rose-400 text-lg shrink-0">⚠️</span>
                     <div>
                         <h4 class="text-sm font-bold text-rose-300">Delete Account</h4>
-                        <p class="text-[11px] text-gray-300 mt-1 leading-relaxed">
+                        <p class="text-[11px] text-zinc-300 mt-1 leading-relaxed">
                             Deleting your account starts a <strong class="text-white">30-day grace period</strong>. Your portfolio and watchlists will be safely held for 30 days. You can cancel deletion anytime by simply logging back in.
                         </p>
                     </div>
@@ -591,7 +612,7 @@
                         <span id="delete-btn-spinner" class="hidden animate-spin">🔄</span>
                         <span>Request Account Deletion (30-Day Grace Period)</span>
                     </button>
-                    <p class="text-[10px] text-gray-400 text-center mt-2">
+                    <p class="text-[10px] text-zinc-400 text-center mt-2">
                         After 30 days without restoration, all data is permanently purged.
                     </p>
                 </div>
@@ -601,7 +622,7 @@
 
     <!-- Account Restore Prompt Modal (Triggered on login during 30-day grace period) -->
     <div id="account-restore-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative space-y-5 text-center">
+        <div class="bg-[#121217] border border-amber-500/50 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative space-y-5 text-center">
             <div class="w-16 h-16 rounded-full bg-amber-950/80 border border-amber-600/60 flex items-center justify-center mx-auto text-3xl">
                 ⏳
             </div>
@@ -611,24 +632,24 @@
                     30-Day Grace Period Active
                 </span>
                 <h3 class="text-xl font-black text-white mt-3">Account Scheduled for Deletion</h3>
-                <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+                <p class="text-xs text-zinc-300 mt-2 leading-relaxed">
                     This account was previously scheduled for deletion. You currently have:
                 </p>
-                <div class="my-3 py-2.5 px-4 bg-slate-800/90 rounded-xl border border-slate-700 inline-block">
+                <div class="my-3 py-2.5 px-4 bg-zinc-900 rounded-xl border border-zinc-800 inline-block">
                     <span id="restore-remaining-days" class="text-2xl font-black text-amber-400 font-mono">30</span>
-                    <span class="text-xs font-bold text-gray-300 ml-1">days remaining</span>
+                    <span class="text-xs font-bold text-zinc-300 ml-1">days remaining</span>
                 </div>
-                <p class="text-xs text-gray-400 leading-relaxed">
+                <p class="text-xs text-zinc-400 leading-relaxed">
                     Would you like to restore your account now and keep all your saved portfolio items and watchlists?
                 </p>
             </div>
 
             <div class="space-y-2 pt-1">
-                <button type="button" id="confirm-restore-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2">
+                <button type="button" id="confirm-restore-btn" class="w-full py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-sm transition-all shadow-md shadow-[#ccff00]/20 flex items-center justify-center gap-2">
                     <span id="restore-spinner" class="hidden animate-spin">🔄</span>
                     <span>✓ Restore My Account</span>
                 </button>
-                <button type="button" id="decline-restore-btn" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-gray-300 font-semibold rounded-lg text-xs transition-colors">
+                <button type="button" id="decline-restore-btn" class="w-full py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-semibold rounded-lg text-xs transition-colors border border-zinc-800">
                     Keep Pending Deletion & Sign Out
                 </button>
             </div>
@@ -637,38 +658,38 @@
 
     <!-- Set New Password Modal (Triggered by email recovery link) -->
     <div id="reset-password-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-emerald-700/60 rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="bg-[#121217] border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-emerald-950 border border-emerald-600 flex items-center justify-center text-emerald-400 font-bold text-sm">
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-sm">
                         🔑
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-white">Create New Password</h3>
-                        <p class="text-[11px] text-gray-400">Set a new secure password for your account</p>
+                        <p class="text-[11px] text-zinc-400">Set a new secure password for your account</p>
                     </div>
                 </div>
-                <button type="button" id="close-reset-password-btn" class="text-gray-400 hover:text-white text-xl font-bold p-1 leading-none">&times;</button>
+                <button type="button" id="close-reset-password-btn" class="text-zinc-400 hover:text-white text-xl font-bold p-1 leading-none">&times;</button>
             </div>
 
             <form id="reset-password-form" class="space-y-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">New Password</label>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">New Password</label>
                     <div class="relative">
                         <input type="password" id="reset-new-password" required minlength="6" placeholder="At least 6 characters"
-                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
-                        <button type="button" id="toggle-reset-p1-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors" title="Toggle password visibility">
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00]">
+                        <button type="button" id="toggle-reset-p1-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white transition-colors" title="Toggle password visibility">
                             <span id="reset-p1-eye" class="text-sm select-none">👁️</span>
                         </button>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Confirm New Password</label>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">Confirm New Password</label>
                     <div class="relative">
                         <input type="password" id="reset-confirm-password" required minlength="6" placeholder="Re-enter new password"
-                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
-                        <button type="button" id="toggle-reset-p2-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors" title="Toggle password visibility">
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00]">
+                        <button type="button" id="toggle-reset-p2-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white transition-colors" title="Toggle password visibility">
                             <span id="reset-p2-eye" class="text-sm select-none">👁️</span>
                         </button>
                     </div>
@@ -676,7 +697,7 @@
 
                 <div id="reset-password-msg" class="text-xs py-2 px-3 rounded-lg hidden"></div>
 
-                <button type="submit" id="reset-password-submit-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2">
+                <button type="submit" id="reset-password-submit-btn" class="w-full py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-sm transition-all shadow-md shadow-[#ccff00]/20 flex items-center justify-center gap-2">
                     <span id="reset-password-spinner" class="hidden animate-spin">🔄</span>
                     <span>Update Password</span>
                 </button>
@@ -686,37 +707,37 @@
 
     <!-- Comprehensive Beginner's Guide: Stocks Made Simple -->
     <div id="beginner-guide-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-4">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-700 mb-5">
+        <div class="bg-[#121217] border border-zinc-800 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-zinc-800 mb-5">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">💡</span>
                     <div>
                         <h3 class="text-lg font-bold text-white">Nigerian Stocks Made Simple</h3>
-                        <p class="text-xs text-gray-400">Everything you need to know in plain, everyday English</p>
+                        <p class="text-xs text-zinc-400">Everything you need to know in plain, everyday English</p>
                     </div>
                 </div>
-                <button id="close-guide-modal-btn" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+                <button id="close-guide-modal-btn" class="text-zinc-400 hover:text-white text-xl font-bold">&times;</button>
             </div>
 
-            <div class="space-y-5 text-xs text-gray-300">
+            <div class="space-y-5 text-xs text-zinc-300">
                 <!-- Section 1: How this bot helps you trade on Bamboo -->
-                <div class="bg-emerald-950/30 border border-emerald-800/60 rounded-xl p-4">
-                    <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-1.5 mb-2">
+                <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-4">
+                    <h4 class="text-sm font-bold text-[#ccff00] flex items-center gap-1.5 mb-2">
                         <span>🌿</span> 1. How to use this App to Invest on Bamboo
                     </h4>
                     <p class="leading-relaxed mb-3">
                         The Nigerian Stock Exchange (NGX) is where shares of top companies like MTN, GTCO, Zenith Bank, and Dangote Cement are bought and sold. You don't need millions to start—apps like Bamboo let you buy shares directly with Naira.
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700">
+                        <div class="bg-[#09090b] p-2.5 rounded-lg border border-zinc-800">
                             <span class="font-bold text-white block mb-0.5">Step 1: Check Verdict</span>
                             Look for stocks with a <strong>BUY</strong> rating and high AI Confidence.
                         </div>
-                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700">
+                        <div class="bg-[#09090b] p-2.5 rounded-lg border border-zinc-800">
                             <span class="font-bold text-white block mb-0.5">Step 2: Note Target</span>
                             Check the <strong>12-Month Target Price</strong> to see potential growth.
                         </div>
-                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700">
+                        <div class="bg-[#09090b] p-2.5 rounded-lg border border-zinc-800">
                             <span class="font-bold text-white block mb-0.5">Step 3: Buy on Bamboo</span>
                             Tap the <strong>"Buy on Bamboo ↗"</strong> button to purchase shares in seconds.
                         </div>
@@ -724,35 +745,35 @@
                 </div>
 
                 <!-- Section 2: What the Scores Mean (0 to 100) -->
-                <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4">
                     <h4 class="text-sm font-bold text-white flex items-center gap-1.5 mb-2">
                         <span>📊</span> 2. What the Scores (0–100) Mean
                     </h4>
                     <div class="space-y-2.5">
-                        <div class="border-b border-slate-800 pb-2">
+                        <div class="border-b border-zinc-800 pb-2">
                             <div class="flex justify-between items-center mb-1">
                                 <span class="font-bold text-emerald-400">Financial Health (Fundamentals Score):</span>
-                                <span class="font-mono text-gray-400">0 to 100</span>
+                                <span class="font-mono text-zinc-400">0 to 100</span>
                             </div>
-                            <p class="text-gray-400 leading-relaxed text-[11px]">
-                                Rates how profitable and safe the company is. <strong class="text-emerald-400">70+</strong> means exceptionally profitable with solid cash flows. <strong class="text-amber-400">45–69</strong> means steady, average business health. <strong class="text-red-400">Below 40</strong> warns of weak profits or debt.
+                            <p class="text-zinc-400 leading-relaxed text-[11px]">
+                                Rates how profitable and safe the company is. <strong class="text-emerald-400">70+</strong> means exceptionally profitable with solid cash flows. <strong class="text-amber-400">45–69</strong> means steady, average business health. <strong class="text-rose-400">Below 40</strong> warns of weak profits or debt.
                             </p>
                         </div>
-                        <div class="border-b border-slate-800 pb-2">
+                        <div class="border-b border-zinc-800 pb-2">
                             <div class="flex justify-between items-center mb-1">
                                 <span class="font-bold text-emerald-400">Market Momentum (Technical Score):</span>
-                                <span class="font-mono text-gray-400">0 to 100</span>
+                                <span class="font-mono text-zinc-400">0 to 100</span>
                             </div>
-                            <p class="text-gray-400 leading-relaxed text-[11px]">
-                                Tells you if buyers are actively pushing the share price up right now. <strong class="text-emerald-400">70+</strong> is a strong upward bull trend. <strong class="text-amber-400">40–69</strong> is sideways normal trading. <strong class="text-red-400">Below 40</strong> means sellers are in control.
+                            <p class="text-zinc-400 leading-relaxed text-[11px]">
+                                Tells you if buyers are actively pushing the share price up right now. <strong class="text-emerald-400">70+</strong> is a strong upward bull trend. <strong class="text-amber-400">40–69</strong> is sideways normal trading. <strong class="text-rose-400">Below 40</strong> means sellers are in control.
                             </p>
                         </div>
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <span class="font-bold text-emerald-400">AI Confidence:</span>
-                                <span class="font-mono text-gray-400">0% to 100%</span>
+                                <span class="font-bold text-[#ccff00]">AI Confidence:</span>
+                                <span class="font-mono text-zinc-400">0% to 100%</span>
                             </div>
-                            <p class="text-gray-400 leading-relaxed text-[11px]">
+                            <p class="text-zinc-400 leading-relaxed text-[11px]">
                                 How confident the AI is in its Buy/Hold/Sell verdict after analyzing both company profits and price charts.
                             </p>
                         </div>
@@ -760,36 +781,36 @@
                 </div>
 
                 <!-- Section 3: Essential Financial Terms -->
-                <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4">
                     <h4 class="text-sm font-bold text-white flex items-center gap-1.5 mb-2">
                         <span>💰</span> 3. Common Financial Terms Explained
                     </h4>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-                        <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700">
+                        <div class="p-2.5 rounded-lg bg-[#09090b] border border-zinc-800">
                             <span class="font-bold text-emerald-400 block mb-1">P/E Ratio (Price-to-Earnings)</span>
-                            <p class="text-gray-300">Compares share price to profit. Think of it as: <em>"How much am I paying for ₦1 of profit?"</em> Below 10x is a bargain; above 15x is premium.</p>
+                            <p class="text-zinc-300">Compares share price to profit. Think of it as: <em>"How much am I paying for ₦1 of profit?"</em> Below 10x is a bargain; above 15x is premium.</p>
                         </div>
-                        <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700">
+                        <div class="p-2.5 rounded-lg bg-[#09090b] border border-zinc-800">
                             <span class="font-bold text-emerald-400 block mb-1">Dividend Yield</span>
-                            <p class="text-gray-300">The yearly cash payout sent to your account. An 11% yield means ₦10,000 invested gives you roughly ₦1,100 in cash every year.</p>
+                            <p class="text-zinc-300">The yearly cash payout sent to your account. An 11% yield means ₦10,000 invested gives you roughly ₦1,100 in cash every year.</p>
                         </div>
-                        <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700">
+                        <div class="p-2.5 rounded-lg bg-[#09090b] border border-zinc-800">
                             <span class="font-bold text-emerald-400 block mb-1">Earnings Per Share (EPS)</span>
-                            <p class="text-gray-300">The actual net profit the company made per share. Higher and positive numbers mean the business is genuinely growing.</p>
+                            <p class="text-zinc-300">The actual net profit the company made per share. Higher and positive numbers mean the business is genuinely growing.</p>
                         </div>
-                        <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700">
-                            <span class="font-bold text-emerald-400 block mb-1">12-Month Target Price</span>
-                            <p class="text-gray-300">The fair estimated price the stock could reach within the next year based on business earnings and sector growth.</p>
+                        <div class="p-2.5 rounded-lg bg-[#09090b] border border-zinc-800">
+                            <span class="font-bold text-[#ccff00] block mb-1">12-Month Target Price</span>
+                            <p class="text-zinc-300">The fair estimated price the stock could reach within the next year based on business earnings and sector growth.</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Section 4: Technical Indicators Made Simple -->
-                <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4">
                     <h4 class="text-sm font-bold text-white flex items-center gap-1.5 mb-2">
                         <span>📈</span> 4. Technical Indicators in 1 Sentence Each
                     </h4>
-                    <ul class="space-y-2 text-[11px] text-gray-300">
+                    <ul class="space-y-2 text-[11px] text-zinc-300">
                         <li class="flex items-start gap-1.5">
                             <span class="text-emerald-400 font-bold shrink-0">RSI (Speedometer):</span>
                             <span>Under 30 means the stock has been dumped heavily and is a discount bargain; over 70 means price is overheated.</span>
@@ -806,8 +827,8 @@
                 </div>
             </div>
 
-            <div class="mt-5 pt-4 border-t border-slate-700 flex justify-end">
-                <button type="button" id="close-guide-modal-bottom-btn" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-all shadow-lg shadow-emerald-950/50">
+            <div class="mt-5 pt-4 border-t border-zinc-800 flex justify-end">
+                <button type="button" id="close-guide-modal-bottom-btn" class="px-5 py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-xs transition-all shadow-md shadow-[#ccff00]/20">
                     Close Guide & Explore
                 </button>
             </div>
@@ -816,30 +837,30 @@
 
     <!-- In-App Support & Feedback Modal -->
     <div id="feedback-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-emerald-700/60 rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="bg-[#121217] border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-emerald-950 border border-emerald-600 flex items-center justify-center text-emerald-400 font-bold text-sm">
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-sm">
                         💬
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-white">Support & Feedback</h3>
-                        <p class="text-[11px] text-gray-400">Direct line to our development & research team</p>
+                        <p class="text-[11px] text-zinc-400">Direct line to our development & research team</p>
                     </div>
                 </div>
-                <button type="button" id="close-feedback-modal-btn" class="text-gray-400 hover:text-white text-xl font-bold p-1 leading-none">&times;</button>
+                <button type="button" id="close-feedback-modal-btn" class="text-zinc-400 hover:text-white text-xl font-bold p-1 leading-none">&times;</button>
             </div>
 
             <form id="feedback-form" class="space-y-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1">Your Email Address <span class="text-rose-400">*</span></label>
-                    <input type="email" id="feedback-email-input" required placeholder="name@example.com" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs placeholder-gray-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
-                    <p class="text-[10px] text-gray-500 mt-1">We'll reply directly to this address.</p>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Your Email Address <span class="text-rose-400">*</span></label>
+                    <input type="email" id="feedback-email-input" required placeholder="name@example.com" class="w-full px-3 py-2 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00]">
+                    <p class="text-[10px] text-zinc-500 mt-1">We'll reply directly to this address.</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1">Category <span class="text-rose-400">*</span></label>
-                    <select id="feedback-category-select" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Category <span class="text-rose-400">*</span></label>
+                    <select id="feedback-category-select" required class="w-full px-3 py-2 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00]">
                         <option value="bug">🐛 Bug Report / Technical Issue</option>
                         <option value="data">📈 Stock Data / Valuation Query</option>
                         <option value="feature">💡 Feature Request or Idea</option>
@@ -849,18 +870,18 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1">Your Message <span class="text-rose-400">*</span></label>
-                    <textarea id="feedback-message-input" required rows="4" minlength="5" placeholder="Tell us what happened, what went wrong, or what you'd like to see improved..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs placeholder-gray-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 resize-none"></textarea>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Your Message <span class="text-rose-400">*</span></label>
+                    <textarea id="feedback-message-input" required rows="4" minlength="5" placeholder="Tell us what happened, what went wrong, or what you'd like to see improved..." class="w-full px-3 py-2 bg-[#09090b] border border-zinc-800 rounded-lg text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00] resize-none"></textarea>
                 </div>
 
                 <div id="feedback-status-msg" class="hidden p-2.5 rounded-lg text-xs font-medium"></div>
 
                 <div class="pt-1 flex items-center gap-2">
-                    <button type="submit" id="feedback-submit-btn" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-2 shadow-md shadow-emerald-950/40">
+                    <button type="submit" id="feedback-submit-btn" class="flex-1 py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-xs transition-colors flex items-center justify-center gap-2 shadow-md shadow-[#ccff00]/20">
                         <span id="feedback-spinner" class="hidden animate-spin">🔄</span>
                         <span>Send Message</span>
                     </button>
-                    <button type="button" id="cancel-feedback-btn" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-gray-300 font-semibold rounded-lg text-xs transition-colors">
+                    <button type="button" id="cancel-feedback-btn" class="px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-semibold rounded-lg text-xs transition-colors border border-zinc-800">
                         Cancel
                     </button>
                 </div>
@@ -930,11 +951,11 @@
                 });
             }
 
-            const desktopActive = "nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-white bg-[#16241c] border border-emerald-800/60 shadow-sm transition-all";
-            const desktopInactive = "nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#121c16] transition-all group";
+            const desktopActive = "nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-black text-black bg-[#ccff00] shadow-md shadow-[#ccff00]/20 transition-all";
+            const desktopInactive = "nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-[#181820] transition-all group";
 
-            const mobileActive = "mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-white bg-[#16241c] border border-emerald-800/60 shadow-sm";
-            const mobileInactive = "mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-[#121c16]";
+            const mobileActive = "mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-black text-black bg-[#ccff00] shadow-md transition-all";
+            const mobileInactive = "mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[#181820]";
 
             applyNav('.nav-item', desktopActive, desktopInactive);
             applyNav('.mobile-nav-item', mobileActive, mobileInactive);
@@ -1207,31 +1228,31 @@
 
                 // Render styles
                 if (state === "open") {
-                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 shadow-xs select-none";
-                    dotDesktop.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-emerald-950/60 text-emerald-400 border-emerald-500/40 hover:bg-emerald-900/60 shadow-xs select-none";
+                    dotDesktop.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
                     textDesktop.textContent = desktopLabel;
-                    textDesktop.className = "tracking-tight text-emerald-900";
+                    textDesktop.className = "tracking-tight text-emerald-300";
 
-                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-emerald-50 text-emerald-800 border-emerald-300 select-none";
-                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-emerald-950/60 text-emerald-400 border-emerald-500/40 select-none";
+                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
                     if (textMobile) textMobile.textContent = mobileLabel;
                 } else if (state === "pre_open") {
-                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shadow-xs select-none";
-                    dotDesktop.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-amber-950/60 text-amber-400 border-amber-500/40 hover:bg-amber-900/60 shadow-xs select-none";
+                    dotDesktop.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
                     textDesktop.textContent = desktopLabel;
-                    textDesktop.className = "tracking-tight text-amber-900";
+                    textDesktop.className = "tracking-tight text-amber-300";
 
-                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-amber-50 text-amber-800 border-amber-300 select-none";
-                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse";
+                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-amber-950/60 text-amber-400 border-amber-500/40 select-none";
+                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse";
                     if (textMobile) textMobile.textContent = mobileLabel;
                 } else {
-                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70 shadow-xs select-none";
-                    dotDesktop.className = "w-2 h-2 rounded-full bg-slate-400";
+                    pillDesktop.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-zinc-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800/80 shadow-xs select-none";
+                    dotDesktop.className = "w-2 h-2 rounded-full bg-zinc-500";
                     textDesktop.textContent = desktopLabel;
-                    textDesktop.className = "tracking-tight text-slate-600";
+                    textDesktop.className = "tracking-tight text-zinc-400";
 
-                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 select-none";
-                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-slate-400";
+                    if (pillMobile) pillMobile.className = "inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-zinc-900 text-zinc-400 border-zinc-800 select-none";
+                    if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-zinc-500";
                     if (textMobile) textMobile.textContent = mobileLabel;
                 }
 

@@ -9,11 +9,11 @@
 <div class="space-y-6">
 
     <!-- TOP HEADER HERO BANNER -->
-    <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-[#0c1611] text-white rounded-2xl p-6 sm:p-7 border border-emerald-900/50 shadow-sm bento-card relative overflow-hidden">
-        <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+    <div class="bg-[#121217] text-white rounded-2xl p-6 sm:p-7 border border-zinc-800 shadow-sm bento-card relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-[#ccff00]/5 rounded-full blur-2xl pointer-events-none"></div>
         <div class="max-w-2xl text-left relative z-10">
             <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">AI Portfolio Capital Allocator</h2>
-            <p class="text-xs sm:text-sm text-gray-300 mt-1.5 leading-relaxed">
+            <p class="text-xs sm:text-sm text-zinc-300 mt-1.5 leading-relaxed">
                 Whether you have ₦50,000 or ₦10,000,000, our quantitative engine evaluates live NGX order books, dividend histories, and sector correlations to design your mathematical investment blueprint.
             </p>
         </div>
@@ -23,89 +23,89 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- LEFT COLUMN: CAPITAL & STRATEGY INPUT CONTROLS (5 cols on lg) -->
-        <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm bento-card space-y-6">
+        <div class="lg:col-span-5 bg-[#121217] rounded-2xl p-5 sm:p-6 border border-zinc-800 shadow-sm bento-card space-y-6">
             <!-- REAL-TIME PORTFOLIO SYNC STATUS BANNER -->
-            <div id="planner-portfolio-sync-banner" class="hidden p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-slate-800 text-xs transition-all space-y-2">
+            <div id="planner-portfolio-sync-banner" class="hidden p-3.5 rounded-xl border border-zinc-800 bg-[#09090b] text-white text-xs transition-all space-y-2">
                 <div class="flex items-start gap-2.5">
                     <span class="text-base shrink-0">🔄</span>
                     <div>
-                        <span class="font-bold text-emerald-950 block text-xs" id="planner-sync-title">Portfolio Linked</span>
-                        <span class="text-[11px] text-slate-600 block mt-0.5 leading-snug" id="planner-sync-desc">
+                        <span class="font-bold text-[#ccff00] block text-xs" id="planner-sync-title">Portfolio Linked</span>
+                        <span class="text-[11px] text-zinc-400 block mt-0.5 leading-snug" id="planner-sync-desc">
                             AI will evaluate your holdings to advise on adding volume (averaging down) vs. fresh picks.
                         </span>
                     </div>
                 </div>
-                <label class="flex items-center gap-2 pt-1.5 border-t border-emerald-200/70 cursor-pointer select-none">
-                    <input type="checkbox" id="planner-include-portfolio-checkbox" checked class="text-emerald-600 focus:ring-emerald-500 rounded h-3.5 w-3.5">
-                    <span class="text-[11px] font-semibold text-emerald-900">Factor in my existing holdings for smart rebalancing</span>
+                <label class="flex items-center gap-2 pt-1.5 border-t border-zinc-800 cursor-pointer select-none">
+                    <input type="checkbox" id="planner-include-portfolio-checkbox" checked class="text-[#ccff00] focus:ring-[#ccff00] rounded h-3.5 w-3.5 bg-zinc-900 border-zinc-700">
+                    <span class="text-[11px] font-semibold text-zinc-300">Factor in my existing holdings for smart rebalancing</span>
                 </label>
             </div>
 
             <div>
-                <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                    <span class="text-emerald-600 text-sm">💰</span> Step 1: Investment Budget
+                <span class="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-2">
+                    <span class="text-[#ccff00] text-sm">💰</span> Step 1: Investment Budget
                 </span>
-                <p class="text-xs text-slate-500 mt-0.5">How much total capital do you plan to invest today?</p>
+                <p class="text-xs text-zinc-400 mt-0.5">How much total capital do you plan to invest today?</p>
             </div>
 
             <!-- Capital Input Form -->
             <div>
-                <label for="planner-amount-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label for="planner-amount-input" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
                     Total Amount (NGN)
                 </label>
                 <div class="relative rounded-xl shadow-xs">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                        <span class="text-base font-extrabold text-slate-500 font-mono">₦</span>
+                        <span class="text-base font-extrabold text-zinc-500 font-mono">₦</span>
                     </div>
                     <input type="number" id="planner-amount-input" min="10000" max="500000000" step="5000" value="250000"
-                        class="w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-200/90 rounded-xl text-base sm:text-lg font-bold font-mono text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white focus:ring-1 focus:ring-emerald-600 transition-all">
+                        class="w-full pl-8 pr-4 py-3 bg-[#09090b] border border-zinc-800 rounded-xl text-base sm:text-lg font-black font-mono text-white focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00] transition-all">
                 </div>
 
                 <!-- Quick Preset Amount Pills -->
                 <div class="flex flex-wrap gap-1.5 mt-2.5 touch-manipulation">
-                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" data-amount="50000">₦50k</button>
-                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" data-amount="100000">₦100k</button>
-                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors" data-amount="250000">₦250k</button>
-                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" data-amount="500000">₦500k</button>
-                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" data-amount="1000000">₦1M</button>
-                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" data-amount="5000000">₦5M</button>
+                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-[#181820] text-zinc-300 border border-zinc-800 transition-colors" data-amount="50000">₦50k</button>
+                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-[#181820] text-zinc-300 border border-zinc-800 transition-colors" data-amount="100000">₦100k</button>
+                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-black bg-[#ccff00] text-black shadow-md shadow-[#ccff00]/20 transition-colors" data-amount="250000">₦250k</button>
+                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-[#181820] text-zinc-300 border border-zinc-800 transition-colors" data-amount="500000">₦500k</button>
+                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-[#181820] text-zinc-300 border border-zinc-800 transition-colors" data-amount="1000000">₦1M</button>
+                    <button type="button" class="preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-[#181820] text-zinc-300 border border-zinc-800 transition-colors" data-amount="5000000">₦5M</button>
                 </div>
             </div>
 
             <!-- Strategy Selection -->
             <div>
-                <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 mb-2">
-                    <span class="text-emerald-600 text-sm">🎯</span> Step 2: Investment Objective
+                <span class="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-2 mb-2">
+                    <span class="text-[#ccff00] text-sm">🎯</span> Step 2: Investment Objective
                 </span>
                 
                 <div class="space-y-2.5">
                     <!-- Balanced (Default) -->
-                    <label class="strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-emerald-500 bg-emerald-50/50 cursor-pointer transition-all hover:border-emerald-600">
-                        <input type="radio" name="planner-strategy" value="balanced" checked class="mt-1 text-emerald-600 focus:ring-emerald-500">
+                    <label class="strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-[#ccff00] bg-[#181820] cursor-pointer transition-all">
+                        <input type="radio" name="planner-strategy" value="balanced" checked class="mt-1 accent-[#ccff00]">
                         <div class="text-left">
                             <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-bold text-slate-900">⚖️ Balanced Wealth Builder</span>
-                                <span class="text-[9px] font-extrabold uppercase bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded">Recommended</span>
+                                <span class="text-xs font-bold text-white">⚖️ Balanced Wealth Builder</span>
+                                <span class="text-[9px] font-black uppercase bg-[#ccff00] text-black px-1.5 py-0.2 rounded">Recommended</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Blend of steady capital appreciation, defensive telecom, and Tier-1 bank dividends.</p>
+                            <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">Blend of steady capital appreciation, defensive telecom, and Tier-1 bank dividends.</p>
                         </div>
                     </label>
 
                     <!-- Dividend Income -->
-                    <label class="strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:border-slate-300">
-                        <input type="radio" name="planner-strategy" value="dividend" class="mt-1 text-emerald-600 focus:ring-emerald-500">
+                    <label class="strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-zinc-800 bg-[#09090b] cursor-pointer transition-all hover:border-zinc-700">
+                        <input type="radio" name="planner-strategy" value="dividend" class="mt-1 accent-[#ccff00]">
                         <div class="text-left">
-                            <span class="text-xs font-bold text-slate-900 block">🛡️ High Dividend Income</span>
-                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Focus strictly on cash payout champions, high dividend yields (6–9%+), and rock-solid balance sheets.</p>
+                            <span class="text-xs font-bold text-white block">🛡️ High Dividend Income</span>
+                            <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">Focus strictly on cash payout champions, high dividend yields (6–9%+), and rock-solid balance sheets.</p>
                         </div>
                     </label>
 
                     <!-- High Growth -->
-                    <label class="strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:border-slate-300">
-                        <input type="radio" name="planner-strategy" value="growth" class="mt-1 text-emerald-600 focus:ring-emerald-500">
+                    <label class="strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-zinc-800 bg-[#09090b] cursor-pointer transition-all hover:border-zinc-700">
+                        <input type="radio" name="planner-strategy" value="growth" class="mt-1 accent-[#ccff00]">
                         <div class="text-left">
-                            <span class="text-xs font-bold text-slate-900 block">🚀 High Growth & Velocity</span>
-                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Higher beta equities, energy acquisitions, 5G digital catalysts, and market breakout momentum.</p>
+                            <span class="text-xs font-bold text-white block">🚀 High Growth & Velocity</span>
+                            <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">Higher beta equities, energy acquisitions, 5G digital catalysts, and market breakout momentum.</p>
                         </div>
                     </label>
                 </div>
@@ -113,17 +113,17 @@
 
             <!-- Risk Tolerance Toggle -->
             <div>
-                <span class="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1.5">Risk Tolerance</span>
-                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl text-center">
-                    <button type="button" class="risk-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all" data-risk="conservative">Conservative</button>
-                    <button type="button" class="risk-btn px-2 py-1.5 rounded-lg text-xs font-bold text-white bg-slate-900 shadow-xs transition-all" data-risk="moderate">Moderate</button>
-                    <button type="button" class="risk-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all" data-risk="aggressive">Aggressive</button>
+                <span class="text-xs font-bold text-zinc-200 uppercase tracking-wider block mb-1.5">Risk Tolerance</span>
+                <div class="grid grid-cols-3 gap-2 bg-[#09090b] p-1 rounded-xl text-center border border-zinc-800">
+                    <button type="button" class="risk-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all" data-risk="conservative">Conservative</button>
+                    <button type="button" class="risk-btn px-2 py-1.5 rounded-lg text-xs font-black text-black bg-[#ccff00] shadow-md shadow-[#ccff00]/20 transition-all" data-risk="moderate">Moderate</button>
+                    <button type="button" class="risk-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all" data-risk="aggressive">Aggressive</button>
                 </div>
             </div>
 
             <!-- Submit Button -->
             <button type="button" id="generate-blueprint-btn" 
-                class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-sm transition-all shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 touch-manipulation">
+                class="w-full py-3.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-xl text-sm transition-all shadow-md shadow-[#ccff00]/20 flex items-center justify-center gap-2 touch-manipulation">
                 <span>🚀 Generate Investment Blueprint</span>
             </button>
 
@@ -133,25 +133,25 @@
         <div class="lg:col-span-7 space-y-6">
 
             <!-- STATE 1: EMPTY / INSTRUCTION STATE -->
-            <div id="planner-empty-state" class="bg-white rounded-2xl p-8 border border-slate-200/90 shadow-sm bento-card text-center py-14">
-                <div class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200/60 flex items-center justify-center mx-auto mb-4 text-3xl">
+            <div id="planner-empty-state" class="bg-[#121217] rounded-2xl p-8 border border-zinc-800 shadow-sm bento-card text-center py-14">
+                <div class="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto mb-4 text-3xl">
                     🧭
                 </div>
-                <h3 class="text-lg font-bold text-slate-900">Configure Your Budget to Begin</h3>
-                <p class="text-xs text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+                <h3 class="text-lg font-black text-white">Configure Your Budget to Begin</h3>
+                <p class="text-xs text-zinc-400 max-w-md mx-auto mt-1.5 leading-relaxed">
                     Enter the total Naira amount you wish to deploy and choose your preferred strategy. Our AI engine will immediately structure your optimal basket, tell you whether to concentrate or diversify, and compute exact share quantities.
                 </p>
             </div>
 
             <!-- STATE 2: LOADING / SCANNING STATE -->
-            <div id="planner-loading-state" class="hidden bg-white rounded-2xl p-8 border border-slate-200/90 shadow-sm bento-card text-center py-14 space-y-4">
+            <div id="planner-loading-state" class="hidden bg-[#121217] rounded-2xl p-8 border border-zinc-800 shadow-sm bento-card text-center py-14 space-y-4">
                 <div class="inline-block animate-spin text-3xl">⚙️</div>
-                <h3 class="text-base font-bold text-slate-900">Constructing Optimal NGX Asset Basket...</h3>
-                <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                <h3 class="text-base font-bold text-white">Constructing Optimal NGX Asset Basket...</h3>
+                <p class="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
                     Evaluating real-time order book prices, computing whole-share lot sizes, and synthesizing quantitative diversification rationale.
                 </p>
-                <div class="w-48 h-1.5 bg-slate-100 rounded-full mx-auto overflow-hidden">
-                    <div class="h-full bg-emerald-500 rounded-full animate-pulse w-2/3"></div>
+                <div class="w-48 h-1.5 bg-[#09090b] rounded-full mx-auto overflow-hidden border border-zinc-800">
+                    <div class="h-full bg-[#ccff00] rounded-full animate-pulse w-2/3"></div>
                 </div>
             </div>
 
@@ -160,47 +160,47 @@
 
                 <!-- 1. SUMMARY METRIC RIBBON (4 Mini Bento Cards) -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Invested</span>
-                        <div class="text-base sm:text-lg font-black font-mono text-slate-900 mt-1" id="res-total-invested">₦0.00</div>
+                    <div class="bg-[#121217] p-4 rounded-xl border border-zinc-800 shadow-xs">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Total Invested</span>
+                        <div class="text-base sm:text-lg font-black font-mono text-white mt-1" id="res-total-invested">₦0.00</div>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Cash Reserve</span>
-                        <div class="text-base sm:text-lg font-black font-mono text-slate-700 mt-1" id="res-cash-reserve">₦0.00</div>
+                    <div class="bg-[#121217] p-4 rounded-xl border border-zinc-800 shadow-xs">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Cash Reserve</span>
+                        <div class="text-base sm:text-lg font-black font-mono text-zinc-300 mt-1" id="res-cash-reserve">₦0.00</div>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Portfolio Div Yield</span>
-                        <div class="text-base sm:text-lg font-black font-mono text-emerald-600 mt-1" id="res-portfolio-yield">0.0%</div>
+                    <div class="bg-[#121217] p-4 rounded-xl border border-zinc-800 shadow-xs">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Portfolio Div Yield</span>
+                        <div class="text-base sm:text-lg font-black font-mono text-emerald-400 mt-1" id="res-portfolio-yield">0.0%</div>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Est. Annual Cash Flow</span>
-                        <div class="text-base sm:text-lg font-black font-mono text-emerald-700 mt-1" id="res-annual-dividend">₦0.00</div>
+                    <div class="bg-[#121217] p-4 rounded-xl border border-zinc-800 shadow-xs">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Est. Annual Cash Flow</span>
+                        <div class="text-base sm:text-lg font-black font-mono text-[#ccff00] mt-1" id="res-annual-dividend">₦0.00</div>
                     </div>
                 </div>
 
                 <!-- 2. DIVERSIFICATION VERDICT BANNER -->
-                <div class="bg-[#eaf5ef] p-4 sm:p-5 rounded-2xl border border-emerald-200/70 text-[#0d311c] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="bg-[#121217] p-4 sm:p-5 rounded-2xl border border-zinc-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300" id="res-diversification-model">
+                            <span class="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-900 text-[#ccff00] border border-zinc-800" id="res-diversification-model">
                                 Allocation Model
                             </span>
-                            <span class="text-xs font-bold text-emerald-900" id="res-holdings-count">0 Positions</span>
+                            <span class="text-xs font-bold text-white" id="res-holdings-count">0 Positions</span>
                         </div>
-                        <p class="text-xs text-emerald-800 leading-relaxed" id="res-diversification-verdict">
+                        <p class="text-xs text-zinc-300 leading-relaxed" id="res-diversification-verdict">
                             Diversification analysis summary
                         </p>
                     </div>
                 </div>
 
                 <!-- 3. ALLOCATION BREAKDOWN TABLE & DOUGHNUT CHART -->
-                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm bento-card space-y-4">
+                <div class="bg-[#121217] rounded-2xl p-5 sm:p-6 border border-zinc-800 shadow-sm bento-card space-y-4">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Suggested Stock Basket</h3>
-                            <p class="text-xs text-slate-500">Exact whole shares to buy based on live exchange prices</p>
+                            <h3 class="text-sm font-black text-white uppercase tracking-wider">Suggested Stock Basket</h3>
+                            <p class="text-xs text-zinc-400">Exact whole shares to buy based on live exchange prices</p>
                         </div>
-                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">Live NGX Math</span>
+                        <span class="text-[10px] font-bold text-[#ccff00] bg-zinc-900 px-2.5 py-1 rounded-full border border-zinc-800">Live NGX Math</span>
                     </div>
 
                     <!-- Chart & Table Split -->
@@ -210,7 +210,7 @@
                             <div class="w-36 h-36 relative">
                                 <canvas id="planner-doughnut-chart"></canvas>
                             </div>
-                            <span class="text-[10px] font-semibold text-slate-400 mt-2">Capital Weighting</span>
+                            <span class="text-[10px] font-semibold text-zinc-500 mt-2">Capital Weighting</span>
                         </div>
 
                         <!-- Mini Summary Chips -->
@@ -221,16 +221,16 @@
                 </div>
 
                 <!-- 4. DETAILED EXECUTION MATRIX TABLE -->
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm bento-card overflow-hidden">
+                <div class="bg-[#121217] rounded-2xl p-5 border border-zinc-800 shadow-sm bento-card overflow-hidden">
                     <div class="mb-3">
-                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Exact Order Execution Matrix</h4>
-                        <p class="text-[11px] text-slate-500">Bring these exact share counts to your broker or execute via Bamboo</p>
+                        <h4 class="text-xs font-black text-white uppercase tracking-wider">Exact Order Execution Matrix</h4>
+                        <p class="text-[11px] text-zinc-400">Bring these exact share counts to your broker or execute via Bamboo</p>
                     </div>
 
                     <div class="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
                         <table class="w-full text-left border-collapse min-w-[500px]">
                             <thead>
-                                <tr class="border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                <tr class="border-b border-zinc-800 text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
                                     <th class="pb-2.5 pl-1">Action & Ticker</th>
                                     <th class="pb-2.5 px-2">Price</th>
                                     <th class="pb-2.5 px-2">Shares to Buy</th>
@@ -239,7 +239,7 @@
                                     <th class="pb-2.5 pr-1 text-right">Est. Dividend</th>
                                 </tr>
                             </thead>
-                            <tbody id="planner-table-body" class="divide-y divide-slate-100 text-xs">
+                            <tbody id="planner-table-body" class="divide-y divide-zinc-800/80 text-xs text-zinc-200">
                                 <!-- Dynamic Rows Injected -->
                             </tbody>
                         </table>
@@ -247,33 +247,33 @@
                 </div>
 
                 <!-- 5. AI STRATEGIC RATIONALE -->
-                <div class="bg-[#0b140f] rounded-2xl p-5 sm:p-6 border border-emerald-900/60 shadow-lg text-white space-y-4">
+                <div class="bg-[#121217] rounded-2xl p-5 sm:p-6 border border-zinc-800 shadow-lg text-white space-y-4">
                     <div class="flex items-center gap-2">
-                        <span class="text-base">🧠</span>
-                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">AI Executive Allocation Rationale</h4>
+                        <span class="text-base text-[#ccff00]">🧠</span>
+                        <h4 class="text-sm font-black text-white uppercase tracking-wider">AI Executive Allocation Rationale</h4>
                     </div>
 
-                    <div class="space-y-3 text-xs leading-relaxed text-gray-300">
+                    <div class="space-y-3 text-xs leading-relaxed text-zinc-300">
                         <div>
-                            <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">Executive Summary</span>
+                            <span class="text-[11px] font-bold text-[#ccff00] uppercase tracking-wider block mb-1">Executive Summary</span>
                             <p id="res-ai-exec-summary">Loading executive summary...</p>
                         </div>
 
                         <div>
-                            <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">Diversification Logic</span>
+                            <span class="text-[11px] font-bold text-[#ccff00] uppercase tracking-wider block mb-1">Diversification Logic</span>
                             <p id="res-ai-div-logic">Loading diversification logic...</p>
                         </div>
 
-                        <div class="pt-2 border-t border-emerald-950/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="pt-2 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">Catalysts to Watch</span>
-                                <ul id="res-ai-catalysts" class="space-y-1 list-disc list-inside text-gray-300 text-[11px]">
+                                <ul id="res-ai-catalysts" class="space-y-1 list-disc list-inside text-zinc-300 text-[11px]">
                                     <!-- Dynamic Catalysts -->
                                 </ul>
                             </div>
                             <div>
                                 <span class="text-[11px] font-bold text-rose-400 uppercase tracking-wider block mb-1">Key Risks to Manage</span>
-                                <ul id="res-ai-risks" class="space-y-1 list-disc list-inside text-gray-300 text-[11px]">
+                                <ul id="res-ai-risks" class="space-y-1 list-disc list-inside text-zinc-300 text-[11px]">
                                     <!-- Dynamic Risks -->
                                 </ul>
                             </div>
@@ -282,19 +282,19 @@
                 </div>
 
                 <!-- 6. ONE-TAP ACTION BAR (SAVE TO PORTFOLIO & TRADE ON BAMBOO) -->
-                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm bento-card flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="bg-[#121217] rounded-2xl p-4 sm:p-5 border border-zinc-800 shadow-sm bento-card flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="text-center sm:text-left">
-                        <span class="text-xs font-bold text-slate-800 block">Ready to Execute this Blueprint?</span>
-                        <p class="text-[11px] text-slate-500">Log this entire basket to your Portfolio Tracker or buy shares on Bamboo.</p>
+                        <span class="text-xs font-bold text-white block">Ready to Execute this Blueprint?</span>
+                        <p class="text-[11px] text-zinc-400">Log this entire basket to your Portfolio Tracker or buy shares on Bamboo.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                         <button type="button" id="save-basket-to-portfolio-btn"
-                            class="flex-1 sm:flex-initial px-4 py-2.5 bg-[#0c1611] hover:bg-[#16241c] text-white font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 touch-manipulation">
+                            class="flex-1 sm:flex-initial px-4 py-2.5 bg-zinc-900 hover:bg-[#181820] text-zinc-200 border border-zinc-700 font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 touch-manipulation">
                             <span>💾</span> Save Basket to Portfolio
                         </button>
                         <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer"
-                            class="flex-1 sm:flex-initial px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 touch-manipulation">
+                            class="flex-1 sm:flex-initial px-4 py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-xl text-xs transition-all shadow-md shadow-[#ccff00]/20 flex items-center justify-center gap-1.5 touch-manipulation">
                             <span>🌿</span> Trade on Bamboo ↗
                         </a>
                     </div>

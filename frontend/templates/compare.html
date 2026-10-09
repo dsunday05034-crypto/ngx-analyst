@@ -9,19 +9,19 @@
 <div class="space-y-6">
 
     <!-- Top Bento Control Bar -->
-    <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-[#121217] rounded-2xl p-5 border border-zinc-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Multi-Asset Benchmark</span>
-            <p class="text-xs text-slate-600 font-medium">Compare up to 4 Nigerian equities simultaneously</p>
+            <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Multi-Asset Benchmark</span>
+            <p class="text-xs text-zinc-300 font-medium">Compare up to 4 Nigerian equities simultaneously</p>
         </div>
 
         <!-- Custom Compare Input -->
         <div class="flex items-center gap-2">
             <input type="text" id="compare-input" value="{{ tickers }}" 
                 placeholder="E.g. GTCO, ZENITHBANK" 
-                class="px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-slate-900 text-xs sm:text-sm placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white focus:ring-1 focus:ring-emerald-600 transition-all font-mono">
+                class="px-3.5 py-2 bg-[#09090b] border border-zinc-800 rounded-xl text-white text-xs sm:text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00] transition-all font-mono">
             <button id="run-compare-btn" 
-                class="px-4 py-2 bg-[#0c1611] hover:bg-[#16241c] text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-sm">
+                class="px-4 py-2 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-xl text-xs sm:text-sm transition-all shadow-md shadow-[#ccff00]/20">
                 Compare
             </button>
         </div>
@@ -29,177 +29,177 @@
 
     <!-- Quick Preset Chips -->
     <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="font-bold text-slate-500 text-[11px] uppercase tracking-wider">Quick Benchmarks:</span>
-        <button class="preset-btn px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200/90 font-semibold shadow-2xs transition-colors" data-tickers="GTCO,ZENITHBANK">GTCO vs Zenith Bank</button>
-        <button class="preset-btn px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200/90 font-semibold shadow-2xs transition-colors" data-tickers="DANGCEM,BUACEMENT">Dangote vs BUA Cement</button>
-        <button class="preset-btn px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200/90 font-semibold shadow-2xs transition-colors" data-tickers="MTN,AIRTELAFRI">MTN vs Airtel Africa</button>
-        <button class="preset-btn px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200/90 font-semibold shadow-2xs transition-colors" data-tickers="SEPLAT,OANDO">Seplat vs Oando</button>
-        <button class="preset-btn px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200/90 font-semibold shadow-2xs transition-colors" data-tickers="PRESCO,OKOMUOIL">Presco vs Okomu Oil</button>
+        <span class="font-bold text-zinc-400 text-[11px] uppercase tracking-wider">Quick Benchmarks:</span>
+        <button class="preset-btn px-3 py-1.5 bg-[#121217] hover:bg-[#181820] text-zinc-300 hover:text-white rounded-xl border border-zinc-800 hover:border-[#ccff00]/40 font-semibold shadow-xs transition-colors" data-tickers="GTCO,ZENITHBANK">GTCO vs Zenith Bank</button>
+        <button class="preset-btn px-3 py-1.5 bg-[#121217] hover:bg-[#181820] text-zinc-300 hover:text-white rounded-xl border border-zinc-800 hover:border-[#ccff00]/40 font-semibold shadow-xs transition-colors" data-tickers="DANGCEM,BUACEMENT">Dangote vs BUA Cement</button>
+        <button class="preset-btn px-3 py-1.5 bg-[#121217] hover:bg-[#181820] text-zinc-300 hover:text-white rounded-xl border border-zinc-800 hover:border-[#ccff00]/40 font-semibold shadow-xs transition-colors" data-tickers="MTN,AIRTELAFRI">MTN vs Airtel Africa</button>
+        <button class="preset-btn px-3 py-1.5 bg-[#121217] hover:bg-[#181820] text-zinc-300 hover:text-white rounded-xl border border-zinc-800 hover:border-[#ccff00]/40 font-semibold shadow-xs transition-colors" data-tickers="SEPLAT,OANDO">Seplat vs Oando</button>
+        <button class="preset-btn px-3 py-1.5 bg-[#121217] hover:bg-[#181820] text-zinc-300 hover:text-white rounded-xl border border-zinc-800 hover:border-[#ccff00]/40 font-semibold shadow-xs transition-colors" data-tickers="PRESCO,OKOMUOIL">Presco vs Okomu Oil</button>
     </div>
 
     <!-- Sector Showdowns Canvas (Shown when no comparison is active) -->
     <div id="compare-showdowns" class="space-y-4">
         <div class="flex items-center justify-between">
             <div>
-                <h3 class="text-sm font-bold text-slate-900">Featured Sector Showdowns</h3>
-                <p class="text-xs text-slate-500">Pick a curated head-to-head battle or enter any custom stocks above</p>
+                <h3 class="text-sm font-black text-white">Featured Sector Showdowns</h3>
+                <p class="text-xs text-zinc-400">Pick a curated head-to-head battle or enter any custom stocks above</p>
             </div>
-            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">Live NGX Data</span>
+            <span class="text-[11px] font-black text-[#ccff00] bg-zinc-900 px-2.5 py-1 rounded-full border border-zinc-800">Live NGX Data</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <!-- Showdown 1: Banking Champions -->
-            <button class="showdown-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-500/80 hover:shadow-md transition-all group relative overflow-hidden" data-tickers="GTCO,ZENITHBANK">
+            <button class="showdown-card text-left bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm hover:border-[#ccff00]/60 hover:shadow-lg transition-all group relative overflow-hidden bento-card" data-tickers="GTCO,ZENITHBANK">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">Banking</span>
-                    <span class="text-xs text-slate-400 group-hover:text-emerald-700 font-bold transition-colors">Compare →</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#ccff00] bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">Banking</span>
+                    <span class="text-xs text-zinc-400 group-hover:text-[#ccff00] font-bold transition-colors">Compare →</span>
                 </div>
                 <div class="flex items-center justify-between py-2">
                     <div class="text-left">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-emerald-800 transition-colors">GTCO</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Guaranty Trust</div>
+                        <div class="font-black text-base text-white group-hover:text-[#ccff00] transition-colors">GTCO</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Guaranty Trust</div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border border-slate-200">VS</div>
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-xs font-black text-[#ccff00] border border-zinc-800">VS</div>
                     <div class="text-right">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-emerald-800 transition-colors">ZENITHBANK</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Zenith Bank Plc</div>
+                        <div class="font-black text-base text-white group-hover:text-[#ccff00] transition-colors">ZENITHBANK</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Zenith Bank Plc</div>
                     </div>
                 </div>
-                <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">Retail banking margin leader vs Nigeria's largest asset base & dividend payer.</p>
+                <p class="text-xs text-zinc-400 mt-2 pt-2 border-t border-zinc-800/80">Retail banking margin leader vs Nigeria's largest asset base & dividend payer.</p>
             </button>
 
             <!-- Showdown 2: Cement Titans -->
-            <button class="showdown-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-500/80 hover:shadow-md transition-all group relative overflow-hidden" data-tickers="DANGCEM,BUACEMENT">
+            <button class="showdown-card text-left bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm hover:border-[#ccff00]/60 hover:shadow-lg transition-all group relative overflow-hidden bento-card" data-tickers="DANGCEM,BUACEMENT">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-100">Industrial Goods</span>
-                    <span class="text-xs text-slate-400 group-hover:text-amber-700 font-bold transition-colors">Compare →</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">Industrial Goods</span>
+                    <span class="text-xs text-zinc-400 group-hover:text-amber-400 font-bold transition-colors">Compare →</span>
                 </div>
                 <div class="flex items-center justify-between py-2">
                     <div class="text-left">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-amber-800 transition-colors">DANGCEM</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Dangote Cement</div>
+                        <div class="font-black text-base text-white group-hover:text-amber-400 transition-colors">DANGCEM</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Dangote Cement</div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border border-slate-200">VS</div>
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-xs font-black text-[#ccff00] border border-zinc-800">VS</div>
                     <div class="text-right">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-amber-800 transition-colors">BUACEMENT</div>
-                        <div class="text-[11px] text-slate-500 font-medium">BUA Cement Plc</div>
+                        <div class="font-black text-base text-white group-hover:text-amber-400 transition-colors">BUACEMENT</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">BUA Cement Plc</div>
                     </div>
                 </div>
-                <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">Sub-Saharan Africa's cement kingpin vs fast-expanding modern challenger.</p>
+                <p class="text-xs text-zinc-400 mt-2 pt-2 border-t border-zinc-800/80">Sub-Saharan Africa's cement kingpin vs fast-expanding modern challenger.</p>
             </button>
 
             <!-- Showdown 3: Telecoms Duopoly -->
-            <button class="showdown-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-500/80 hover:shadow-md transition-all group relative overflow-hidden" data-tickers="MTN,AIRTELAFRI">
+            <button class="showdown-card text-left bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm hover:border-[#ccff00]/60 hover:shadow-lg transition-all group relative overflow-hidden bento-card" data-tickers="MTN,AIRTELAFRI">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-100">Telecoms</span>
-                    <span class="text-xs text-slate-400 group-hover:text-teal-700 font-bold transition-colors">Compare →</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#ccff00] bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">Telecoms</span>
+                    <span class="text-xs text-zinc-400 group-hover:text-[#ccff00] font-bold transition-colors">Compare →</span>
                 </div>
                 <div class="flex items-center justify-between py-2">
                     <div class="text-left">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-teal-800 transition-colors">MTNN</div>
-                        <div class="text-[11px] text-slate-500 font-medium">MTN Nigeria</div>
+                        <div class="font-black text-base text-white group-hover:text-[#ccff00] transition-colors">MTNN</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">MTN Nigeria</div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border border-slate-200">VS</div>
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-xs font-black text-[#ccff00] border border-zinc-800">VS</div>
                     <div class="text-right">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-teal-800 transition-colors">AIRTELAFRI</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Airtel Africa</div>
+                        <div class="font-black text-base text-white group-hover:text-[#ccff00] transition-colors">AIRTELAFRI</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Airtel Africa</div>
                     </div>
                 </div>
-                <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">Nigeria's data & 5G market leader vs continent-wide dual-listed telecom.</p>
+                <p class="text-xs text-zinc-400 mt-2 pt-2 border-t border-zinc-800/80">Nigeria's data & 5G market leader vs continent-wide dual-listed telecom.</p>
             </button>
 
             <!-- Showdown 4: Consumer Goods -->
-            <button class="showdown-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-500/80 hover:shadow-md transition-all group relative overflow-hidden" data-tickers="NESTLE,NB">
+            <button class="showdown-card text-left bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm hover:border-[#ccff00]/60 hover:shadow-lg transition-all group relative overflow-hidden bento-card" data-tickers="NESTLE,NB">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-100">Consumer Goods</span>
-                    <span class="text-xs text-slate-400 group-hover:text-purple-700 font-bold transition-colors">Compare →</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-purple-400 bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">Consumer Goods</span>
+                    <span class="text-xs text-zinc-400 group-hover:text-purple-400 font-bold transition-colors">Compare →</span>
                 </div>
                 <div class="flex items-center justify-between py-2">
                     <div class="text-left">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-purple-800 transition-colors">NESTLE</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Nestle Nigeria</div>
+                        <div class="font-black text-base text-white group-hover:text-purple-400 transition-colors">NESTLE</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Nestle Nigeria</div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border border-slate-200">VS</div>
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-xs font-black text-[#ccff00] border border-zinc-800">VS</div>
                     <div class="text-right">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-purple-800 transition-colors">NB</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Nigerian Breweries</div>
+                        <div class="font-black text-base text-white group-hover:text-purple-400 transition-colors">NB</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Nigerian Breweries</div>
                     </div>
                 </div>
-                <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">FMCG nutrition giant vs pioneer beverage brewer fighting FX headwinds.</p>
+                <p class="text-xs text-zinc-400 mt-2 pt-2 border-t border-zinc-800/80">FMCG nutrition giant vs pioneer beverage brewer fighting FX headwinds.</p>
             </button>
 
             <!-- Showdown 5: Energy & Oil -->
-            <button class="showdown-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-500/80 hover:shadow-md transition-all group relative overflow-hidden" data-tickers="SEPLAT,OANDO">
+            <button class="showdown-card text-left bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm hover:border-[#ccff00]/60 hover:shadow-lg transition-all group relative overflow-hidden bento-card" data-tickers="SEPLAT,OANDO">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-100">Energy & Oil</span>
-                    <span class="text-xs text-slate-400 group-hover:text-rose-700 font-bold transition-colors">Compare →</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400 bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">Energy & Oil</span>
+                    <span class="text-xs text-zinc-400 group-hover:text-rose-400 font-bold transition-colors">Compare →</span>
                 </div>
                 <div class="flex items-center justify-between py-2">
                     <div class="text-left">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-rose-800 transition-colors">SEPLAT</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Seplat Energy</div>
+                        <div class="font-black text-base text-white group-hover:text-rose-400 transition-colors">SEPLAT</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Seplat Energy</div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border border-slate-200">VS</div>
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-xs font-black text-[#ccff00] border border-zinc-800">VS</div>
                     <div class="text-right">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-rose-800 transition-colors">OANDO</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Oando Plc</div>
+                        <div class="font-black text-base text-white group-hover:text-rose-400 transition-colors">OANDO</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Oando Plc</div>
                     </div>
                 </div>
-                <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">USD dividend oil champion vs high-momentum indigenous energy acquirer.</p>
+                <p class="text-xs text-zinc-400 mt-2 pt-2 border-t border-zinc-800/80">USD dividend oil champion vs high-momentum indigenous energy acquirer.</p>
             </button>
 
             <!-- Showdown 6: Agriculture & Plantations -->
-            <button class="showdown-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-500/80 hover:shadow-md transition-all group relative overflow-hidden" data-tickers="PRESCO,OKOMUOIL">
+            <button class="showdown-card text-left bg-[#121217] p-5 rounded-2xl border border-zinc-800 shadow-sm hover:border-[#ccff00]/60 hover:shadow-lg transition-all group relative overflow-hidden bento-card" data-tickers="PRESCO,OKOMUOIL">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-full border border-emerald-200">Agriculture</span>
-                    <span class="text-xs text-slate-400 group-hover:text-emerald-800 font-bold transition-colors">Compare →</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">Agriculture</span>
+                    <span class="text-xs text-zinc-400 group-hover:text-emerald-400 font-bold transition-colors">Compare →</span>
                 </div>
                 <div class="flex items-center justify-between py-2">
                     <div class="text-left">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-emerald-900 transition-colors">PRESCO</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Presco Plc</div>
+                        <div class="font-black text-base text-white group-hover:text-emerald-400 transition-colors">PRESCO</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Presco Plc</div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border border-slate-200">VS</div>
+                    <div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-xs font-black text-[#ccff00] border border-zinc-800">VS</div>
                     <div class="text-right">
-                        <div class="font-extrabold text-base text-slate-900 group-hover:text-emerald-900 transition-colors">OKOMUOIL</div>
-                        <div class="text-[11px] text-slate-500 font-medium">Okomu Oil Palm</div>
+                        <div class="font-black text-base text-white group-hover:text-emerald-400 transition-colors">OKOMUOIL</div>
+                        <div class="text-[11px] text-zinc-400 font-medium">Okomu Oil Palm</div>
                     </div>
                 </div>
-                <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">Crude palm oil cash machines with massive export & local inflation protection.</p>
+                <p class="text-xs text-zinc-400 mt-2 pt-2 border-t border-zinc-800/80">Crude palm oil cash machines with massive export & local inflation protection.</p>
             </button>
         </div>
     </div>
 
-    <!-- Loading State (hidden initially unless tickers is provided) -->
-    <div id="compare-loading" class="hidden flex-col items-center justify-center py-16 bg-white rounded-2xl border border-slate-200/90 shadow-sm">
-        <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-emerald-600 mb-3"></div>
-        <p class="text-slate-800 font-bold text-sm">Analyzing & benchmarking equities...</p>
-        <p class="text-slate-400 text-xs mt-1">Retrieving live NGX valuation, RSI, and financial ratios</p>
+    <!-- Loading State -->
+    <div id="compare-loading" class="hidden flex-col items-center justify-center py-16 bg-[#121217] rounded-2xl border border-zinc-800 shadow-sm">
+        <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#ccff00] mb-3"></div>
+        <p class="text-white font-bold text-sm">Analyzing & benchmarking equities...</p>
+        <p class="text-zinc-400 text-xs mt-1">Retrieving live NGX valuation, RSI, and financial ratios</p>
     </div>
 
     <!-- Comparison Table / Grid -->
     <div id="compare-content" class="hidden space-y-3">
         <div class="flex items-center justify-between px-1">
-            <button id="back-to-showdowns-btn" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700 bg-white hover:bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs transition-all">
+            <button id="back-to-showdowns-btn" class="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-black bg-[#121217] hover:bg-[#ccff00] px-3 py-1.5 rounded-xl border border-zinc-800 transition-all">
                 <span>←</span> Back to Matchup Showdowns
             </button>
-            <span class="text-xs text-slate-500">Live side-by-side benchmark</span>
+            <span class="text-xs text-zinc-400">Live side-by-side benchmark</span>
         </div>
 
         <!-- Executive Benchmark Highlights Bar -->
-        <div id="compare-summary-bar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-800/40 shadow-sm text-xs">
+        <div id="compare-summary-bar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-[#121217] border border-zinc-800 shadow-sm text-xs text-white">
             <!-- Injected via app.js -->
         </div>
 
-        <div class="overflow-x-auto bg-[#0c1611] rounded-2xl border border-emerald-950/80 shadow-md p-1">
-            <table class="w-full text-left text-sm text-gray-300 min-w-[560px]">
-                <thead class="text-xs uppercase bg-[#121c16] text-gray-400 border-b border-emerald-950/80">
+        <div class="overflow-x-auto bg-[#121217] rounded-2xl border border-zinc-800 shadow-md p-1">
+            <table class="w-full text-left text-sm text-zinc-200 min-w-[560px]">
+                <thead class="text-xs uppercase bg-[#09090b] text-zinc-400 border-b border-zinc-800">
                     <tr>
                         <th class="py-4 px-6 w-1/4">Metric</th>
                         <!-- Injected dynamic stock headers -->
                     </tr>
                 </thead>
-                <tbody id="compare-table-body" class="divide-y divide-emerald-950/60">
+                <tbody id="compare-table-body" class="divide-y divide-zinc-800/80">
                     <!-- Dynamic rows injected here -->
                 </tbody>
             </table>

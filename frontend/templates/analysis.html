@@ -7,44 +7,44 @@
 
 {% block content %}
 <div id="loading-container" class="flex flex-col items-center justify-center py-20">
-    <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-emerald-500 mb-4"></div>
-    <p class="text-lg text-gray-300 font-semibold">Running multi-factor analysis on {{ ticker }}...</p>
-    <p class="text-sm text-gray-500 mt-2">Connecting to NGX live feed and AI evaluation model</p>
+    <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-[#ccff00] mb-4"></div>
+    <p class="text-lg text-white font-bold">Running multi-factor analysis on {{ ticker }}...</p>
+    <p class="text-sm text-zinc-400 mt-2">Connecting to NGX live feed and AI evaluation model</p>
 </div>
 
 <div id="analysis-content" class="hidden w-full max-w-full overflow-hidden">
     <!-- Header -->
-    <div class="bg-slate-800 rounded-xl p-4 sm:p-6 border border-slate-700 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-[#121217] rounded-2xl p-4 sm:p-6 border border-zinc-800 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <h1 id="stock-name" class="text-xl sm:text-2xl lg:text-3xl font-bold text-white break-words">Loading...</h1>
-                <span class="bg-emerald-950/80 text-emerald-400 text-xs sm:text-sm font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-emerald-800 shrink-0" id="stock-ticker-badge">{{ ticker }}</span>
+                <h1 id="stock-name" class="text-xl sm:text-2xl lg:text-3xl font-black text-white break-words">Loading...</h1>
+                <span class="bg-zinc-900 text-[#ccff00] text-xs sm:text-sm font-black px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-zinc-800 shrink-0" id="stock-ticker-badge">{{ ticker }}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-gray-400">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-zinc-400">
                 <span id="stock-sector">Sector</span>
                 <span>•</span>
-                <span>52W High: <strong class="text-gray-200" id="stock-52-high">₦0.00</strong></span>
+                <span>52W High: <strong class="text-zinc-200" id="stock-52-high">₦0.00</strong></span>
                 <span>•</span>
-                <span>52W Low: <strong class="text-gray-200" id="stock-52-low">₦0.00</strong></span>
+                <span>52W Low: <strong class="text-zinc-200" id="stock-52-low">₦0.00</strong></span>
             </div>
         </div>
         <div class="flex flex-col sm:items-end justify-between gap-3 shrink-0">
             <div>
-                <p class="text-[11px] sm:text-xs text-gray-400 uppercase tracking-wider mb-0.5 sm:text-right">Current Price</p>
+                <p class="text-[11px] sm:text-xs text-zinc-400 uppercase tracking-wider mb-0.5 sm:text-right">Current Price</p>
                 <div class="flex items-baseline sm:justify-end gap-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-white font-mono" id="stock-price">₦0.00</span>
+                    <span class="text-2xl sm:text-3xl font-black text-white font-mono" id="stock-price">₦0.00</span>
                     <span id="stock-change" class="text-xs sm:text-sm font-bold px-2 py-0.5 rounded">0.00%</span>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button id="toggle-watch-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60 text-gray-300 hover:text-amber-400 hover:border-amber-500/50 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+                <button id="toggle-watch-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-[#ccff00] hover:border-[#ccff00]/50 transition-colors flex items-center gap-1.5 whitespace-nowrap">
                     <span id="watch-star">☆</span> <span id="watch-btn-text">Watchlist</span>
                 </button>
-                <a id="compare-btn" href="/compare?tickers={{ ticker }},DANGCEM" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold bg-slate-900/60 px-2.5 py-1.5 rounded-lg border border-slate-700 hover:border-emerald-500 transition-colors whitespace-nowrap">
+                <a id="compare-btn" href="/compare?tickers={{ ticker }},DANGCEM" class="text-xs text-zinc-300 hover:text-white font-semibold bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-700 hover:border-[#ccff00] transition-colors whitespace-nowrap">
                     ⚖️ Compare
                 </a>
                 <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" 
-                    class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    class="text-xs font-black px-3 py-1.5 rounded-lg bg-[#ccff00] hover:bg-[#d4ff1a] text-black shadow-md shadow-[#ccff00]/20 transition-all flex items-center gap-1.5 whitespace-nowrap">
                     <span>🌿</span> Bamboo ↗
                 </a>
             </div>
@@ -55,119 +55,119 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         
         <!-- AI Recommendation Card (Spans 2 columns on large screens) -->
-        <div class="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700 shadow-sm overflow-hidden flex flex-col">
-            <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800/80">
+        <div class="lg:col-span-2 bg-[#121217] rounded-2xl border border-zinc-800 shadow-sm overflow-hidden flex flex-col">
+            <div class="p-6 border-b border-zinc-800 flex justify-between items-center bg-[#181820]/80">
                 <div>
-                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                        <span class="text-emerald-400">✨</span>
+                    <h2 class="text-xl font-black text-white flex items-center gap-2">
+                        <span class="text-[#ccff00]">✨</span>
                         AI Investment Verdict
                     </h2>
-                    <div id="ai-quota-indicator" class="text-[11px] text-gray-400 mt-1 hidden"></div>
+                    <div id="ai-quota-indicator" class="text-[11px] text-zinc-400 mt-1 hidden"></div>
                 </div>
-                <div id="ai-verdict-badge" class="px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider">
+                <div id="ai-verdict-badge" class="px-4 py-1.5 rounded-full text-sm font-black uppercase tracking-wider">
                     ANALYZING
                 </div>
             </div>
             <div class="p-6 flex-grow flex flex-col">
                 <div class="mb-4">
-                    <div class="flex justify-between text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                    <div class="flex justify-between text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
                         <span>Conviction & Confidence</span>
                         <span id="ai-confidence-val" class="text-white font-bold font-mono">0%</span>
                     </div>
-                    <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden">
-                        <div id="ai-confidence-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                    <div class="w-full bg-[#09090b] rounded-full h-2.5 overflow-hidden border border-zinc-800">
+                        <div id="ai-confidence-bar" class="bg-[#ccff00] h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
                     </div>
                 </div>
 
                 <!-- GOLDEN RULE: DIP & FALLING KNIFE SHIELD -->
-                <div id="golden-rule-card" class="mb-5 p-4 rounded-xl border border-slate-700/80 bg-slate-900/90 shadow-sm transition-all duration-300">
+                <div id="golden-rule-card" class="mb-5 p-4 rounded-xl border border-zinc-800 bg-[#09090b] shadow-sm transition-all duration-300">
                     <div class="flex items-start justify-between gap-3 mb-2">
                         <div class="flex items-start gap-2.5">
                             <span class="text-2xl shrink-0" id="golden-rule-icon">🛡️</span>
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 mb-1">
                                     <h4 class="text-xs font-bold text-white uppercase tracking-wider">Golden Rule of Dips</h4>
-                                    <span id="golden-rule-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-800 text-gray-300 border border-slate-700">
+                                    <span id="golden-rule-badge" class="text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-800">
                                         Analyzing Dip Quality...
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-gray-400" id="golden-rule-sub">
+                                <p class="text-[11px] text-zinc-400" id="golden-rule-sub">
                                     "Only buy the dip on profitable, quality companies. Never catch a falling knife with disappearing profits."
                                 </p>
                             </div>
                         </div>
                         <div class="text-right shrink-0 hidden sm:block">
-                            <span class="text-[10px] text-gray-400 block uppercase font-semibold">Knife Risk</span>
+                            <span class="text-[10px] text-zinc-400 block uppercase font-semibold">Knife Risk</span>
                             <span class="text-xs font-bold font-mono text-white" id="golden-rule-knife-score">-- / 100</span>
                         </div>
                     </div>
-                    <div class="mt-2.5 p-3 rounded-lg border bg-slate-950/60" id="golden-rule-box">
+                    <div class="mt-2.5 p-3 rounded-lg border border-zinc-800 bg-[#121217]" id="golden-rule-box">
                         <h5 class="text-xs font-bold text-white mb-1" id="golden-rule-headline">Evaluating Fundamental Safety...</h5>
-                        <p class="text-xs text-gray-300 leading-relaxed mb-2" id="golden-rule-explanation">
+                        <p class="text-xs text-zinc-300 leading-relaxed mb-2" id="golden-rule-explanation">
                             Checking earnings stability, EPS trend, balance sheet health, and market momentum...
                         </p>
-                        <div class="flex items-center gap-2 text-[11px] text-gray-400 pt-2 border-t border-slate-800/80">
-                            <span class="font-bold text-gray-200">🎯 Golden Rule Action:</span>
-                            <span id="golden-rule-action" class="text-gray-300">Loading strategy...</span>
+                        <div class="flex items-center gap-2 text-[11px] text-zinc-400 pt-2 border-t border-zinc-800/80">
+                            <span class="font-bold text-zinc-200">🎯 Golden Rule Action:</span>
+                            <span id="golden-rule-action" class="text-zinc-300">Loading strategy...</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Plain-English Takeaway Banner -->
-                <div id="ai-beginner-takeaway" class="mb-5 p-3.5 rounded-xl border border-emerald-900/60 bg-emerald-950/30 flex items-start gap-3">
+                <div id="ai-beginner-takeaway" class="mb-5 p-3.5 rounded-xl border border-zinc-800 bg-zinc-900/60 flex items-start gap-3">
                     <span class="text-2xl shrink-0" id="ai-takeaway-icon">💡</span>
                     <div>
                         <div class="flex items-center gap-2 mb-0.5">
                             <h4 class="text-xs font-bold text-white uppercase tracking-wider" id="ai-takeaway-title">Key Takeaway</h4>
-                            <span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-2 py-0.5 rounded font-semibold" id="ai-takeaway-badge">In Plain English</span>
+                            <span class="text-[10px] bg-[#ccff00]/15 text-[#ccff00] border border-[#ccff00]/30 px-2 py-0.5 rounded font-black" id="ai-takeaway-badge">In Plain English</span>
                         </div>
-                        <p class="text-xs text-gray-300 leading-relaxed" id="ai-takeaway-desc">
+                        <p class="text-xs text-zinc-300 leading-relaxed" id="ai-takeaway-desc">
                             Analyzing what this verdict means for an investor buying on Bamboo...
                         </p>
                     </div>
                 </div>
                 
                 <div class="prose prose-invert max-w-none mb-6">
-                    <p id="ai-reasoning" class="text-gray-300 leading-relaxed text-sm sm:text-base whitespace-pre-line">
+                    <p id="ai-reasoning" class="text-zinc-300 leading-relaxed text-sm sm:text-base whitespace-pre-line">
                         Loading AI reasoning...
                     </p>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-auto pt-4 border-t border-slate-700/60">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-auto pt-4 border-t border-zinc-800">
                     <div>
-                        <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <h3 class="text-xs font-black text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                             <span>✅</span> Key Catalysts & Strengths
                         </h3>
-                        <ul id="ai-key-points" class="space-y-2 text-sm text-gray-300">
+                        <ul id="ai-key-points" class="space-y-2 text-sm text-zinc-300">
                             <!-- Injected -->
                         </ul>
                     </div>
                     <div>
-                        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <h3 class="text-xs font-black text-rose-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                             <span>⚠️</span> Primary Risk Factors
                         </h3>
-                        <ul id="ai-risks" class="space-y-2 text-sm text-gray-300">
+                        <ul id="ai-risks" class="space-y-2 text-sm text-zinc-300">
                             <!-- Injected -->
                         </ul>
                     </div>
                 </div>
 
                 <!-- Bamboo Execution Action Banner -->
-                <div class="mt-5 bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-800/50 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="mt-5 bg-gradient-to-r from-zinc-900 via-[#181820] to-[#121217] border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-900/60 border border-emerald-700/60 flex items-center justify-center text-xl shrink-0">
+                        <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xl shrink-0">
                             🌿
                         </div>
                         <div>
                             <h4 class="text-xs font-bold text-white flex items-center gap-2">
                                 Ready to invest in {{ ticker }}?
-                                <span class="text-[10px] bg-emerald-900/60 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-700 font-semibold">Bamboo Tradable</span>
+                                <span class="text-[10px] bg-[#ccff00]/15 text-[#ccff00] px-2 py-0.5 rounded-full border border-[#ccff00]/30 font-black">Bamboo Tradable</span>
                             </h4>
-                            <p class="text-[11px] text-gray-400 mt-0.5">Jump directly into your Bamboo account to execute this order.</p>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">Jump directly into your Bamboo account to execute this order.</p>
                         </div>
                     </div>
                     <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer" 
-                        class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-all shadow-md shadow-emerald-950/40 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        class="w-full sm:w-auto px-4 py-2 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-lg text-xs transition-all shadow-md shadow-[#ccff00]/20 flex items-center justify-center gap-1.5 whitespace-nowrap">
                         <span>🌿</span> Open Bamboo & Invest ↗
                     </a>
                 </div>
@@ -175,85 +175,85 @@
         </div>
 
         <!-- Fundamental Analysis Card -->
-        <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-sm flex flex-col" id="fund-card">
-            <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800/80">
+        <div class="bg-[#121217] rounded-2xl border border-zinc-800 shadow-sm flex flex-col" id="fund-card">
+            <div class="p-6 border-b border-zinc-800 flex justify-between items-center bg-[#181820]/80">
                 <div>
                     <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-white">Financial Health</h2>
-                        <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="fund_score">ℹ️</button>
+                        <h2 class="text-xl font-black text-white">Financial Health</h2>
+                        <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="fund_score">ℹ️</button>
                     </div>
-                    <p class="text-xs text-gray-400 mt-0.5">Company business fundamentals</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Company business fundamentals</p>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <div class="text-right">
                         <span id="fund-score-num" class="text-xs font-bold text-white block">0 / 100</span>
-                        <span id="fund-score-label" class="text-[10px] text-gray-400 font-semibold block">Calculating...</span>
+                        <span id="fund-score-label" class="text-[10px] text-zinc-400 font-semibold block">Calculating...</span>
                     </div>
-                    <div id="fund-score-badge" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-700 text-white shadow-md">
+                    <div id="fund-score-badge" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-zinc-900 border border-zinc-700 text-white shadow-md">
                         0
                     </div>
                 </div>
             </div>
             <div class="p-6 flex-grow" id="fund-metrics-container">
                 <div class="space-y-5">
-                    <div class="flex justify-between items-start pb-3 border-b border-slate-700/50">
+                    <div class="flex justify-between items-start pb-3 border-b border-zinc-800/60">
                         <div>
                             <div class="flex items-center gap-1.5">
-                                <span class="text-gray-300 text-sm font-semibold">P/E Ratio</span>
-                                <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="pe_ratio">ℹ️</button>
+                                <span class="text-zinc-200 text-sm font-semibold">P/E Ratio</span>
+                                <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="pe_ratio">ℹ️</button>
                             </div>
-                            <span class="text-xs text-gray-400" id="fund-pe-val">Ratio: 0.0</span>
-                            <span class="text-[10px] text-gray-400 block mt-0.5">Price paid per ₦1 of company profit</span>
+                            <span class="text-xs text-zinc-400" id="fund-pe-val">Ratio: 0.0</span>
+                            <span class="text-[10px] text-zinc-500 block mt-0.5">Price paid per ₦1 of company profit</span>
                         </div>
-                        <span id="fund-pe" class="font-semibold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
+                        <span id="fund-pe" class="font-bold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
                     </div>
-                    <div class="flex justify-between items-start pb-3 border-b border-slate-700/50">
+                    <div class="flex justify-between items-start pb-3 border-b border-zinc-800/60">
                         <div>
                             <div class="flex items-center gap-1.5">
-                                <span class="text-gray-300 text-sm font-semibold">Earnings Per Share (EPS)</span>
-                                <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="eps">ℹ️</button>
+                                <span class="text-zinc-200 text-sm font-semibold">Earnings Per Share (EPS)</span>
+                                <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="eps">ℹ️</button>
                             </div>
-                            <span class="text-xs text-gray-400" id="fund-eps-val">₦0.00</span>
-                            <span class="text-[10px] text-gray-400 block mt-0.5">Net profit earned per single share</span>
+                            <span class="text-xs text-zinc-400" id="fund-eps-val">₦0.00</span>
+                            <span class="text-[10px] text-zinc-500 block mt-0.5">Net profit earned per single share</span>
                         </div>
-                        <span id="fund-eps" class="font-semibold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
+                        <span id="fund-eps" class="font-bold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
                     </div>
-                    <div class="flex justify-between items-start pb-3 border-b border-slate-700/50">
+                    <div class="flex justify-between items-start pb-3 border-b border-zinc-800/60">
                         <div>
                             <div class="flex items-center gap-1.5">
-                                <span class="text-gray-300 text-sm font-semibold">Dividend Yield</span>
-                                <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="dividend_yield">ℹ️</button>
+                                <span class="text-zinc-200 text-sm font-semibold">Dividend Yield</span>
+                                <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="dividend_yield">ℹ️</button>
                             </div>
-                            <span class="text-xs text-gray-400" id="fund-div-val">0.0%</span>
-                            <span class="text-[10px] text-gray-400 block mt-0.5">Cash payout sent directly to your account</span>
+                            <span class="text-xs text-zinc-400" id="fund-div-val">0.0%</span>
+                            <span class="text-[10px] text-zinc-500 block mt-0.5">Cash payout sent directly to your account</span>
                         </div>
-                        <span id="fund-div" class="font-semibold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
+                        <span id="fund-div" class="font-bold text-white px-2.5 py-1 rounded text-xs uppercase">Loading...</span>
                     </div>
                     <div class="flex justify-between items-start">
                         <div>
                             <div class="flex items-center gap-1.5">
-                                <span class="text-gray-300 text-sm font-semibold">Market Cap Tier</span>
-                                <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="market_cap">ℹ️</button>
+                                <span class="text-zinc-200 text-sm font-semibold">Market Cap Tier</span>
+                                <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="market_cap">ℹ️</button>
                             </div>
-                            <span class="text-[10px] text-gray-400 block mt-0.5">Overall company size and market stability</span>
+                            <span class="text-[10px] text-zinc-500 block mt-0.5">Overall company size and market stability</span>
                         </div>
                         <div class="text-right">
-                            <span id="fund-cap" class="font-semibold text-white text-sm block">Loading...</span>
-                            <span class="text-xs text-gray-400 font-mono" id="fund-cap-naira">₦0.00</span>
+                            <span id="fund-cap" class="font-bold text-white text-sm block">Loading...</span>
+                            <span class="text-xs text-zinc-400 font-mono" id="fund-cap-naira">₦0.00</span>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="p-6 flex-grow hidden" id="fund-locked-container">
-                <div class="py-10 px-4 text-center flex flex-col items-center justify-center bg-slate-900/40 rounded-xl border border-slate-700/60">
+                <div class="py-10 px-4 text-center flex flex-col items-center justify-center bg-[#09090b] rounded-xl border border-zinc-800">
                     <div class="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl mb-3">
                         🔒
                     </div>
                     <h4 class="text-white font-bold text-sm mb-1">Financial Health Models Locked</h4>
-                    <p class="text-xs text-gray-400 max-w-xs mb-4">
+                    <p class="text-xs text-zinc-400 max-w-xs mb-4">
                         Detailed P/E valuations, EPS trend history, dividend yield security, and balance sheet health scores are reserved for active members.
                     </p>
-                    <button type="button" onclick="window.openAuthModal('Sign in for free to unlock comprehensive financial health analysis.')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors">
+                    <button type="button" onclick="window.openAuthModal('Sign in for free to unlock comprehensive financial health analysis.')" class="px-4 py-2 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black text-xs rounded-lg transition-colors shadow-md shadow-[#ccff00]/20">
                         Sign In to Unlock Fundamentals
                     </button>
                 </div>
@@ -263,38 +263,38 @@
     </div>
 
     <!-- Interactive Price & Moving Averages Chart Card -->
-    <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-sm p-6 mb-8" id="chart-card">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700/80 mb-4" id="chart-header">
+    <div class="bg-[#121217] rounded-2xl border border-zinc-800 shadow-sm p-6 mb-8" id="chart-card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800 mb-4" id="chart-header">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <h2 class="text-xl font-black text-white flex items-center gap-2">
                         <span>📈</span> Price Trend & Moving Averages
                     </h2>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-400">
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-[#ccff00]">
                         Live Price Anchored
                     </span>
                 </div>
-                <p class="text-xs text-gray-400 mt-1">Daily closing price with SMA overlays and volume trend • <span class="text-gray-400">Historical trend model</span></p>
+                <p class="text-xs text-zinc-400 mt-1">Daily closing price with SMA overlays and volume trend • <span class="text-zinc-500">Historical trend model</span></p>
             </div>
             
             <div class="flex flex-wrap items-center gap-3">
                 <!-- MA Toggles -->
-                <div class="flex items-center gap-3 text-xs bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-700">
-                    <label class="flex items-center gap-1.5 cursor-pointer text-emerald-400">
-                        <input type="checkbox" id="toggle-sma20" checked class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0">
+                <div class="flex items-center gap-3 text-xs bg-[#09090b] px-3 py-1.5 rounded-lg border border-zinc-800">
+                    <label class="flex items-center gap-1.5 cursor-pointer text-emerald-400 font-semibold">
+                        <input type="checkbox" id="toggle-sma20" checked class="rounded bg-zinc-900 border-zinc-700 text-emerald-500 focus:ring-0">
                         <span>SMA 20</span>
                     </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer text-amber-400">
-                        <input type="checkbox" id="toggle-sma50" checked class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0">
+                    <label class="flex items-center gap-1.5 cursor-pointer text-amber-400 font-semibold">
+                        <input type="checkbox" id="toggle-sma50" checked class="rounded bg-zinc-900 border-zinc-700 text-amber-500 focus:ring-0">
                         <span>SMA 50</span>
                     </label>
                 </div>
 
                 <!-- Range Buttons -->
-                <div class="inline-flex rounded-lg bg-slate-900/80 p-0.5 border border-slate-700 text-xs touch-manipulation">
-                    <button type="button" class="px-2.5 py-1 rounded-md text-gray-400 hover:text-white font-medium range-btn" data-days="30">30D</button>
-                    <button type="button" class="px-2.5 py-1 rounded-md text-gray-400 hover:text-white font-medium range-btn" data-days="90">90D</button>
-                    <button type="button" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white font-bold range-btn active shadow-sm" data-days="200">ALL</button>
+                <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-zinc-800 text-xs touch-manipulation">
+                    <button type="button" class="px-2.5 py-1 rounded-md text-zinc-400 hover:text-white font-medium range-btn" data-days="30">30D</button>
+                    <button type="button" class="px-2.5 py-1 rounded-md text-zinc-400 hover:text-white font-medium range-btn" data-days="90">90D</button>
+                    <button type="button" class="px-2.5 py-1 rounded-md bg-[#ccff00] text-black font-black range-btn active shadow-sm" data-days="200">ALL</button>
                 </div>
             </div>
         </div>
@@ -304,119 +304,120 @@
         </div>
 
         <div class="hidden" id="chart-locked-container">
-            <div class="h-full min-h-[260px] flex flex-col items-center justify-center bg-slate-900/60 rounded-lg border border-slate-700/60 p-6 text-center">
-                <div class="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-3">
+            <div class="h-full min-h-[260px] flex flex-col items-center justify-center bg-[#09090b] rounded-lg border border-zinc-800 p-6 text-center">
+                <div class="w-12 h-12 rounded-full bg-[#ccff00]/10 border border-[#ccff00]/30 flex items-center justify-center text-[#ccff00] text-xl mb-3">
                     📊
                 </div>
                 <h4 class="text-white font-bold text-base mb-1">Interactive Price & Volume Chart Locked</h4>
-                <p class="text-xs text-gray-400 max-w-sm mb-4">
+                <p class="text-xs text-zinc-400 max-w-sm mb-4">
                     200-day historical candle data, 20 & 50-day moving average overlays, and volume trend signals are gated once guest analysis limit is reached.
                 </p>
-                <button type="button" onclick="window.openAuthModal('Sign in to view interactive stock charts and historical price trends.')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors">
+                <button type="button" onclick="window.openAuthModal('Sign in to view interactive stock charts and historical price trends.')" class="px-4 py-2 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black text-xs rounded-lg transition-colors shadow-md shadow-[#ccff00]/20">
                     Sign In for Free Chart Access
                 </button>
             </div>
         </div>
 
         <!-- Plain English Chart Tip -->
-        <div class="mt-3 pt-3 border-t border-slate-700/60 flex items-center gap-2 text-[11px] text-gray-400" id="chart-tip">
+        <div class="mt-3 pt-3 border-t border-zinc-800 flex items-center gap-2 text-[11px] text-zinc-400" id="chart-tip">
             <span>💡</span>
             <span><strong>Key Tip:</strong> The emerald line is the 20-day average price and the amber line is the 50-day average. When the white price line stays above both lines, the stock is in a solid upward trend.</span>
         </div>
     </div>
 
     <!-- Technical Analysis Full Width -->
-    <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-sm overflow-hidden mb-8" id="tech-card">
-        <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800/80">
+    <div class="bg-[#121217] rounded-2xl border border-zinc-800 shadow-sm overflow-hidden mb-8" id="tech-card">
+        <div class="p-6 border-b border-zinc-800 flex justify-between items-center bg-[#181820]/80">
             <div>
                 <div class="flex items-center gap-2">
-                    <h2 class="text-xl font-bold text-white">Market Momentum</h2>
-                    <button type="button" class="term-help-btn text-xs text-emerald-400 hover:text-emerald-300" data-term="tech_score">ℹ️</button>
+                    <h2 class="text-xl font-black text-white">Market Momentum</h2>
+                    <button type="button" class="term-help-btn text-xs text-[#ccff00] hover:text-[#d4ff1a]" data-term="tech_score">ℹ️</button>
                 </div>
-                <p class="text-xs text-gray-400 mt-1">Technical indicators measuring buying demand and price strength</p>
+                <p class="text-xs text-zinc-400 mt-1">Technical indicators measuring buying demand and price strength</p>
             </div>
             <div class="flex items-center gap-2.5">
                 <div class="text-right">
                     <span id="tech-score-num" class="text-xs font-bold text-white block">0 / 100</span>
-                    <span id="tech-score-label" class="text-[10px] text-gray-400 font-semibold block">Calculating...</span>
+                    <span id="tech-score-label" class="text-[10px] text-zinc-400 font-semibold block">Calculating...</span>
                 </div>
-                <div id="tech-score-badge" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-700 text-white shadow-md">
+                <div id="tech-score-badge" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-zinc-900 border border-zinc-700 text-white shadow-md">
                     0
                 </div>
             </div>
         </div>
         <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="tech-grid">
             <!-- RSI -->
-            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/60 text-center flex flex-col justify-between">
+            <div class="bg-[#09090b] p-4 rounded-xl border border-zinc-800 text-center flex flex-col justify-between">
                 <div>
-                    <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <h3 class="text-xs font-semibold text-zinc-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
                         <span>RSI (14)</span>
-                        <button type="button" class="term-help-btn text-xs text-emerald-400" data-term="rsi">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-[#ccff00]" data-term="rsi">ℹ️</button>
                     </h3>
-                    <div id="tech-rsi-val" class="text-3xl font-extrabold text-white mb-2 font-mono">0.00</div>
+                    <div id="tech-rsi-val" class="text-3xl font-black text-white mb-2 font-mono">0.00</div>
                     <div id="tech-rsi-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2">Neutral</div>
                 </div>
-                <p class="text-[10px] text-gray-400 border-t border-slate-800 pt-2">Under 30 = Bargain, Over 70 = Expensive</p>
+                <p class="text-[10px] text-zinc-500 border-t border-zinc-800 pt-2">Under 30 = Bargain, Over 70 = Expensive</p>
             </div>
             
             <!-- MACD -->
-            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/60 text-center flex flex-col justify-between">
+            <div class="bg-[#09090b] p-4 rounded-xl border border-zinc-800 text-center flex flex-col justify-between">
                 <div>
-                    <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <h3 class="text-xs font-semibold text-zinc-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
                         <span>MACD Momentum</span>
-                        <button type="button" class="term-help-btn text-xs text-emerald-400" data-term="macd">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-[#ccff00]" data-term="macd">ℹ️</button>
                     </h3>
                     <div class="text-white text-xs mb-2 space-y-1">
-                        <div>Line: <span id="tech-macd-line" class="font-mono text-gray-300">0.00</span></div>
-                        <div>Histogram: <span id="tech-macd-hist" class="font-mono text-gray-300">0.00</span></div>
+                        <div>Line: <span id="tech-macd-line" class="font-mono text-zinc-300">0.00</span></div>
+                        <div>Histogram: <span id="tech-macd-hist" class="font-mono text-zinc-300">0.00</span></div>
                     </div>
                     <div id="tech-macd-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2">Neutral</div>
                 </div>
-                <p class="text-[10px] text-gray-400 border-t border-slate-800 pt-2">Shows if buyers or sellers are winning</p>
+                <p class="text-[10px] text-zinc-500 border-t border-zinc-800 pt-2">Shows if buyers or sellers are winning</p>
             </div>
             
             <!-- Moving Averages -->
-            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/60 text-center flex flex-col justify-between">
+            <div class="bg-[#09090b] p-4 rounded-xl border border-zinc-800 text-center flex flex-col justify-between">
                 <div>
-                    <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <h3 class="text-xs font-semibold text-zinc-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
                         <span>Price Trend (SMA)</span>
-                        <button type="button" class="term-help-btn text-xs text-emerald-400" data-term="moving_averages">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-[#ccff00]" data-term="moving_averages">ℹ️</button>
                     </h3>
                     <div class="text-white text-xs mb-2 space-y-1">
-                        <div>SMA20: <span id="tech-ma-20" class="font-mono text-gray-300">₦0.00</span></div>
-                        <div>SMA50: <span id="tech-ma-50" class="font-mono text-gray-300">₦0.00</span></div>
+                        <div>SMA20: <span id="tech-ma-20" class="font-mono text-zinc-300">₦0.00</span></div>
+                        <div>SMA50: <span id="tech-ma-50" class="font-mono text-zinc-300">₦0.00</span></div>
                     </div>
                     <div id="tech-ma-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2">Neutral</div>
                 </div>
-                <p class="text-[10px] text-gray-400 border-t border-slate-800 pt-2">Price above average = healthy upward trend</p>
+                <p class="text-[10px] text-zinc-500 border-t border-zinc-800 pt-2">Price above average = healthy upward trend</p>
             </div>
             
             <!-- Bollinger Bands -->
-            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/60 text-center flex flex-col justify-between">
+            <div class="bg-[#09090b] p-4 rounded-xl border border-zinc-800 text-center flex flex-col justify-between">
                 <div>
-                    <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <h3 class="text-xs font-semibold text-zinc-400 mb-2 uppercase tracking-wider flex items-center justify-center gap-1.5">
                         <span>Bollinger Volatility</span>
-                        <button type="button" class="term-help-btn text-xs text-emerald-400" data-term="bollinger">ℹ️</button>
+                        <button type="button" class="term-help-btn text-xs text-[#ccff00]" data-term="bollinger">ℹ️</button>
                     </h3>
                     <div class="text-white text-xs mb-2 space-y-1">
-                        <div>Upper: <span id="tech-bb-upper" class="font-mono text-gray-300">₦0.00</span></div>
-                        <div>Lower: <span id="tech-bb-lower" class="font-mono text-gray-300">₦0.00</span></div>
+                        <div>Upper: <span id="tech-bb-upper" class="font-mono text-zinc-300">₦0.00</span></div>
+                        <div>Lower: <span id="tech-bb-lower" class="font-mono text-zinc-300">₦0.00</span></div>
                     </div>
                     <div id="tech-bb-signal" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2">Neutral</div>
                 </div>
-                <p class="text-[10px] text-gray-400 border-t border-slate-800 pt-2">Price trampoline between recent highs & lows</p>
+                <p class="text-[10px] text-zinc-500 border-t border-zinc-800 pt-2">Price trampoline between recent highs & lows</p>
+            </div>
         </div>
 
         <div class="p-6 hidden" id="tech-locked-container">
-            <div class="py-10 px-4 text-center flex flex-col items-center justify-center bg-slate-900/40 rounded-xl border border-slate-700/60">
-                <div class="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl mb-3">
+            <div class="py-10 px-4 text-center flex flex-col items-center justify-center bg-[#09090b] rounded-xl border border-zinc-800">
+                <div class="w-12 h-12 rounded-full bg-[#ccff00]/10 border border-[#ccff00]/30 flex items-center justify-center text-[#ccff00] text-xl mb-3">
                     ⚡
                 </div>
                 <h4 class="text-white font-bold text-base mb-1">Technical Momentum Indicators Gated</h4>
-                <p class="text-xs text-gray-400 max-w-md mb-4">
+                <p class="text-xs text-zinc-400 max-w-md mb-4">
                     RSI momentum index, MACD trend divergence, SMA crossovers, and Bollinger volatility channels are locked for guest users after 3 daily checks.
                 </p>
-                <button type="button" onclick="window.openAuthModal('Sign in to view real-time technical indicators and momentum analysis.')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors shadow-lg">
+                <button type="button" onclick="window.openAuthModal('Sign in to view real-time technical indicators and momentum analysis.')" class="px-5 py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black text-xs rounded-xl transition-colors shadow-lg shadow-[#ccff00]/20">
                     Unlock All Technical Indicators
                 </button>
             </div>
