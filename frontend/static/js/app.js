@@ -1528,6 +1528,41 @@ async function loadComparison(tickersStr) {
             return;
         }
 
+        // Render executive summary highlights bar if multiple stocks
+        const summaryBar = document.getElementById("compare-summary-bar");
+        if (summaryBar && json.summary && Object.keys(json.summary).length > 0) {
+            const sm = json.summary;
+            summaryBar.innerHTML = `
+                <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-950/40 border border-slate-800">
+                    <span class="text-xl">🏆</span>
+                    <div>
+                        <span class="text-[10px] text-gray-400 uppercase font-bold tracking-wider block">Top Fundamental Health</span>
+                        <span class="font-extrabold text-white text-xs">${sm.top_fundamental?.ticker || '--'}</span>
+                        <span class="text-[10px] text-emerald-400 font-mono font-semibold ml-1">(${Math.round(sm.top_fundamental?.score || 0)}/100)</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-950/40 border border-slate-800">
+                    <span class="text-xl">💰</span>
+                    <div>
+                        <span class="text-[10px] text-gray-400 uppercase font-bold tracking-wider block">Highest Cash Dividend</span>
+                        <span class="font-extrabold text-white text-xs">${sm.top_dividend?.ticker || '--'}</span>
+                        <span class="text-[10px] text-emerald-400 font-mono font-semibold ml-1">(${Number(sm.top_dividend?.yield || 0).toFixed(1)}%)</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-950/40 border border-slate-800">
+                    <span class="text-xl">⚡</span>
+                    <div>
+                        <span class="text-[10px] text-gray-400 uppercase font-bold tracking-wider block">Strongest Momentum</span>
+                        <span class="font-extrabold text-white text-xs">${sm.top_momentum?.ticker || '--'}</span>
+                        <span class="text-[10px] text-blue-400 font-mono font-semibold ml-1">(${Math.round(sm.top_momentum?.score || 0)}/100)</span>
+                    </div>
+                </div>
+            `;
+            summaryBar.classList.remove("hidden");
+        } else if (summaryBar) {
+            summaryBar.classList.add("hidden");
+        }
+
         // Render table headers
         thead.innerHTML = `<th class="py-4 px-6 w-1/4">Metric</th>` + list.map(s => `
             <th class="py-4 px-6 text-center">
@@ -1544,9 +1579,11 @@ async function loadComparison(tickersStr) {
             { label: "24h Price Change", render: s => `<span class="font-bold ${s.change >= 0 ? 'text-emerald-400' : 'text-red-400'}">${s.change >= 0 ? '+' : ''}${Number(s.change).toFixed(2)}%</span>` },
             { label: "AI Final Verdict (Today's Call)", render: s => {
                 const actionText = s.verdict_action || (
-                    s.verdict === 'BUY' ? 'Attractive entry today. Safe to accumulate.' :
-                    (s.verdict === 'SELL' ? 'Overvalued or weak momentum. Consider trimming.' :
-                    'Hold existing shares for dividends. Wait for a dip before adding fresh cash.')
+                    s.verdict === 'BUY (DIP ENTRY)' ? 'Prime quality dip. Attractive entry window on Bamboo.' :
+                    (String(s.verdict).includes('ACCUMULATE') ? 'Consolidating in value zone. Staged limit orders on Bamboo.' :
+                    (s.verdict === 'BUY' ? 'Attractive entry today. Safe to accumulate.' :
+                    (String(s.verdict).includes('KNIFE') || s.verdict === 'SELL' ? 'High downside/knife risk. Capital preservation advised.' :
+                    'Hold existing shares for dividends. Wait for support dip before adding fresh cash.')))
                 );
                 return `
                     <div class="inline-flex flex-col items-center">
@@ -1566,7 +1603,7 @@ async function loadComparison(tickersStr) {
                 return `
                     <div class="inline-flex flex-col items-center">
                         <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${badgeClass}">
-                            ${s.horizon_badge || (isLong ? '🏛️ Long-Term Core' : '⚡ Short-Term Swing')}
+                            ${s.horizon_badge || (isLong ? '🏛️ Long-Term Core' : '⚡ Tactical Momentum')}
                         </span>
                         <span class="text-[10px] text-gray-400 font-mono mt-1">${s.horizon_term || (isLong ? '1 - 3+ Years' : '2 - 8 Weeks')}</span>
                     </div>
@@ -1577,15 +1614,23 @@ async function loadComparison(tickersStr) {
             `},
             { label: "Dip Safety (Golden Rule)", render: s => {
                 const dip = s.dip_safety || {};
-                const isKnife = (dip.status === 'FALLING_KNIFE') || (s.dip_status === 'FALLING_KNIFE');
-                const isQual = (dip.status === 'QUALITY_DIP') || (s.dip_status === 'QUALITY_DIP');
-                const badgeClass = isKnife 
-                    ? "bg-rose-950 text-rose-300 border-rose-700 animate-pulse" 
-                    : (isQual ? "bg-emerald-950 text-emerald-300 border-emerald-700" : "bg-slate-800 text-slate-300 border-slate-700");
+                const st = dip.status || s.dip_status || '';
+                let badgeClass = "bg-slate-800 text-slate-300 border-slate-700";
+                if (st === 'FALLING_KNIFE') {
+                    badgeClass = "bg-rose-950 text-rose-300 border-rose-700 animate-pulse";
+                } else if (st === 'QUALITY_DIP') {
+                    badgeClass = "bg-emerald-950 text-emerald-300 border-emerald-700";
+                } else if (st === 'CONSOLIDATION_VALUE') {
+                    badgeClass = "bg-teal-950 text-teal-300 border-teal-700";
+                } else if (st === 'MOMENTUM_EXPANSION') {
+                    badgeClass = "bg-blue-950 text-blue-300 border-blue-700";
+                } else if (st === 'EXTENDED_RESISTANCE' || st === 'SPECULATIVE_DIP') {
+                    badgeClass = "bg-amber-950 text-amber-300 border-amber-700";
+                }
                 return `
                     <div class="inline-flex flex-col items-center">
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}">
-                            ${s.dip_badge || dip.badge || (isKnife ? '🛑 Falling Knife Risk' : (isQual ? '💎 Quality Dip' : '🛡️ Standard'))}
+                            ${s.dip_badge || dip.badge || '🛡️ Standard'}
                         </span>
                         <span class="text-[10px] text-gray-400 mt-1 max-w-[200px] leading-tight block text-center">${s.dip_action || dip.action_plan || ''}</span>
                     </div>

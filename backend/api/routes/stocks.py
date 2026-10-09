@@ -61,48 +61,63 @@ async def compare_stocks(request: Request, tickers: str = Query("MTN,DANGCEM")) 
                 tech = {"score": 50, "rsi": {"value": 50, "signal": "neutral"}}
             fund = fund_analyzer.analyze(info)
 
-            # Instant composite verdict based on technical and fundamental health scores
-            ai = ai_analyst._get_mock_analysis(t, price, tech, fund)
-            verdict = ai.get("verdict", "HOLD")
+            # 1. Golden Rule Dip & Range Context Evaluation FIRST
+            dip_safety = DipSafetyAnalyzer.evaluate(info, price, tech, fund)
 
-            # Determine Investment Horizon: Long-term compounder vs Short-term swing
+            # 2. AI Composite Verdict (passing company info and dip safety)
+            ai = ai_analyst._get_mock_analysis(t, price, tech, fund, company_info=info, dip_safety=dip_safety)
+
+            # 3. Reconcile with Central Recommendation Engine
+            from .analysis import reconcile_recommendation
+            ai_reconciled = reconcile_recommendation(ai, dip_safety, info, price)
+            verdict = ai_reconciled.get("verdict", "HOLD")
+            confidence = ai_reconciled.get("confidence", 60)
+
+            # 4. Determine Investment Horizon
             div_yield = float(info.get("dividend_yield", 0.0) or 0.0)
             pe_val = float(info.get("pe_ratio", 0.0) or 0.0)
             fund_score = float(fund.get("score", 50))
             tech_score = float(tech.get("score", 50))
             rsi_val = float(tech.get("rsi", {}).get("value", 50))
+            timing_stance = dip_safety.get("timing_stance", "NEUTRAL")
 
-            if div_yield >= 5.0 or (fund_score >= 65 and 0 < pe_val <= 18):
+            if "KNIFE" in verdict or timing_stance == "AVOID_KNIFE" or verdict == "SELL":
+                horizon_type = "EXIT"
+                horizon_badge = "⚠️ Capital Preservation"
+                horizon_term = "Avoid / Trim"
+                horizon_strategy = "Elevated downside or falling knife risk. Preserve capital; do not average down on Bamboo."
+            elif div_yield >= 5.0 or (fund_score >= 65 and 0 < pe_val <= 18):
                 horizon_type = "LONG_TERM"
                 horizon_badge = "🏛️ Long-Term Core"
                 horizon_term = "1 - 3+ Years"
                 horizon_strategy = "Core wealth compounder. Best suited for multi-year holding and reinvesting cash dividends on Bamboo."
-            elif tech_score >= 65 or rsi_val >= 55 or abs(float(price.get("change", 0))) >= 1.5:
+            elif timing_stance == "MOMENTUM_RUN" or tech_score >= 65 or rsi_val >= 55 or abs(float(price.get("change", 0))) >= 1.5:
                 horizon_type = "SHORT_TERM"
-                horizon_badge = "⚡ Short-Term Swing"
+                horizon_badge = "⚡ Tactical Momentum"
                 horizon_term = "2 - 8 Weeks"
-                horizon_strategy = "Tactical momentum swing. Ride the technical breakout; lock in profit as price nears target."
-            elif verdict == "SELL":
-                horizon_type = "EXIT"
-                horizon_badge = "⚠️ Capital Preservation"
-                horizon_term = "Take Profit / Exit"
-                horizon_strategy = "Elevated valuation or deteriorating technicals. Avoid new buys or take profits."
+                horizon_strategy = "Tactical momentum expansion. Ride trend with disciplined trailing stops on Bamboo."
             else:
                 horizon_type = "HOLD"
                 horizon_badge = "⏳ Defensive Hold"
                 horizon_term = "Medium-Term Hold"
                 horizon_strategy = "Consolidation channel. Keep current shares for dividend payouts; wait for pullbacks before adding."
 
-            # Today's Action Summary based on AI Verdict
-            if verdict == "BUY":
-                verdict_action = "Attractive entry today. Safe to accumulate shares on Bamboo."
-            elif verdict == "SELL":
-                verdict_action = "Overvalued or weak momentum. Consider taking profits or trimming."
+            # 5. Today's Action Summary based on Reconciled Verdict
+            if verdict == "BUY (DIP ENTRY)":
+                verdict_action = "Prime quality dip. Attractive entry window for compounding on Bamboo."
+            elif verdict == "ACCUMULATE":
+                verdict_action = "Consolidating in value zone. Accumulate in staged limit orders on Bamboo."
+            elif verdict == "BUY":
+                if timing_stance == "MOMENTUM_RUN":
+                    verdict_action = "Bullish momentum rally. Ride trend with trailing stops on Bamboo."
+                else:
+                    verdict_action = "Attractive entry today. Safe to accumulate shares on Bamboo."
+            elif verdict == "HOLD / WATCHLIST":
+                verdict_action = "Extended near 52W high/resistance. Add to watchlist; wait for pullback to support."
+            elif "KNIFE" in verdict or verdict == "SELL":
+                verdict_action = "High falling knife or valuation risk. Preserve capital, stay on sidelines."
             else:
                 verdict_action = "Hold existing shares for dividends. Wait for a dip before adding fresh cash."
-
-            # Golden Rule Dip & Falling Knife Evaluation
-            dip_safety = DipSafetyAnalyzer.evaluate(info, price, tech, fund)
 
             return {
                 "ticker": info.get("ticker", t),
@@ -117,7 +132,7 @@ async def compare_stocks(request: Request, tickers: str = Query("MTN,DANGCEM")) 
                 "rsi": tech.get("rsi", {}).get("value", 50),
                 "fund_score": fund.get("score", 50),
                 "verdict": verdict,
-                "confidence": ai.get("confidence", 50),
+                "confidence": confidence,
                 "verdict_action": verdict_action,
                 "horizon_type": horizon_type,
                 "horizon_badge": horizon_badge,
@@ -135,7 +150,19 @@ async def compare_stocks(request: Request, tickers: str = Query("MTN,DANGCEM")) 
     fetched = await asyncio.gather(*tasks)
     results = [item for item in fetched if item is not None]
 
-    return {"comparison": results}
+    # Compute quick head-to-head leaders
+    summary = {}
+    if len(results) >= 2:
+        top_fund = max(results, key=lambda s: float(s.get("fund_score", 0)))
+        top_yield = max(results, key=lambda s: float(s.get("dividend_yield", 0)))
+        top_tech = max(results, key=lambda s: float(s.get("tech_score", 0)))
+        summary = {
+            "top_fundamental": {"ticker": top_fund["ticker"], "score": top_fund["fund_score"]},
+            "top_dividend": {"ticker": top_yield["ticker"], "yield": top_yield["dividend_yield"]},
+            "top_momentum": {"ticker": top_tech["ticker"], "score": top_tech["tech_score"]}
+        }
+
+    return {"comparison": results, "summary": summary}
 
 @router.get("/targets-advisor/{ticker}")
 async def get_targets_advisor(ticker: str) -> Dict[str, Any]:
