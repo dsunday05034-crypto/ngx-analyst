@@ -1,37 +1,38 @@
-/* Custom CSS for NGX Analyst - High-Tech Quant Lab Theme (Acid Lime & Pitch Obsidian) */
+/* Custom CSS for NGX Analyst - Soft Light Fintech Theme */
+/* Base: #F4F6F9 | Text: #1E293B | Cards: #FFFFFF | Positive: #7BB69E | Negative: #E5989B | Accent: #64748B */
 
 /* Disable double-tap zoom while preserving 2-finger pinch-to-zoom */
 html, body {
     touch-action: manipulation;
     -webkit-text-size-adjust: 100%;
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #F4F6F9;
+    color: #1E293B;
 }
 
 /* Global Selection Style */
 ::selection {
-    background-color: #ccff00;
-    color: #000000;
+    background-color: #1E293B;
+    color: #FFFFFF;
 }
 ::-moz-selection {
-    background-color: #ccff00;
-    color: #000000;
+    background-color: #1E293B;
+    color: #FFFFFF;
 }
 
-/* High-Tech Custom Scrollbar */
+/* Light Fintech Custom Scrollbar */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
 }
 ::-webkit-scrollbar-track {
-    background: #09090b;
+    background: #F4F6F9;
 }
 ::-webkit-scrollbar-thumb {
-    background: rgba(204, 255, 0, 0.3);
+    background: rgba(30, 41, 59, 0.2);
     border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(204, 255, 0, 0.6);
+    background: rgba(30, 41, 59, 0.4);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -42,35 +43,46 @@ html, body {
     scrollbar-width: none;
 }
 
-/* Quant Bento Card Physics */
+/* Fintech Bento Card Physics */
 .bento-card {
-    background-color: #121217;
-    border-color: rgba(255, 255, 255, 0.08);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    background-color: #FFFFFF;
+    border-color: #E2E8F0;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
 .bento-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(204, 255, 0, 0.25);
-    box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.9), 0 0 12px -2px rgba(204, 255, 0, 0.08);
+    border-color: #CBD5E1;
+    box-shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.08), 0 8px 10px -6px rgba(30, 41, 59, 0.04);
 }
 
 .dark-bento-card {
-    background-color: #121217;
-    border-color: rgba(255, 255, 255, 0.08);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    background-color: #FFFFFF;
+    border-color: #E2E8F0;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
 .dark-bento-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(204, 255, 0, 0.35);
-    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.95), 0 0 16px -2px rgba(204, 255, 0, 0.12);
+    border-color: #CBD5E1;
+    box-shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.08), 0 8px 10px -6px rgba(30, 41, 59, 0.04);
 }
 
-/* Neon Glow Accents */
-.glow-lime {
-    box-shadow: 0 0 20px -3px rgba(204, 255, 0, 0.35);
+/* Clean Sage and Coral Badge Utilities */
+.badge-gain {
+    background-color: #EBF5F0;
+    color: #246348;
+    border: 1px solid rgba(123, 182, 158, 0.45);
 }
-.glow-lime-sm {
-    box-shadow: 0 0 10px -2px rgba(204, 255, 0, 0.25);
+
+.badge-loss {
+    background-color: #FDF2F3;
+    color: #A84248;
+    border: 1px solid rgba(229, 152, 155, 0.45);
+}
+
+.badge-neutral {
+    background-color: #F1F5F9;
+    color: #475569;
+    border: 1px solid #CBD5E1;
 }
 
 /* Animations */

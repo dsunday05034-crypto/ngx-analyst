@@ -512,9 +512,9 @@ function setMarketTrendPeriod(period) {
     }
     document.querySelectorAll(".momentum-period-btn").forEach(btn => {
         if (btn.getAttribute("data-period") === period) {
-            btn.className = "momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-black text-black bg-[#ccff00] shadow-md shadow-[#ccff00]/20 transition-all";
+            btn.className = "momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-black text-white bg-[#1E293B] shadow-xs transition-all";
         } else {
-            btn.className = "momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all";
+            btn.className = "momentum-period-btn px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 transition-all";
         }
     });
 }
@@ -531,11 +531,11 @@ function initMarketTrendChart() {
     const config = getMomentumChartData(currentMomentumPeriod, currentMarketSnapshot);
     const ctx = canvas.getContext('2d');
 
-    // Create glowing acid lime linear gradient area fill
+    // Create Soft Sage linear gradient area fill
     const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, 'rgba(204, 255, 0, 0.32)');
-    gradient.addColorStop(0.6, 'rgba(204, 255, 0, 0.06)');
-    gradient.addColorStop(1, 'rgba(204, 255, 0, 0.00)');
+    gradient.addColorStop(0, 'rgba(123, 182, 158, 0.35)');
+    gradient.addColorStop(0.6, 'rgba(123, 182, 158, 0.08)');
+    gradient.addColorStop(1, 'rgba(123, 182, 158, 0.00)');
 
     const minVal = Math.min(...config.values);
     const maxVal = Math.max(...config.values);
@@ -551,13 +551,13 @@ function initMarketTrendChart() {
                     data: config.values,
                     fill: true,
                     backgroundColor: gradient,
-                    borderColor: '#ccff00',
+                    borderColor: '#246348',
                     borderWidth: 2.5,
                     tension: 0.38,
                     pointRadius: 0,
                     pointHoverRadius: 6,
-                    pointHoverBackgroundColor: '#ccff00',
-                    pointHoverBorderColor: '#09090b',
+                    pointHoverBackgroundColor: '#246348',
+                    pointHoverBorderColor: '#ffffff',
                     pointHoverBorderWidth: 2.5
                 }]
             },
@@ -571,10 +571,10 @@ function initMarketTrendChart() {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#121217',
-                        titleColor: '#a1a1aa',
-                        bodyColor: '#ccff00',
-                        borderColor: '#27272a',
+                        backgroundColor: '#1E293B',
+                        titleColor: '#94A3B8',
+                        bodyColor: '#7BB69E',
+                        borderColor: '#334155',
                         borderWidth: 1,
                         padding: 10,
                         displayColors: false,
@@ -587,7 +587,7 @@ function initMarketTrendChart() {
                     x: {
                         grid: { display: false },
                         ticks: {
-                            color: '#71717a',
+                            color: '#64748B',
                             font: { size: 10, family: 'Plus Jakarta Sans' },
                             maxRotation: 0,
                             autoSkip: true,
@@ -595,9 +595,9 @@ function initMarketTrendChart() {
                         }
                     },
                     y: {
-                        grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                        grid: { color: '#E2E8F0', drawBorder: false },
                         ticks: {
-                            color: '#71717a',
+                            color: '#64748B',
                             font: { size: 10, family: 'Plus Jakarta Sans' },
                             callback: (v) => Number(v).toLocaleString()
                         },
@@ -803,24 +803,21 @@ function formatTrillion(num) {
 function getSignalColorClass(signal, isVerdict = false) {
     const s = String(signal).toLowerCase();
     if (s.includes('accumulate')) {
-        return 'bg-teal-950 text-teal-300 border border-teal-700 shadow-sm';
+        return 'bg-teal-50 text-teal-800 border border-teal-200 shadow-xs';
     }
-    if (s.includes('bullish') || s.includes('buy') || s.includes('undervalued') || s.includes('positive') || s.includes('high yield')) {
-        return 'bg-emerald-900/50 text-emerald-400 border border-emerald-800';
+    if (s.includes('bullish') || s.includes('buy') || s.includes('undervalued') || s.includes('positive') || s.includes('high yield') || s.includes('oversold')) {
+        return 'bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]/50 shadow-xs';
     }
     if (s.includes('bearish') || s.includes('sell') || s.includes('knife') || s.includes('avoid') || s.includes('overvalued') || s.includes('negative') || s.includes('overbought')) {
-        return 'bg-red-900/50 text-red-400 border border-red-800';
+        return 'bg-[#FDF2F3] text-[#A84248] border border-[#E5989B]/50 shadow-xs';
     }
-    if (s.includes('oversold')) {
-        return 'bg-emerald-900/50 text-emerald-400 border border-emerald-800';
-    }
-    return 'bg-amber-900/50 text-amber-400 border border-amber-800';
+    return 'bg-amber-50 text-amber-800 border border-amber-200 shadow-xs';
 }
 
 function getScoreColorClass(score) {
-    if (score >= 68) return 'bg-emerald-500';
-    if (score <= 42) return 'bg-red-500';
-    return 'bg-amber-500';
+    if (score >= 68) return 'bg-[#7BB69E] text-white';
+    if (score <= 42) return 'bg-[#E5989B] text-white';
+    return 'bg-amber-500 text-white';
 }
 
 function populateUI(data) {
@@ -861,7 +858,7 @@ function populateUI(data) {
     const changeEl = document.getElementById('stock-change');
     const change = data.price_info.change || 0;
     changeEl.textContent = `${change > 0 ? '+' : ''}${change.toFixed(2)}%`;
-    changeEl.className = `text-sm font-bold px-2 py-0.5 rounded ${change >= 0 ? 'bg-emerald-900/60 text-emerald-400' : 'bg-red-900/60 text-red-400'}`;
+    changeEl.className = `text-sm font-bold px-2 py-0.5 rounded ${change >= 0 ? 'bg-[#EBF5F0] text-[#246348]' : 'bg-[#FDF2F3] text-[#A84248]'}`;
     
     // AI Verdict
     const ai = data.ai_recommendation;
@@ -872,15 +869,15 @@ function populateUI(data) {
     if (quotaIndicator) {
         if (ai.quota_info) {
             if (ai.quota_info.is_authenticated) {
-                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1.5 text-emerald-400 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Member: Unlimited AI Diagnoses</span>`;
+                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1.5 text-[#246348] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-[#7BB69E] animate-pulse"></span> Member: Unlimited AI Diagnoses</span>`;
                 quotaIndicator.classList.remove("hidden");
             } else if (ai.quota_info.limit_reached) {
-                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-amber-400 font-semibold">🔒 Guest Limit Reached (${ai.quota_info.limit} of ${ai.quota_info.limit} used today) • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="underline text-emerald-400 font-bold ml-1 hover:text-emerald-300">Sign in for unlimited</a></span>`;
+                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-amber-700 font-semibold">🔒 Guest Limit Reached (${ai.quota_info.limit} of ${ai.quota_info.limit} used today) • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="underline text-[#1E293B] font-bold ml-1 hover:text-slate-700">Sign in for unlimited</a></span>`;
                 quotaIndicator.classList.remove("hidden");
             } else {
                 const rem = ai.quota_info.remaining;
                 const used = ai.quota_info.used !== undefined ? ai.quota_info.used : (ai.quota_info.limit - rem);
-                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-slate-400 font-medium">Guest Preview: <strong class="text-white">${used} of ${ai.quota_info.limit} stocks analyzed</strong> (${rem} free left today) • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in or create a free account for unlimited AI analyses across all NGX stocks.')" class="underline text-emerald-400 font-bold ml-1 hover:text-emerald-300">Sign in for unlimited</a></span>`;
+                quotaIndicator.innerHTML = `<span class="inline-flex items-center gap-1 text-slate-500 font-medium">Guest Preview: <strong class="text-slate-900">${used} of ${ai.quota_info.limit} stocks analyzed</strong> (${rem} free left today) • <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in or create a free account for unlimited AI analyses across all NGX stocks.')" class="underline text-[#246348] font-bold ml-1 hover:text-[#1E293B]">Sign in for unlimited</a></span>`;
                 quotaIndicator.classList.remove("hidden");
             }
         } else {
@@ -890,11 +887,11 @@ function populateUI(data) {
 
     if (ai.limit_reached) {
         verdictBadge.textContent = "FREE LIMIT REACHED";
-        verdictBadge.className = "px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700 shadow-sm";
+        verdictBadge.className = "px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 shadow-xs";
         document.getElementById('ai-confidence-val').textContent = "--";
         const confBar = document.getElementById('ai-confidence-bar');
         confBar.style.width = "100%";
-        confBar.className = "h-2.5 rounded-full bg-amber-600/70";
+        confBar.className = "h-2.5 rounded-full bg-amber-500/70";
     } else {
         verdictBadge.textContent = ai.verdict;
         verdictBadge.className = `px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider ${getSignalColorClass(ai.verdict, true)}`;
@@ -926,58 +923,58 @@ function populateUI(data) {
             if (grIcon) grIcon.textContent = "🛑";
             if (grBadge) {
                 grBadge.textContent = dip.badge || "🛑 Falling Knife Alert (High Risk)";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-rose-950 text-rose-300 border border-rose-700 animate-pulse";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-[#FDF2F3] text-[#A84248] border border-[#E5989B] animate-pulse";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-rose-800/80 bg-rose-950/20 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-rose-800/60 bg-rose-950/40";
+            grCard.className = "mb-5 p-4 rounded-xl border border-[#E5989B] bg-[#FDF2F3]/40 shadow-xs transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-[#E5989B]/50 bg-white";
         } else if (dip.status === 'QUALITY_DIP') {
             if (grIcon) grIcon.textContent = "💎";
             if (grBadge) {
                 grBadge.textContent = dip.badge || "💎 Quality Dip (Prime Accumulation)";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-emerald-950 text-emerald-300 border border-emerald-700";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-emerald-800/80 bg-emerald-950/20 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-emerald-800/60 bg-emerald-950/40";
+            grCard.className = "mb-5 p-4 rounded-xl border border-[#7BB69E] bg-[#EBF5F0]/40 shadow-xs transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-[#7BB69E]/50 bg-white";
         } else if (dip.status === 'CONSOLIDATION_VALUE') {
             if (grIcon) grIcon.textContent = "📦";
             if (grBadge) {
                 grBadge.textContent = dip.badge || "📦 Value Consolidation (Staged Accumulation)";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-teal-950 text-teal-300 border border-teal-700";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-teal-800/80 bg-teal-950/20 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-teal-800/60 bg-teal-950/40";
+            grCard.className = "mb-5 p-4 rounded-xl border border-teal-200 bg-teal-50/40 shadow-xs transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-teal-200/50 bg-white";
         } else if (dip.status === 'EXTENDED_RESISTANCE') {
             if (grIcon) grIcon.textContent = "⏸️";
             if (grBadge) {
                 grBadge.textContent = dip.badge || "⏸️ Extended Near Resistance (Wait for Pullback)";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-amber-800/80 bg-amber-950/20 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-amber-800/60 bg-amber-950/40";
+            grCard.className = "mb-5 p-4 rounded-xl border border-amber-200 bg-amber-50/40 shadow-xs transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-amber-200/50 bg-white";
         } else if (dip.status === 'MOMENTUM_EXPANSION') {
             if (grIcon) grIcon.textContent = "🚀";
             if (grBadge) {
                 grBadge.textContent = dip.badge || "🚀 Bullish Momentum Expansion";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-200";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-blue-800/80 bg-blue-950/20 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-blue-800/60 bg-blue-950/40";
+            grCard.className = "mb-5 p-4 rounded-xl border border-blue-200 bg-blue-50/40 shadow-xs transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-blue-200/50 bg-white";
         } else if (dip.status === 'SPECULATIVE_DIP') {
             if (grIcon) grIcon.textContent = "⚠️";
             if (grBadge) {
                 grBadge.textContent = dip.badge || "⚠️ Speculative Dip (Wait for Support)";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-amber-800/80 bg-amber-950/20 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-amber-800/60 bg-amber-950/40";
+            grCard.className = "mb-5 p-4 rounded-xl border border-amber-200 bg-amber-50/40 shadow-xs transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-amber-200/50 bg-white";
         } else {
             if (grIcon) grIcon.textContent = "ℹ️";
             if (grBadge) {
                 grBadge.textContent = dip.badge || "Market Status Normal";
-                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700";
+                grBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200";
             }
-            grCard.className = "mb-5 p-4 rounded-xl border border-slate-800 bg-slate-900/40 shadow-sm transition-all duration-300";
-            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-slate-800 bg-slate-900/60";
+            grCard.className = "mb-5 p-4 rounded-xl border border-slate-200 bg-slate-50 shadow-xs transition-all duration-300";
+            if (grBox) grBox.className = "mt-2.5 p-3 rounded-lg border border-slate-200 bg-white";
         }
     }
 
@@ -991,53 +988,53 @@ function populateUI(data) {
         if (ai.limit_reached) {
             if (takeawayIcon) takeawayIcon.textContent = "🔒";
             takeawayTitle.textContent = "Daily AI Limit Reached (3 of 3 Stocks Used)";
-            takeawayTitle.className = "text-xs font-bold text-amber-400 uppercase tracking-wider";
-            takeawayDesc.innerHTML = `You have used your 3 free guest analyses for today. <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="text-emerald-400 font-bold underline hover:text-emerald-300">Sign in or create a free account</a> to get unlimited AI recommendations, portfolio tracking, and price target alerts.`;
+            takeawayTitle.className = "text-xs font-bold text-amber-700 uppercase tracking-wider";
+            takeawayDesc.innerHTML = `You have used your 3 free guest analyses for today. <a href="javascript:void(0)" onclick="window.openAuthModal('Sign in for unlimited AI verdicts.')" class="text-[#246348] font-bold underline hover:text-[#1E293B]">Sign in or create a free account</a> to get unlimited AI recommendations, portfolio tracking, and price target alerts.`;
         } else if (dip && (dip.status === 'MOMENTUM_EXPANSION' || dip.timing_stance === 'MOMENTUM_RUN')) {
             if (takeawayIcon) takeawayIcon.textContent = "🚀";
             takeawayTitle.textContent = "Key Takeaway: Bullish Momentum in Motion";
-            takeawayTitle.className = "text-xs font-bold text-blue-400 uppercase tracking-wider";
+            takeawayTitle.className = "text-xs font-bold text-blue-700 uppercase tracking-wider";
             takeawayDesc.textContent = `The stock is breaking higher with positive price velocity and volume. Momentum traders can ride the trend using disciplined trailing stops on Bamboo, while long-term investors should hold their positions for continued upside.`;
         } else if (vUpper.includes("ACCUMULATE")) {
             if (takeawayIcon) takeawayIcon.textContent = "📦";
             takeawayTitle.textContent = "Key Takeaway: Staged Accumulation Zone";
-            takeawayTitle.className = "text-xs font-bold text-teal-400 uppercase tracking-wider";
+            takeawayTitle.className = "text-xs font-bold text-teal-700 uppercase tracking-wider";
             takeawayDesc.textContent = `Strong fundamental value consolidating near support. The stock offers attractive long-term valuation metrics, but isn't rushing upward today. Build positions gradually with staged limit orders on Bamboo rather than placing urgent market orders.`;
         } else if (dip && (dip.status === 'QUALITY_DIP' || dip.timing_stance === 'BUY_DIP')) {
             if (takeawayIcon) takeawayIcon.textContent = "💎";
             takeawayTitle.textContent = "Key Takeaway: Prime Quality Dip";
-            takeawayTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wider";
+            takeawayTitle.className = "text-xs font-bold text-[#246348] uppercase tracking-wider";
             takeawayDesc.textContent = `A fundamentally strong, profitable company trading at a temporary discount. This represents a high-probability window to accumulate shares for long-term compounding and dividends on Bamboo.`;
         } else if (vUpper.includes("BUY")) {
             if (takeawayIcon) takeawayIcon.textContent = "🟢";
             takeawayTitle.textContent = "Key Takeaway: Attractive Buying Opportunity";
-            takeawayTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wider";
+            takeawayTitle.className = "text-xs font-bold text-[#246348] uppercase tracking-wider";
             takeawayDesc.textContent = `This stock looks fundamentally sound and reasonably valued on the exchange. If you are building a long-term Nigerian portfolio for share price growth and dividend payouts, this is an attractive time to accumulate shares on Bamboo.`;
         } else if (vUpper.includes("HOLD") || vUpper.includes("WATCHLIST")) {
             if (takeawayIcon) takeawayIcon.textContent = "🟡";
             takeawayTitle.textContent = "Key Takeaway: Keep Holding / Add to Watchlist";
-            takeawayTitle.className = "text-xs font-bold text-amber-400 uppercase tracking-wider";
+            takeawayTitle.className = "text-xs font-bold text-amber-700 uppercase tracking-wider";
             takeawayDesc.textContent = `The business is stable, but price is near short-term resistance or fair value. If you already own shares on Bamboo, keep holding them for dividends. If you don't own it yet, there's no rush to buy today—wait for a natural pullback toward support.`;
         } else {
             if (takeawayIcon) takeawayIcon.textContent = "🔴";
             takeawayTitle.textContent = "Key Takeaway: Exercise Caution";
-            takeawayTitle.className = "text-xs font-bold text-red-400 uppercase tracking-wider";
+            takeawayTitle.className = "text-xs font-bold text-[#A84248] uppercase tracking-wider";
             takeawayDesc.textContent = `The stock is either facing strong selling pressure or is priced at an expensive valuation. Investors are safer waiting for a cheaper price or looking at higher-conviction opportunities.`;
         }
     }
 
     if (ai.limit_reached) {
         document.getElementById('ai-reasoning').innerHTML = `
-            <div class="my-2 p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-emerald-500/40 shadow-xl text-center">
-                <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center mx-auto mb-3 text-2xl">
+            <div class="my-2 p-6 rounded-2xl bg-white border border-slate-200 shadow-xs text-center">
+                <div class="w-12 h-12 rounded-full bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]/40 flex items-center justify-center mx-auto mb-3 text-2xl">
                     ✨
                 </div>
-                <h3 class="text-base font-extrabold text-white mb-1.5">Free Daily Limit Reached (3 of 3 Stocks)</h3>
-                <p class="text-xs text-gray-300 max-w-md mx-auto mb-4 leading-relaxed">
+                <h3 class="text-base font-extrabold text-slate-900 mb-1.5">Free Daily Limit Reached (3 of 3 Stocks)</h3>
+                <p class="text-xs text-slate-500 max-w-md mx-auto mb-4 leading-relaxed">
                     You've analyzed 3 free stocks today. Create a free account or sign in to unlock <strong>unlimited AI market verdicts</strong>, private cloud portfolio tracking, and real-time alerts.
                 </p>
                 <button type="button" onclick="window.openAuthModal('Sign in or create a free account for unlimited AI analyses.')" 
-                    class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-950/50 transition-all inline-flex items-center gap-2">
+                    class="px-5 py-2.5 bg-[#1E293B] hover:bg-slate-900 text-white font-bold text-xs rounded-xl shadow-xs transition-all inline-flex items-center gap-2">
                     <span>🚀</span> Sign In for Unlimited AI Analysis
                 </button>
             </div>
@@ -1084,27 +1081,27 @@ function populateUI(data) {
         const fScore = document.getElementById('fund-score-badge');
         if (fScore) {
             fScore.textContent = "🔒";
-            fScore.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-amber-900/60 text-amber-300 border border-amber-700 shadow-md";
+            fScore.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-700 border border-slate-200 shadow-xs";
         }
         const fundNum = document.getElementById('fund-score-num');
         if (fundNum) fundNum.textContent = "-- / 100";
         const fundLabel = document.getElementById('fund-score-label');
         if (fundLabel) {
             fundLabel.textContent = "Members Only";
-            fundLabel.className = "text-[10px] text-amber-400 font-semibold block";
+            fundLabel.className = "text-[10px] text-amber-700 font-semibold block";
         }
 
         const tScore = document.getElementById('tech-score-badge');
         if (tScore) {
             tScore.textContent = "🔒";
-            tScore.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-amber-900/60 text-amber-300 border border-amber-700 shadow-md";
+            tScore.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-700 border border-slate-200 shadow-xs";
         }
         const techNum = document.getElementById('tech-score-num');
         if (techNum) techNum.textContent = "-- / 100";
         const techLabel = document.getElementById('tech-score-label');
         if (techLabel) {
             techLabel.textContent = "Members Only";
-            techLabel.className = "text-[10px] text-amber-400 font-semibold block";
+            techLabel.className = "text-[10px] text-amber-700 font-semibold block";
         }
 
         return;
@@ -1125,7 +1122,7 @@ function populateUI(data) {
     const fScore = document.getElementById('fund-score-badge');
     const fScoreVal = Math.round(fund.score);
     fScore.textContent = fScoreVal;
-    fScore.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-lg ${getScoreColorClass(fund.score)}`;
+    fScore.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-xs ${getScoreColorClass(fund.score)}`;
     
     const fundNum = document.getElementById('fund-score-num');
     const fundLabel = document.getElementById('fund-score-label');
@@ -1133,13 +1130,13 @@ function populateUI(data) {
     if (fundLabel) {
         if (fScoreVal >= 70) {
             fundLabel.textContent = "Strong Financial Health";
-            fundLabel.className = "text-[10px] text-emerald-400 font-semibold block";
+            fundLabel.className = "text-[10px] text-[#246348] font-semibold block";
         } else if (fScoreVal >= 45) {
             fundLabel.textContent = "Fair / Average Health";
-            fundLabel.className = "text-[10px] text-amber-400 font-semibold block";
+            fundLabel.className = "text-[10px] text-amber-700 font-semibold block";
         } else {
             fundLabel.textContent = "Weak Financial Health";
-            fundLabel.className = "text-[10px] text-red-400 font-semibold block";
+            fundLabel.className = "text-[10px] text-[#A84248] font-semibold block";
         }
     }
 
@@ -1171,7 +1168,7 @@ function populateUI(data) {
     const tScore = document.getElementById('tech-score-badge');
     const tScoreVal = Math.round(tech.score);
     tScore.textContent = tScoreVal;
-    tScore.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-lg ${getScoreColorClass(tech.score)}`;
+    tScore.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-xs ${getScoreColorClass(tech.score)}`;
     
     const techNum = document.getElementById('tech-score-num');
     const techLabel = document.getElementById('tech-score-label');
@@ -1179,13 +1176,13 @@ function populateUI(data) {
     if (techLabel) {
         if (tScoreVal >= 68) {
             techLabel.textContent = "Bullish Momentum";
-            techLabel.className = "text-[10px] text-emerald-400 font-semibold block";
+            techLabel.className = "text-[10px] text-[#246348] font-semibold block";
         } else if (tScoreVal >= 42) {
             techLabel.textContent = "Neutral / Sideways";
-            techLabel.className = "text-[10px] text-amber-400 font-semibold block";
+            techLabel.className = "text-[10px] text-amber-700 font-semibold block";
         } else {
             techLabel.textContent = "Bearish Selling";
-            techLabel.className = "text-[10px] text-red-400 font-semibold block";
+            techLabel.className = "text-[10px] text-[#A84248] font-semibold block";
         }
     }
     
@@ -1246,8 +1243,8 @@ function renderChart(chartData, days = 200) {
     const sma50 = chartData.sma50.slice(startIdx);
 
     const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.35)');
-    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.00)');
+    gradient.addColorStop(0, 'rgba(30, 41, 59, 0.14)');
+    gradient.addColorStop(1, 'rgba(30, 41, 59, 0.00)');
 
     priceChartInstance = new Chart(ctx, {
         type: 'line',
@@ -1257,7 +1254,7 @@ function renderChart(chartData, days = 200) {
                 {
                     label: 'Price',
                     data: prices,
-                    borderColor: '#3b82f6',
+                    borderColor: '#1E293B',
                     backgroundColor: gradient,
                     borderWidth: 2.2,
                     fill: true,
@@ -1268,8 +1265,8 @@ function renderChart(chartData, days = 200) {
                 {
                     label: 'SMA 20',
                     data: sma20,
-                    borderColor: '#06b6d4',
-                    borderWidth: 1.5,
+                    borderColor: '#7BB69E',
+                    borderWidth: 1.8,
                     borderDash: [4, 4],
                     fill: false,
                     pointRadius: 0,
@@ -1279,7 +1276,7 @@ function renderChart(chartData, days = 200) {
                     label: 'SMA 50',
                     data: sma50,
                     borderColor: '#f59e0b',
-                    borderWidth: 1.5,
+                    borderWidth: 1.8,
                     borderDash: [5, 5],
                     fill: false,
                     pointRadius: 0,
@@ -1299,9 +1296,9 @@ function renderChart(chartData, days = 200) {
                     display: false
                 },
                 tooltip: {
-                    backgroundColor: '#1e293b',
-                    titleColor: '#94a3b8',
-                    bodyColor: '#ffffff',
+                    backgroundColor: '#1E293B',
+                    titleColor: '#94A3B8',
+                    bodyColor: '#FFFFFF',
                     borderColor: '#334155',
                     borderWidth: 1,
                     padding: 10,
@@ -1319,14 +1316,14 @@ function renderChart(chartData, days = 200) {
             },
             scales: {
                 x: {
-                    grid: { color: 'rgba(51, 65, 85, 0.25)' },
-                    ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 11 } }
+                    grid: { color: '#F1F5F9' },
+                    ticks: { color: '#64748B', maxTicksLimit: 8, font: { size: 11 } }
                 },
                 y: {
                     position: 'right',
-                    grid: { color: 'rgba(51, 65, 85, 0.25)' },
+                    grid: { color: '#E2E8F0' },
                     ticks: {
-                        color: '#64748b',
+                        color: '#64748B',
                         font: { size: 11 },
                         callback: function(value) { return '₦' + Number(value).toFixed(0); }
                     }
@@ -1341,11 +1338,11 @@ function setupChartControls() {
     document.querySelectorAll(".range-btn").forEach(btn => {
         btn.addEventListener("click", function() {
             document.querySelectorAll(".range-btn").forEach(b => {
-                b.classList.remove("bg-[#ccff00]", "text-black", "font-black", "bg-emerald-600", "text-white", "font-bold");
-                b.classList.add("text-zinc-400");
+                b.classList.remove("bg-[#1E293B]", "text-white", "font-black");
+                b.classList.add("text-slate-500");
             });
-            this.classList.add("bg-[#ccff00]", "text-black", "font-black");
-            this.classList.remove("text-zinc-400");
+            this.classList.add("bg-[#1E293B]", "text-white", "font-black");
+            this.classList.remove("text-slate-500");
 
             const days = parseInt(this.getAttribute("data-days"), 10);
             if (rawChartData) {
@@ -1520,7 +1517,7 @@ async function loadComparison(tickersStr) {
                 <div class="py-4 text-center">
                     <p class="text-rose-400 font-bold text-sm">No stock data found for "${tickersStr}".</p>
                     <p class="text-zinc-400 text-xs mt-1">Please verify your stock symbols and try again.</p>
-                    <button onclick="document.getElementById('back-to-showdowns-btn').click()" class="mt-3 px-3 py-1.5 bg-zinc-900 hover:bg-[#ccff00] hover:text-black text-zinc-300 text-xs font-bold rounded-lg transition-colors border border-zinc-700">
+                    <button onclick="document.getElementById('back-to-showdowns-btn').click()" class="mt-3 px-3 py-1.5 bg-white hover:bg-[#1E293B] hover:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors border border-slate-200 shadow-xs">
                         ← Back to Matchup Showdowns
                     </button>
                 </div>
@@ -1533,28 +1530,28 @@ async function loadComparison(tickersStr) {
         if (summaryBar && json.summary && Object.keys(json.summary).length > 0) {
             const sm = json.summary;
             summaryBar.innerHTML = `
-                <div class="flex items-center gap-2.5 p-2 rounded-xl bg-[#09090b] border border-zinc-800">
+                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="text-xl">🏆</span>
                     <div>
-                        <span class="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">Top Fundamental Health</span>
-                        <span class="font-extrabold text-white text-xs">${sm.top_fundamental?.ticker || '--'}</span>
-                        <span class="text-[10px] text-emerald-400 font-mono font-semibold ml-1">(${Math.round(sm.top_fundamental?.score || 0)}/100)</span>
+                        <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Top Fundamental Health</span>
+                        <span class="font-extrabold text-slate-900 text-xs">${sm.top_fundamental?.ticker || '--'}</span>
+                        <span class="text-[10px] text-[#246348] font-mono font-semibold ml-1">(${Math.round(sm.top_fundamental?.score || 0)}/100)</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-2.5 p-2 rounded-xl bg-[#09090b] border border-zinc-800">
+                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="text-xl">💰</span>
                     <div>
-                        <span class="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">Highest Cash Dividend</span>
-                        <span class="font-extrabold text-white text-xs">${sm.top_dividend?.ticker || '--'}</span>
-                        <span class="text-[10px] text-emerald-400 font-mono font-semibold ml-1">(${Number(sm.top_dividend?.yield || 0).toFixed(1)}%)</span>
+                        <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Highest Cash Dividend</span>
+                        <span class="font-extrabold text-slate-900 text-xs">${sm.top_dividend?.ticker || '--'}</span>
+                        <span class="text-[10px] text-[#246348] font-mono font-semibold ml-1">(${Number(sm.top_dividend?.yield || 0).toFixed(1)}%)</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-2.5 p-2 rounded-xl bg-[#09090b] border border-zinc-800">
+                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="text-xl">⚡</span>
                     <div>
-                        <span class="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">Strongest Momentum</span>
-                        <span class="font-extrabold text-white text-xs">${sm.top_momentum?.ticker || '--'}</span>
-                        <span class="text-[10px] text-[#ccff00] font-mono font-semibold ml-1">(${Math.round(sm.top_momentum?.score || 0)}/100)</span>
+                        <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Strongest Momentum</span>
+                        <span class="font-extrabold text-slate-900 text-xs">${sm.top_momentum?.ticker || '--'}</span>
+                        <span class="text-[10px] text-[#1E293B] font-mono font-semibold ml-1">(${Math.round(sm.top_momentum?.score || 0)}/100)</span>
                     </div>
                 </div>
             `;
@@ -1566,17 +1563,17 @@ async function loadComparison(tickersStr) {
         // Render table headers
         thead.innerHTML = `<th class="py-4 px-6 w-1/4">Metric</th>` + list.map(s => `
             <th class="py-4 px-6 text-center">
-                <a href="/stock/${s.ticker}" class="text-white hover:text-[#ccff00] font-bold text-base block group">
+                <a href="/stock/${s.ticker}" class="text-slate-900 hover:text-slate-700 font-bold text-base block group">
                     ${s.ticker}
                 </a>
-                <span class="text-xs text-zinc-400 block font-normal truncate max-w-[160px] mx-auto">${s.name}</span>
+                <span class="text-xs text-slate-500 block font-normal truncate max-w-[160px] mx-auto">${s.name}</span>
             </th>
         `).join("");
 
         // Define rows to compare
         const rows = [
-            { label: "Current Price", render: s => `<span class="font-mono font-bold text-white">₦${Number(s.price).toFixed(2)}</span>` },
-            { label: "24h Price Change", render: s => `<span class="font-bold ${s.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${s.change >= 0 ? '+' : ''}${Number(s.change).toFixed(2)}%</span>` },
+            { label: "Current Price", render: s => `<span class="font-mono font-bold text-slate-900">₦${Number(s.price).toFixed(2)}</span>` },
+            { label: "24h Price Change", render: s => `<span class="font-bold ${s.change >= 0 ? 'text-[#246348]' : 'text-[#A84248]'}">${s.change >= 0 ? '+' : ''}${Number(s.change).toFixed(2)}%</span>` },
             { label: "AI Final Verdict (Today's Call)", render: s => {
                 const actionText = s.verdict_action || (
                     s.verdict === 'BUY (DIP ENTRY)' ? 'Prime quality dip. Attractive entry window on Bamboo.' :
@@ -1590,7 +1587,7 @@ async function loadComparison(tickersStr) {
                         <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider ${getSignalColorClass(s.verdict, true)}">
                             ${s.verdict} (${s.confidence}%)
                         </span>
-                        <span class="text-[11px] text-zinc-300 mt-1.5 max-w-[210px] leading-tight block text-center font-medium">${actionText}</span>
+                        <span class="text-[11px] text-slate-600 mt-1.5 max-w-[210px] leading-tight block text-center font-medium">${actionText}</span>
                     </div>
                 `;
             }},
@@ -1598,57 +1595,57 @@ async function loadComparison(tickersStr) {
                 const isLong = (s.horizon_type === "LONG_TERM") || (Number(s.dividend_yield) >= 5.0);
                 const isShort = s.horizon_type === "SHORT_TERM";
                 const badgeClass = isLong 
-                    ? "bg-zinc-900 text-emerald-400 border-zinc-800" 
-                    : (isShort ? "bg-zinc-900 text-purple-400 border-zinc-800" : "bg-zinc-900 text-zinc-300 border-zinc-800");
+                    ? "bg-[#EBF5F0] text-[#246348] border-[#7BB69E]/50" 
+                    : (isShort ? "bg-purple-50 text-purple-700 border-purple-200" : "bg-slate-100 text-slate-700 border-slate-200");
                 return `
                     <div class="inline-flex flex-col items-center">
                         <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${badgeClass}">
                             ${s.horizon_badge || (isLong ? '🏛️ Long-Term Core' : '⚡ Tactical Momentum')}
                         </span>
-                        <span class="text-[10px] text-zinc-400 font-mono mt-1">${s.horizon_term || (isLong ? '1 - 3+ Years' : '2 - 8 Weeks')}</span>
+                        <span class="text-[10px] text-slate-500 font-mono mt-1">${s.horizon_term || (isLong ? '1 - 3+ Years' : '2 - 8 Weeks')}</span>
                     </div>
                 `;
             }},
             { label: "Horizon Strategy", render: s => `
-                <span class="text-xs text-zinc-300 leading-snug block max-w-[210px] mx-auto text-center">${s.horizon_strategy || 'Core wealth compounder. Keep for dividends.'}</span>
+                <span class="text-xs text-slate-600 leading-snug block max-w-[210px] mx-auto text-center">${s.horizon_strategy || 'Core wealth compounder. Keep for dividends.'}</span>
             `},
             { label: "Dip Safety (Golden Rule)", render: s => {
                 const dip = s.dip_safety || {};
                 const st = dip.status || s.dip_status || '';
-                let badgeClass = "bg-zinc-900 text-zinc-300 border-zinc-800";
+                let badgeClass = "bg-slate-100 text-slate-700 border-slate-200";
                 if (st === 'FALLING_KNIFE') {
-                    badgeClass = "bg-rose-950 text-rose-300 border-rose-700 animate-pulse";
+                    badgeClass = "bg-[#FDF2F3] text-[#A84248] border-[#E5989B] animate-pulse";
                 } else if (st === 'QUALITY_DIP') {
-                    badgeClass = "bg-emerald-950 text-emerald-300 border-emerald-700";
+                    badgeClass = "bg-[#EBF5F0] text-[#246348] border-[#7BB69E]";
                 } else if (st === 'CONSOLIDATION_VALUE') {
-                    badgeClass = "bg-teal-950 text-teal-300 border-teal-700";
+                    badgeClass = "bg-teal-50 text-teal-800 border-teal-200";
                 } else if (st === 'MOMENTUM_EXPANSION') {
-                    badgeClass = "bg-[#ccff00]/20 text-[#ccff00] border-[#ccff00]/40";
+                    badgeClass = "bg-blue-50 text-blue-800 border-blue-200";
                 } else if (st === 'EXTENDED_RESISTANCE' || st === 'SPECULATIVE_DIP') {
-                    badgeClass = "bg-amber-950 text-amber-300 border-amber-700";
+                    badgeClass = "bg-amber-50 text-amber-800 border-amber-200";
                 }
                 return `
                     <div class="inline-flex flex-col items-center">
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}">
                             ${s.dip_badge || dip.badge || '🛡️ Standard'}
                         </span>
-                        <span class="text-[10px] text-zinc-400 mt-1 max-w-[200px] leading-tight block text-center">${s.dip_action || dip.action_plan || ''}</span>
+                        <span class="text-[10px] text-slate-500 mt-1 max-w-[200px] leading-tight block text-center">${s.dip_action || dip.action_plan || ''}</span>
                     </div>
                 `;
             }},
-            { label: "Technical Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.tech_score)}">${Math.round(s.tech_score)}</span>` },
-            { label: "RSI (14)", render: s => `<span class="font-mono text-zinc-200">${Number(s.rsi).toFixed(1)}</span>` },
-            { label: "Fundamental Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white ${getScoreColorClass(s.fund_score)}">${Math.round(s.fund_score)}</span>` },
-            { label: "P/E Ratio", render: s => `<span class="font-mono text-zinc-200">${Number(s.pe_ratio).toFixed(1)}</span>` },
-            { label: "Dividend Yield", render: s => `<span class="font-mono text-emerald-400 font-bold">${Number(s.dividend_yield).toFixed(1)}%</span>` },
-            { label: "Market Cap", render: s => `<span class="text-xs text-zinc-300 font-mono">${formatTrillion(s.market_cap)}</span>` },
-            { label: "Sector", render: s => `<span class="text-xs text-zinc-400">${s.sector}</span>` },
-            { label: "Action", render: s => `<a href="/stock/${s.ticker}" class="text-xs text-[#ccff00] hover:underline font-bold">Full Deep Dive →</a>` }
+            { label: "Technical Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white shadow-xs ${getScoreColorClass(s.tech_score)}">${Math.round(s.tech_score)}</span>` },
+            { label: "RSI (14)", render: s => `<span class="font-mono text-slate-700">${Number(s.rsi).toFixed(1)}</span>` },
+            { label: "Fundamental Score", render: s => `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold text-white shadow-xs ${getScoreColorClass(s.fund_score)}">${Math.round(s.fund_score)}</span>` },
+            { label: "P/E Ratio", render: s => `<span class="font-mono text-slate-700">${Number(s.pe_ratio).toFixed(1)}</span>` },
+            { label: "Dividend Yield", render: s => `<span class="font-mono text-[#246348] font-bold">${Number(s.dividend_yield).toFixed(1)}%</span>` },
+            { label: "Market Cap", render: s => `<span class="text-xs text-slate-600 font-mono">${formatTrillion(s.market_cap)}</span>` },
+            { label: "Sector", render: s => `<span class="text-xs text-slate-500">${s.sector}</span>` },
+            { label: "Action", render: s => `<a href="/stock/${s.ticker}" class="text-xs text-[#1E293B] hover:underline font-bold">Full Deep Dive →</a>` }
         ];
 
         tbody.innerHTML = rows.map(r => `
-            <tr class="hover:bg-[#181820] transition-colors">
-                <td class="py-3.5 px-6 font-semibold text-zinc-300 bg-[#09090b]">${r.label}</td>
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="py-3.5 px-6 font-semibold text-slate-700 bg-slate-50/50">${r.label}</td>
                 ${list.map(s => `<td class="py-3.5 px-6 text-center">${r.render(s)}</td>`).join("")}
             </tr>
         `).join("");
@@ -1661,8 +1658,8 @@ async function loadComparison(tickersStr) {
         if (loading) {
             loading.innerHTML = `
                 <div class="py-4 text-center">
-                    <p class="text-rose-400 font-bold text-sm">Error loading comparison. Please verify your stock symbols.</p>
-                    <button onclick="document.getElementById('back-to-showdowns-btn').click()" class="mt-3 px-3 py-1.5 bg-zinc-900 hover:bg-[#ccff00] hover:text-black text-zinc-300 text-xs font-bold rounded-lg transition-colors border border-zinc-700">
+                    <p class="text-rose-600 font-bold text-sm">Error loading comparison. Please verify your stock symbols.</p>
+                    <button onclick="document.getElementById('back-to-showdowns-btn').click()" class="mt-3 px-3 py-1.5 bg-white hover:bg-[#1E293B] hover:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors border border-slate-200 shadow-xs">
                         ← Back to Matchup Showdowns
                     </button>
                 </div>
@@ -1876,16 +1873,16 @@ async function loadPortfolio() {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="7" class="py-12 px-4 text-center">
-                        <div class="max-w-md mx-auto py-8 px-6 rounded-2xl bg-[#121217] border border-zinc-800 shadow-sm text-center">
-                            <div class="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-700 text-[#ccff00] flex items-center justify-center mx-auto mb-3 text-xl">
+                        <div class="max-w-md mx-auto py-8 px-6 rounded-2xl bg-white border border-slate-200 shadow-xs text-center">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center mx-auto mb-3 text-xl">
                                 🔒
                             </div>
-                            <h3 class="text-base font-black text-white mb-1.5">Sign In to Track Your Investments</h3>
-                            <p class="text-xs text-zinc-400 mb-5 leading-relaxed">
+                            <h3 class="text-base font-black text-slate-900 mb-1.5">Sign In to Track Your Investments</h3>
+                            <p class="text-xs text-slate-500 mb-5 leading-relaxed">
                                 Your portfolio is stored safely in your private cloud account. Sign in to log your holdings, calculate real-time gains with live NGX prices, and receive automated AI portfolio health advice across all your devices.
                             </p>
                             <button type="button" onclick="window.openAuthModal('Sign in or create a free account to track your investment portfolio.')" 
-                                class="px-5 py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black text-xs rounded-xl shadow-md shadow-[#ccff00]/20 transition-all inline-flex items-center gap-2">
+                                class="px-5 py-2.5 bg-[#1E293B] hover:bg-slate-900 text-white font-black text-xs rounded-xl shadow-xs transition-all inline-flex items-center gap-2">
                                 <span>🔑</span> Sign In / Create Free Account
                             </button>
                         </div>
@@ -1894,7 +1891,7 @@ async function loadPortfolio() {
             `;
             const aiBrief = document.getElementById("ai-brief-container");
             if (aiBrief) {
-                aiBrief.innerHTML = '<p class="text-zinc-400 text-sm">Sign in to run an AI health diagnosis on your portfolio.</p>';
+                aiBrief.innerHTML = '<p class="text-slate-500 text-sm">Sign in to run an AI health diagnosis on your portfolio.</p>';
             }
             return;
         }
@@ -1904,10 +1901,10 @@ async function loadPortfolio() {
             if (scrollWrapper) scrollWrapper.scrollLeft = 0;
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="py-12 px-4 text-center text-zinc-400">
+                    <td colspan="7" class="py-12 px-4 text-center text-slate-500">
                         <div class="max-w-md mx-auto">
-                            <p class="text-base font-black text-white mb-1">No stock positions logged yet</p>
-                            <p class="text-xs text-zinc-400 mb-4">Click "Log New Position" above to add stocks like MTN, Dangote Cement, or GTCO.</p>
+                            <p class="text-base font-black text-slate-900 mb-1">No stock positions logged yet</p>
+                            <p class="text-xs text-slate-500 mb-4">Click "Log New Position" above to add stocks like MTN, Dangote Cement, or GTCO.</p>
                         </div>
                     </td>
                 </tr>
@@ -1920,79 +1917,79 @@ async function loadPortfolio() {
             const lots = h.lots || [];
 
             return `
-            <tr class="hover:bg-[#181820] transition-colors">
+            <tr class="hover:bg-slate-50 transition-colors">
                 <td class="py-3.5 px-6">
-                    <a href="/stock/${h.ticker}" class="font-extrabold text-white hover:text-[#ccff00] text-sm block">
+                    <a href="/stock/${h.ticker}" class="font-extrabold text-slate-900 hover:text-slate-700 text-sm block">
                         ${h.ticker}
                     </a>
-                    <span class="text-xs text-zinc-400 font-medium truncate max-w-[200px] block">${h.name}</span>
+                    <span class="text-xs text-slate-500 font-medium truncate max-w-[200px] block">${h.name}</span>
                     <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${h.horizon_badge_color || 'bg-zinc-900 text-zinc-300 border-zinc-800'}" title="${h.horizon_strategy || ''}">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${h.horizon_badge_color || 'bg-slate-100 text-slate-700 border-slate-200'}" title="${h.horizon_strategy || ''}">
                             ${h.horizon_label || '🏛️ Buy & Hold (Long Term)'}
                         </span>
                         ${h.is_falling_knife ? `
-                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-950 text-rose-300 border border-rose-800 animate-pulse" title="${h.dip_warning || 'Falling Knife Risk: Negative earnings. Do not average down!'}">
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-[#FDF2F3] text-[#A84248] border border-[#E5989B] animate-pulse" title="${h.dip_warning || 'Falling Knife Risk: Negative earnings. Do not average down!'}">
                                 🛑 Falling Knife Alert
                             </span>
                         ` : (h.knife_badge ? `
-                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${h.knife_badge.includes('Quality') ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-amber-950 text-amber-300 border border-amber-800'}" title="${h.dip_warning || ''}">
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${h.knife_badge.includes('Quality') ? 'bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]' : 'bg-amber-50 text-amber-800 border border-amber-200'}" title="${h.dip_warning || ''}">
                                 ${h.knife_badge}
                             </span>
                         ` : '')}
                         ${hasMultipleLots ? `
-                            <button type="button" class="toggle-lots-btn text-[10px] text-[#ccff00] bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 transition-all touch-manipulation" data-ticker="${h.ticker}">
+                            <button type="button" class="toggle-lots-btn text-[10px] text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 transition-all touch-manipulation" data-ticker="${h.ticker}">
                                 <span>📦</span> ${h.lots_count} Buys Logged <span class="lots-caret text-[9px]">▼</span>
                             </button>
                         ` : ''}
                     </div>
                 </td>
-                <td class="py-3.5 px-4 text-right font-mono font-bold text-white text-sm">${Number(h.shares).toLocaleString()}</td>
-                <td class="py-3.5 px-4 text-right font-mono font-semibold text-zinc-300 text-sm" title="Volume-Weighted Average Price">₦${Number(h.buy_price).toFixed(2)}</td>
+                <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm">${Number(h.shares).toLocaleString()}</td>
+                <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-600 text-sm" title="Volume-Weighted Average Price">₦${Number(h.buy_price).toFixed(2)}</td>
                 <td class="py-3.5 px-4 text-right">
-                    <span class="font-mono text-white font-bold block text-sm">₦${Number(h.current_price).toFixed(2)}</span>
-                    <span class="text-[11px] font-bold ${h.day_change >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${h.day_change >= 0 ? '+' : ''}${Number(h.day_change).toFixed(2)}%</span>
+                    <span class="font-mono text-slate-900 font-bold block text-sm">₦${Number(h.current_price).toFixed(2)}</span>
+                    <span class="text-[11px] font-bold ${h.day_change >= 0 ? 'text-[#246348]' : 'text-[#A84248]'}">${h.day_change >= 0 ? '+' : ''}${Number(h.day_change).toFixed(2)}%</span>
                 </td>
-                <td class="py-3.5 px-4 text-right font-mono font-black text-white text-sm">${formatNaira(h.current_value)}</td>
+                <td class="py-3.5 px-4 text-right font-mono font-black text-slate-900 text-sm">${formatNaira(h.current_value)}</td>
                 <td class="py-3.5 px-4 text-right">
-                    <span class="font-mono font-black text-sm block ${h.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                    <span class="font-mono font-black text-sm block ${h.pnl >= 0 ? 'text-[#246348]' : 'text-[#A84248]'}">
                         ${h.pnl >= 0 ? '+ ' : '- '}${formatNaira(Math.abs(h.pnl))}
                     </span>
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full inline-block mt-0.5 ${h.pnl >= 0 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-rose-950 text-rose-400 border border-rose-800'}">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full inline-block mt-0.5 ${h.pnl >= 0 ? 'bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]/50' : 'bg-[#FDF2F3] text-[#A84248] border border-[#E5989B]/50'}">
                         ${h.pnl >= 0 ? '+' : ''}${Number(h.pnl_percent).toFixed(2)}%
                     </span>
                 </td>
                 <td class="py-3.5 px-4 text-center">
-                    <button class="delete-holding-btn text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 px-2.5 py-1 rounded-lg transition-colors border border-rose-900/40" data-id="${h.id}" title="Remove all ${h.ticker} holdings">
+                    <button class="delete-holding-btn text-xs font-semibold text-[#A84248] hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors border border-[#E5989B]/50" data-id="${h.id}" title="Remove all ${h.ticker} holdings">
                         ✕ Delete
                     </button>
                 </td>
             </tr>
             ${hasMultipleLots ? `
-            <tr id="lots-drawer-${h.ticker}" class="hidden bg-[#09090b] border-b border-zinc-800 transition-all">
+            <tr id="lots-drawer-${h.ticker}" class="hidden bg-slate-50 border-b border-slate-200 transition-all">
                 <td colspan="7" class="py-3 px-6">
-                    <div class="bg-[#121217] p-3.5 rounded-xl border border-zinc-800 shadow-xs space-y-2">
-                        <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
-                            <span class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="text-[#ccff00]">📜</span> Purchase History for ${h.ticker} (${h.lots_count} lots)
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                <span>📜</span> Purchase History for ${h.ticker} (${h.lots_count} lots)
                             </span>
-                            <span class="text-[11px] text-zinc-400">Weighted Average: <strong class="font-mono text-white">₦${Number(h.buy_price).toFixed(2)}</strong></span>
+                            <span class="text-[11px] text-slate-500">Weighted Average: <strong class="font-mono text-slate-900">₦${Number(h.buy_price).toFixed(2)}</strong></span>
                         </div>
-                        <div class="divide-y divide-zinc-800 text-xs">
+                        <div class="divide-y divide-slate-100 text-xs">
                             ${lots.map((lot, idx) => `
                                 <div class="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-5 h-5 rounded-full bg-zinc-900 text-zinc-400 font-bold flex items-center justify-center text-[10px] shrink-0 border border-zinc-800">${idx + 1}</span>
+                                        <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-[10px] shrink-0 border border-slate-200">${idx + 1}</span>
                                         <div>
-                                            <span class="font-bold text-white font-mono">${Number(lot.shares).toLocaleString()} shares</span>
-                                            <span class="text-zinc-500 mx-1">@</span>
-                                            <span class="font-mono font-semibold text-zinc-300">₦${Number(lot.buy_price).toFixed(2)}</span>
-                                            ${lot.buy_date ? `<span class="text-[10px] text-zinc-500 ml-2">(${lot.buy_date})</span>` : ''}
-                                            ${lot.notes ? `<span class="text-[10px] text-[#ccff00] bg-zinc-900 px-1.5 py-0.2 rounded border border-zinc-800 ml-1.5">${lot.notes}</span>` : ''}
+                                            <span class="font-bold text-slate-900 font-mono">${Number(lot.shares).toLocaleString()} shares</span>
+                                            <span class="text-slate-400 mx-1">@</span>
+                                            <span class="font-mono font-semibold text-slate-700">₦${Number(lot.buy_price).toFixed(2)}</span>
+                                            ${lot.buy_date ? `<span class="text-[10px] text-slate-500 ml-2">(${lot.buy_date})</span>` : ''}
+                                            ${lot.notes ? `<span class="text-[10px] text-slate-700 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 ml-1.5">${lot.notes}</span>` : ''}
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-3 self-end sm:self-auto">
-                                        <span class="font-mono font-bold text-white text-xs">Total: ₦${Number(lot.cost).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
-                                        <button class="delete-lot-btn text-[10px] font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-900/40 transition-colors" data-lot-id="${lot.id}">
+                                        <span class="font-mono font-bold text-slate-900 text-xs">Total: ₦${Number(lot.cost).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                        <button class="delete-lot-btn text-[10px] font-bold text-[#A84248] hover:text-rose-700 hover:bg-rose-50 px-2 py-0.5 rounded border border-[#E5989B]/50 transition-colors" data-lot-id="${lot.id}">
                                             ✕ Remove Lot
                                         </button>
                                     </div>
@@ -2230,9 +2227,9 @@ async function fetchTargetsAdvisor(ticker) {
 
     container.classList.remove("hidden");
     container.innerHTML = `
-        <div class="flex items-center gap-2.5 py-3 px-4 bg-[#09090b] rounded-xl border border-zinc-800 text-xs text-zinc-400">
-            <div class="animate-spin rounded-full h-4 w-4 border-2 border-[#ccff00] border-t-transparent"></div>
-            <span>Calculating real NGX support & resistance targets for <strong class="text-white font-mono">${ticker}</strong>...</span>
+        <div class="flex items-center gap-2.5 py-3 px-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500">
+            <div class="animate-spin rounded-full h-4 w-4 border-2 border-[#1E293B] border-t-transparent"></div>
+            <span>Calculating real NGX support & resistance targets for <strong class="text-slate-900 font-mono">${ticker}</strong>...</span>
         </div>
     `;
 
@@ -2240,7 +2237,7 @@ async function fetchTargetsAdvisor(ticker) {
         const res = await fetch(`/api/stocks/targets-advisor/${encodeURIComponent(ticker)}`);
         if (!res.ok) {
             container.innerHTML = `
-                <div class="p-3 bg-amber-950/40 rounded-xl border border-amber-800/80 text-xs text-amber-300">
+                <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800">
                     Could not calculate price targets for ${ticker}. Please verify ticker symbol.
                 </div>
             `;
@@ -2250,53 +2247,53 @@ async function fetchTargetsAdvisor(ticker) {
         const data = await res.json();
         
         container.innerHTML = `
-            <div class="bg-[#09090b] border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-zinc-800">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-xl bg-zinc-900 border border-zinc-800 text-[#ccff00] flex items-center justify-center text-xs font-bold">💡</span>
+                        <span class="w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold shadow-xs">💡</span>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h4 class="text-xs font-bold text-white">Smart Alert Advisor</h4>
-                                <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-zinc-900 text-[#ccff00] rounded-full border border-zinc-800">Real NGX Findings</span>
+                                <h4 class="text-xs font-bold text-slate-900">Smart Alert Advisor</h4>
+                                <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-[#EBF5F0] text-[#246348] rounded-full border border-[#7BB69E]/50">Real NGX Findings</span>
                             </div>
-                            <p class="text-[11px] text-zinc-400 mt-0.5">
-                                Current Price: <strong class="font-mono text-white font-bold">₦${Number(data.current_price).toFixed(2)}</strong> 
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Current Price: <strong class="font-mono text-slate-900 font-bold">₦${Number(data.current_price).toFixed(2)}</strong> 
                                 (${data.change >= 0 ? '+' : ''}${Number(data.change).toFixed(2)}%) • Support/Resistance based on real volatility bands
                             </p>
                         </div>
                     </div>
-                    <button type="button" id="apply-both-advisor-btn" class="self-start sm:self-auto text-xs font-black text-black bg-[#ccff00] hover:bg-[#d4ff1a] px-3.5 py-1.5 rounded-xl transition-all shadow-md shadow-[#ccff00]/20 flex items-center gap-1.5">
+                    <button type="button" id="apply-both-advisor-btn" class="self-start sm:self-auto text-xs font-black text-white bg-[#1E293B] hover:bg-slate-900 px-3.5 py-1.5 rounded-xl transition-all shadow-xs flex items-center gap-1.5">
                         <span>⚡ Apply Both</span>
                     </button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <!-- Target Alert (Resistance / Fair Value) -->
-                    <button type="button" id="apply-target-advisor-btn" class="p-3 text-left rounded-xl bg-[#121217] border border-zinc-800 hover:border-emerald-500/80 transition-all group flex items-start justify-between">
+                    <button type="button" id="apply-target-advisor-btn" class="p-3 text-left rounded-xl bg-white border border-slate-200 hover:border-slate-300 shadow-xs transition-all group flex items-start justify-between">
                         <div>
-                            <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">🎯 Suggested Target Above</span>
-                            <div class="text-base font-extrabold font-mono text-white group-hover:text-emerald-400 mt-0.5">
+                            <span class="text-[10px] font-bold text-[#246348] uppercase tracking-wider block">🎯 Suggested Target Above</span>
+                            <div class="text-base font-extrabold font-mono text-slate-900 group-hover:text-slate-800 mt-0.5">
                                 ₦${Number(data.target_alert.price).toFixed(2)} 
-                                <span class="text-xs font-semibold text-emerald-400">(+${Number(data.target_alert.percent).toFixed(1)}%)</span>
+                                <span class="text-xs font-semibold text-[#246348]">(+${Number(data.target_alert.percent).toFixed(1)}%)</span>
                             </div>
-                            <p class="text-[11px] text-zinc-400 mt-1 leading-snug">${data.target_alert.reason}</p>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-snug">${data.target_alert.reason}</p>
                         </div>
-                        <span class="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-500/40 group-hover:bg-emerald-500 group-hover:text-black transition-colors ml-2 flex-shrink-0">
+                        <span class="text-[11px] font-bold text-[#246348] bg-[#EBF5F0] px-2.5 py-1 rounded-lg border border-[#7BB69E]/40 group-hover:bg-[#7BB69E] group-hover:text-white transition-colors ml-2 flex-shrink-0">
                             Apply
                         </span>
                     </button>
 
                     <!-- Dip Alert (Support / Pullback Entry) -->
-                    <button type="button" id="apply-dip-advisor-btn" class="p-3 text-left rounded-xl bg-[#121217] border border-zinc-800 hover:border-rose-500/80 transition-all group flex items-start justify-between">
+                    <button type="button" id="apply-dip-advisor-btn" class="p-3 text-left rounded-xl bg-white border border-slate-200 hover:border-slate-300 shadow-xs transition-all group flex items-start justify-between">
                         <div>
-                            <span class="text-[10px] font-bold text-rose-400 uppercase tracking-wider block">📉 Suggested Dip Below</span>
-                            <div class="text-base font-extrabold font-mono text-white group-hover:text-rose-400 mt-0.5">
+                            <span class="text-[10px] font-bold text-[#A84248] uppercase tracking-wider block">📉 Suggested Dip Below</span>
+                            <div class="text-base font-extrabold font-mono text-slate-900 group-hover:text-slate-800 mt-0.5">
                                 ₦${Number(data.dip_alert.price).toFixed(2)} 
-                                <span class="text-xs font-semibold text-rose-400">(${Number(data.dip_alert.percent).toFixed(1)}%)</span>
+                                <span class="text-xs font-semibold text-[#A84248]">(${Number(data.dip_alert.percent).toFixed(1)}%)</span>
                             </div>
-                            <p class="text-[11px] text-zinc-400 mt-1 leading-snug">${data.dip_alert.reason}</p>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-snug">${data.dip_alert.reason}</p>
                         </div>
-                        <span class="text-[11px] font-bold text-rose-400 bg-rose-950/80 px-2.5 py-1 rounded-lg border border-rose-500/40 group-hover:bg-rose-500 group-hover:text-white transition-colors ml-2 flex-shrink-0">
+                        <span class="text-[11px] font-bold text-[#A84248] bg-[#FDF2F3] px-2.5 py-1 rounded-lg border border-[#E5989B]/40 group-hover:bg-[#E5989B] group-hover:text-white transition-colors ml-2 flex-shrink-0">
                             Apply
                         </span>
                     </button>
@@ -2370,16 +2367,16 @@ async function loadWatchlist() {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="7" class="py-12 px-4 text-center">
-                        <div class="max-w-md mx-auto py-8 px-6 rounded-2xl bg-[#09090b] border border-zinc-800 shadow-sm text-center">
-                            <div class="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-800 text-[#ccff00] flex items-center justify-center mx-auto mb-3 text-xl">
+                        <div class="max-w-md mx-auto py-8 px-6 rounded-2xl bg-white border border-slate-200 shadow-xs text-center">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center mx-auto mb-3 text-xl">
                                 ⭐
                             </div>
-                            <h3 class="text-base font-bold text-white mb-1.5">Sign In to Save Your Watchlist</h3>
-                            <p class="text-xs text-zinc-400 mb-5 leading-relaxed">
+                            <h3 class="text-base font-bold text-slate-900 mb-1.5">Sign In to Save Your Watchlist</h3>
+                            <p class="text-xs text-slate-500 mb-5 leading-relaxed">
                                 Set custom target high and dip buy alerts on your favorite NGX stocks. Your watchlist is securely saved to your personal account so you never miss an entry.
                             </p>
                             <button type="button" onclick="window.openAuthModal('Sign in or create a free account to save your watchlist.')" 
-                                class="px-5 py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black text-xs rounded-xl shadow-md shadow-[#ccff00]/20 transition-all inline-flex items-center gap-2">
+                                class="px-5 py-2.5 bg-[#1E293B] hover:bg-slate-900 text-white font-black text-xs rounded-xl shadow-xs transition-all inline-flex items-center gap-2">
                                 <span>🔑</span> Sign In / Create Free Account
                             </button>
                         </div>
@@ -2394,10 +2391,10 @@ async function loadWatchlist() {
             if (scrollWrapper) scrollWrapper.scrollLeft = 0;
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="py-12 px-4 text-center text-zinc-500">
+                    <td colspan="7" class="py-12 px-4 text-center text-slate-500">
                         <div class="max-w-md mx-auto">
-                            <p class="text-base font-bold text-white mb-1">Your watchlist is empty</p>
-                            <p class="text-xs text-zinc-400">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
+                            <p class="text-base font-bold text-slate-900 mb-1">Your watchlist is empty</p>
+                            <p class="text-xs text-slate-500">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
                         </div>
                     </td>
                 </tr>
@@ -2406,43 +2403,43 @@ async function loadWatchlist() {
         }
 
         tbody.innerHTML = list.map(item => {
-            let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-900 text-zinc-300 border border-zinc-800">Tracking</span>`;
+            let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tracking</span>`;
             if (item.alert_status === "ALERT_HIGH") {
-                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-950/80 text-emerald-400 border border-emerald-500/50 animate-pulse">🎯 Target Hit!</span>`;
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]/50 animate-pulse">🎯 Target Hit!</span>`;
             } else if (item.alert_status === "ALERT_LOW") {
-                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-sky-950/80 text-sky-400 border border-sky-500/50 animate-pulse">📉 Dip Reached!</span>`;
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-sky-50 text-sky-800 border border-sky-200 animate-pulse">📉 Dip Reached!</span>`;
             }
 
             return `
-                <tr class="hover:bg-[#181820] transition-colors">
+                <tr class="hover:bg-slate-50 transition-colors">
                     <td class="py-3.5 px-6">
-                        <a href="/stock/${item.ticker}" class="font-extrabold text-white hover:text-[#ccff00] text-sm block">
+                        <a href="/stock/${item.ticker}" class="font-extrabold text-slate-900 hover:text-slate-700 text-sm block">
                             ${item.ticker}
                         </a>
-                        <span class="text-xs text-zinc-400 font-medium truncate max-w-[200px] block">${item.name}</span>
+                        <span class="text-xs text-slate-500 font-medium truncate max-w-[200px] block">${item.name}</span>
                     </td>
-                    <td class="py-3.5 px-4 text-right font-mono font-bold text-white text-sm">
+                    <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm">
                         ₦${Number(item.price).toFixed(2)}
                     </td>
                     <td class="py-3.5 px-4 text-right">
-                        <span class="text-xs font-bold ${item.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                        <span class="text-xs font-bold ${item.change >= 0 ? 'text-[#246348]' : 'text-[#A84248]'}">
                             ${item.change >= 0 ? '+' : ''}${Number(item.change).toFixed(2)}%
                         </span>
                     </td>
-                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-zinc-300">
+                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-slate-600">
                         ${item.target_price_high ? `₦${Number(item.target_price_high).toFixed(2)}` : '—'}
                     </td>
-                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-zinc-300">
+                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-slate-600">
                         ${item.target_price_low ? `₦${Number(item.target_price_low).toFixed(2)}` : '—'}
                     </td>
                     <td class="py-3.5 px-4 text-center">
                         ${statusBadge}
                     </td>
                     <td class="py-3.5 px-4 text-center space-x-2">
-                        <a href="/stock/${item.ticker}" class="text-xs text-[#ccff00] hover:underline font-bold">
+                        <a href="/stock/${item.ticker}" class="text-xs text-[#1E293B] hover:underline font-bold">
                             Analyze →
                         </a>
-                        <button class="delete-watchlist-btn text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/50 px-2 py-1 rounded transition-colors border border-rose-900/60" data-ticker="${item.ticker}">
+                        <button class="delete-watchlist-btn text-xs font-semibold text-[#A84248] hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition-colors border border-[#E5989B]/50" data-ticker="${item.ticker}">
                             ✕ Remove
                         </button>
                     </td>
@@ -2491,19 +2488,19 @@ function setupTickerAutocomplete(inputId, dropdownId, onSelect) {
                 if (!res.ok) return;
                 const items = await res.json();
                 if (!items || !items.length) {
-                    dropdown.innerHTML = `<div class="p-3 text-xs text-zinc-500 text-center">No NGX stock matching "${query}"</div>`;
+                    dropdown.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">No NGX stock matching "${query}"</div>`;
                     dropdown.classList.remove("hidden");
                     return;
                 }
 
                 dropdown.innerHTML = items.map(item => `
-                    <div class="p-3 hover:bg-[#181820] cursor-pointer flex justify-between items-center transition-colors select-none item-suggestion border-b border-zinc-800/80 last:border-0" 
+                    <div class="p-3 hover:bg-slate-50 cursor-pointer flex justify-between items-center transition-colors select-none item-suggestion border-b border-slate-100 last:border-0" 
                          data-ticker="${item.ticker}" data-name="${item.name || ''}" data-price="${item.price || ''}">
                         <div>
-                            <span class="font-bold text-white text-sm block">${item.ticker}</span>
-                            <span class="text-xs text-zinc-400 block truncate max-w-[220px] font-medium">${item.name || ''}</span>
+                            <span class="font-bold text-slate-900 text-sm block">${item.ticker}</span>
+                            <span class="text-xs text-slate-500 block truncate max-w-[220px] font-medium">${item.name || ''}</span>
                         </div>
-                        ${item.price ? `<span class="font-mono text-xs font-semibold text-[#ccff00] bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800">₦${Number(item.price).toFixed(2)}</span>` : ''}
+                        ${item.price ? `<span class="font-mono text-xs font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">₦${Number(item.price).toFixed(2)}</span>` : ''}
                     </div>
                 `).join("");
 
@@ -4472,9 +4469,9 @@ function initInvestmentPlanner() {
             }
             // Update button styles
             document.querySelectorAll(".preset-amount-btn").forEach(b => {
-                b.className = "preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-[#181820] text-zinc-300 border border-zinc-800 transition-colors";
+                b.className = "preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors";
             });
-            this.className = "preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-black bg-[#ccff00] text-black shadow-md shadow-[#ccff00]/20 transition-colors";
+            this.className = "preset-amount-btn px-2.5 py-1 rounded-lg text-xs font-black bg-[#1E293B] text-white shadow-xs transition-colors";
         });
     });
 
@@ -4482,11 +4479,11 @@ function initInvestmentPlanner() {
     document.querySelectorAll('input[name="planner-strategy"]').forEach(radio => {
         radio.addEventListener("change", function() {
             document.querySelectorAll(".strategy-option-card").forEach(card => {
-                card.className = "strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-zinc-800 bg-[#09090b] cursor-pointer transition-all hover:border-zinc-700";
+                card.className = "strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:border-slate-300";
             });
             const parentLabel = this.closest(".strategy-option-card");
             if (parentLabel) {
-                parentLabel.className = "strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border border-[#ccff00] bg-[#181820] cursor-pointer transition-all hover:border-[#ccff00]";
+                parentLabel.className = "strategy-option-card flex items-start gap-3 p-3.5 rounded-xl border-2 border-[#1E293B] bg-slate-50 cursor-pointer transition-all";
             }
         });
     });
@@ -4497,9 +4494,9 @@ function initInvestmentPlanner() {
         btn.addEventListener("click", function() {
             selectedRisk = this.getAttribute("data-risk") || "moderate";
             document.querySelectorAll(".risk-btn").forEach(b => {
-                b.className = "risk-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all";
+                b.className = "risk-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 transition-all";
             });
-            this.className = "risk-btn px-2 py-1.5 rounded-lg text-xs font-black text-black bg-[#ccff00] shadow-md shadow-[#ccff00]/20 transition-all";
+            this.className = "risk-btn px-2 py-1.5 rounded-lg text-xs font-black text-white bg-[#1E293B] shadow-xs transition-all";
         });
     });
 
@@ -4707,7 +4704,7 @@ function renderPlannerResults(plan) {
                         data: dataValues,
                         backgroundColor: palette.slice(0, allocs.length),
                         borderWidth: 2,
-                        borderColor: '#121217',
+                        borderColor: '#FFFFFF',
                         hoverOffset: 4
                     }]
                 },
@@ -4733,29 +4730,29 @@ function renderPlannerResults(plan) {
     // 4. Render Holdings Chips List
     const holdingsList = document.getElementById("planner-holdings-list");
     if (holdingsList) {
-        const colors = ['#ccff00', '#10b981', '#38bdf8', '#a855f7', '#fbbf24'];
+        const colors = ['#1E293B', '#7BB69E', '#38BDF8', '#A855F7', '#F59E0B'];
         holdingsList.innerHTML = allocs.map((a, idx) => {
             const color = colors[idx % colors.length];
             const badgeHtml = a.action_type === 'add_volume'
-                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-zinc-900 text-[#ccff00] border border-zinc-800">🔄 Add Volume</span>`
-                : `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-zinc-900 text-sky-400 border border-zinc-800">✨ Fresh Buy</span>`;
+                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]/50">🔄 Add Volume</span>`
+                : `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-sky-50 text-sky-800 border border-sky-200">✨ Fresh Buy</span>`;
 
             return `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-[#09090b] border border-zinc-800 hover:bg-[#181820] transition-colors">
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color};"></span>
                         <div class="truncate">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="font-bold text-white text-xs">${a.ticker}</span>
+                                <span class="font-bold text-slate-900 text-xs">${a.ticker}</span>
                                 ${badgeHtml}
-                                <span class="text-[10px] text-zinc-400 font-mono">@ ₦${Number(a.price).toFixed(2)}</span>
+                                <span class="text-[10px] text-slate-500 font-mono">@ ₦${Number(a.price).toFixed(2)}</span>
                             </div>
-                            <span class="text-[10px] text-zinc-400 block truncate mt-0.5">${a.role}</span>
+                            <span class="text-[10px] text-slate-500 block truncate mt-0.5">${a.role}</span>
                         </div>
                     </div>
                     <div class="text-right shrink-0 pl-2">
-                        <span class="text-xs font-bold font-mono text-white">${a.actual_percent}%</span>
-                        <span class="text-[10px] text-emerald-400 font-medium block">${a.shares.toLocaleString()} shares</span>
+                        <span class="text-xs font-bold font-mono text-slate-900">${a.actual_percent}%</span>
+                        <span class="text-[10px] text-[#246348] font-medium block">${a.shares.toLocaleString()} shares</span>
                     </div>
                 </div>
             `;
@@ -4768,35 +4765,35 @@ function renderPlannerResults(plan) {
         tableBody.innerHTML = allocs.map(a => {
             const isAdd = a.action_type === 'add_volume';
             const actionBadge = isAdd
-                ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-black bg-zinc-900 text-[#ccff00] border border-zinc-800">🔄 Add Volume</span>`
-                : `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-black bg-zinc-900 text-sky-400 border border-zinc-800">✨ Fresh Buy</span>`;
+                ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-black bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]/50">🔄 Add Volume</span>`
+                : `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-black bg-sky-50 text-sky-800 border border-sky-200">✨ Fresh Buy</span>`;
 
             const costReductionHtml = isAdd && a.cost_reduction > 0
-                ? `<span class="text-[9px] text-emerald-400 font-bold block mt-0.5">📉 Avg: ₦${Number(a.existing_avg_price).toFixed(2)} ➔ ₦${Number(a.new_avg_cost).toFixed(2)} (-₦${Number(a.cost_reduction).toFixed(2)}/sh)</span>`
-                : (isAdd && a.existing_shares > 0 ? `<span class="text-[9px] text-zinc-400 font-medium block mt-0.5">Expands ${Number(a.existing_shares).toLocaleString()} shares</span>` : '');
+                ? `<span class="text-[9px] text-[#246348] font-bold block mt-0.5">📉 Avg: ₦${Number(a.existing_avg_price).toFixed(2)} ➔ ₦${Number(a.new_avg_cost).toFixed(2)} (-₦${Number(a.cost_reduction).toFixed(2)}/sh)</span>`
+                : (isAdd && a.existing_shares > 0 ? `<span class="text-[9px] text-slate-500 font-medium block mt-0.5">Expands ${Number(a.existing_shares).toLocaleString()} shares</span>` : '');
 
             return `
-                <tr class="hover:bg-[#181820] transition-colors">
+                <tr class="hover:bg-slate-50 transition-colors">
                     <td class="py-3 pl-1">
                         <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
                             <a href="/stock/${a.ticker}" class="group">
-                                <span class="font-bold text-white group-hover:text-[#ccff00] text-xs">${a.ticker}</span>
+                                <span class="font-bold text-slate-900 group-hover:text-slate-700 text-xs">${a.ticker}</span>
                             </a>
                             ${actionBadge}
                         </div>
-                        <span class="text-[10px] text-zinc-400 truncate block max-w-[130px] sm:max-w-none">${a.name}</span>
+                        <span class="text-[10px] text-slate-500 truncate block max-w-[130px] sm:max-w-none">${a.name}</span>
                         ${costReductionHtml}
                     </td>
-                    <td class="py-3 px-2 font-mono text-zinc-300">₦${Number(a.price).toFixed(2)}</td>
+                    <td class="py-3 px-2 font-mono text-slate-700">₦${Number(a.price).toFixed(2)}</td>
                     <td class="py-3 px-2">
-                        <span class="font-bold text-white font-mono">${a.shares.toLocaleString()}</span>
-                        <span class="text-[9px] text-zinc-400 block">${a.actual_percent}% wt</span>
+                        <span class="font-bold text-slate-900 font-mono">${a.shares.toLocaleString()}</span>
+                        <span class="text-[9px] text-slate-500 block">${a.actual_percent}% wt</span>
                     </td>
-                    <td class="py-3 px-2 font-mono font-bold text-white">₦${Number(a.total_value).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="py-3 px-2 font-mono font-bold text-slate-900">₦${Number(a.total_value).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                     <td class="py-3 px-2">
-                        <span class="text-[11px] text-zinc-300 block leading-tight max-w-[200px]">${a.strategic_reason || a.role}</span>
+                        <span class="text-[11px] text-slate-600 block leading-tight max-w-[200px]">${a.strategic_reason || a.role}</span>
                     </td>
-                    <td class="py-3 pr-1 text-right font-mono font-bold text-[#ccff00]">
+                    <td class="py-3 pr-1 text-right font-mono font-bold text-[#246348]">
                         ₦${Number(a.est_annual_dividend).toLocaleString(undefined, {minimumFractionDigits: 2})}
                     </td>
                 </tr>
@@ -4825,7 +4822,7 @@ function renderPlannerResults(plan) {
     if (saveBtn) {
         saveBtn.disabled = false;
         saveBtn.innerHTML = `<span>💾</span> Save Basket to Portfolio`;
-        saveBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 bg-zinc-900 hover:bg-[#181820] text-zinc-200 border border-zinc-700 font-bold rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 touch-manipulation";
+        saveBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold rounded-xl text-xs transition-all shadow-xs flex items-center justify-center gap-1.5 touch-manipulation";
     }
 }
 

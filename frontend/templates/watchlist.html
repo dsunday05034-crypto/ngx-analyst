@@ -9,50 +9,50 @@
 <div class="space-y-6">
 
     <!-- Quick Add to Watchlist Bento Card -->
-    <div class="bg-[#121217] rounded-2xl p-5 border border-zinc-800 shadow-sm bento-card">
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs bento-card">
         <div class="flex items-center justify-between mb-3">
-            <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Add Stock to Watchlist</h3>
-            <span class="text-[11px] text-[#ccff00] font-semibold">Instant price alerts on entry & dip</span>
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Add Stock to Watchlist</h3>
+            <span class="text-[11px] text-slate-600 font-semibold">Instant price alerts on entry & dip</span>
         </div>
         <form id="add-watchlist-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="relative">
                 <input type="text" id="watch-ticker" required autocomplete="off" placeholder="Search ticker: MTN, Dangote..." 
-                    class="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-white text-xs sm:text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00] transition-all font-mono">
-                <div id="watch-ticker-suggestions" class="absolute z-30 w-full mt-1 bg-[#09090b] border border-zinc-800 rounded-xl shadow-2xl overflow-hidden hidden max-h-56 overflow-y-auto divide-y divide-zinc-800">
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs sm:text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition-all font-mono">
+                <div id="watch-ticker-suggestions" class="absolute z-30 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden hidden max-h-56 overflow-y-auto divide-y divide-slate-100">
                     <!-- Suggestions inject here -->
                 </div>
             </div>
             <div>
                 <input type="number" id="watch-target-high" step="any" placeholder="Target Alert Above ₦" 
-                    class="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-white text-xs sm:text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00] transition-all font-mono">
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs sm:text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition-all font-mono">
             </div>
             <div>
                 <input type="number" id="watch-target-low" step="any" placeholder="Dip Alert Below ₦" 
-                    class="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-white text-xs sm:text-sm placeholder-zinc-500 focus:outline-none focus:border-[#ccff00] focus:ring-1 focus:ring-[#ccff00] transition-all font-mono">
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs sm:text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition-all font-mono">
             </div>
             <div>
-                <button type="submit" class="w-full py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black rounded-xl text-xs sm:text-sm transition-all shadow-md shadow-[#ccff00]/20">
+                <button type="submit" class="w-full py-2.5 bg-[#1E293B] hover:bg-slate-900 text-white font-black rounded-xl text-xs sm:text-sm transition-all shadow-xs">
                     + Track Stock
                 </button>
             </div>
         </form>
 
         <!-- Smart Alert Advisor -->
-        <div id="watch-advisor-container" class="mt-4 pt-4 border-t border-zinc-800 hidden">
+        <div id="watch-advisor-container" class="mt-4 pt-4 border-t border-slate-200 hidden">
             <!-- Injected via JavaScript when ticker is entered -->
         </div>
     </div>
 
     <!-- Watchlist Table Card -->
-    <div class="bg-[#121217] rounded-2xl border border-zinc-800 shadow-sm overflow-hidden bento-card">
-        <div class="p-4 sm:p-5 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h2 class="text-base font-black text-white">Tracked Stocks (<span id="watchlist-count" class="font-mono text-[#ccff00]">0</span>)</h2>
-            <span class="text-xs text-zinc-400">Live prices updated from NGX <span class="sm:hidden text-[10px] text-zinc-500">• swipe ↔</span></span>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden bento-card">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 class="text-base font-black text-slate-900">Tracked Stocks (<span id="watchlist-count" class="font-mono text-slate-700">0</span>)</h2>
+            <span class="text-xs text-slate-400">Live prices updated from NGX <span class="sm:hidden text-[10px] text-slate-400">• swipe ↔</span></span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-zinc-200 min-w-[560px]">
-                <thead class="text-xs uppercase bg-[#09090b] text-zinc-400 border-b border-zinc-800 font-bold">
+            <table class="w-full text-left text-sm text-slate-700 min-w-[560px]">
+                <thead class="text-xs uppercase bg-slate-50 text-slate-500 border-b border-slate-200 font-bold">
                     <tr>
                         <th class="py-3.5 px-6">Stock</th>
                         <th class="py-3.5 px-4 text-right">Current Price</th>
@@ -63,9 +63,9 @@
                         <th class="py-3.5 px-4 text-center">Actions</th>
                     </tr>
                 </thead>
-                <tbody id="watchlist-table-body" class="divide-y divide-zinc-800/80 text-xs">
+                <tbody id="watchlist-table-body" class="divide-y divide-slate-100 text-xs">
                     <tr>
-                        <td colspan="7" class="py-8 text-center text-zinc-500">Loading watchlist...</td>
+                        <td colspan="7" class="py-8 text-center text-slate-400">Loading watchlist...</td>
                     </tr>
                 </tbody>
             </table>
