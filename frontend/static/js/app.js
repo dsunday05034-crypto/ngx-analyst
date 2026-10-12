@@ -1669,12 +1669,6 @@ async function loadComparison(tickersStr) {
             `;
         }
     }
-                        ← Back to Matchup Showdowns
-                    </button>
-                </div>
-            `;
-        }
-    }
 }
 
 // ==========================================
