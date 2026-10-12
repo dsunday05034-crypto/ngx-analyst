@@ -2230,9 +2230,9 @@ async function fetchTargetsAdvisor(ticker) {
 
     container.classList.remove("hidden");
     container.innerHTML = `
-        <div class="flex items-center gap-2.5 py-3 px-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-slate-500">
-            <div class="animate-spin rounded-full h-4 w-4 border-2 border-emerald-600 border-t-transparent"></div>
-            <span>Calculating real NGX support & resistance targets for <strong class="text-slate-800 font-mono">${ticker}</strong>...</span>
+        <div class="flex items-center gap-2.5 py-3 px-4 bg-[#09090b] rounded-xl border border-zinc-800 text-xs text-zinc-400">
+            <div class="animate-spin rounded-full h-4 w-4 border-2 border-[#ccff00] border-t-transparent"></div>
+            <span>Calculating real NGX support & resistance targets for <strong class="text-white font-mono">${ticker}</strong>...</span>
         </div>
     `;
 
@@ -2240,7 +2240,7 @@ async function fetchTargetsAdvisor(ticker) {
         const res = await fetch(`/api/stocks/targets-advisor/${encodeURIComponent(ticker)}`);
         if (!res.ok) {
             container.innerHTML = `
-                <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800">
+                <div class="p-3 bg-amber-950/40 rounded-xl border border-amber-800/80 text-xs text-amber-300">
                     Could not calculate price targets for ${ticker}. Please verify ticker symbol.
                 </div>
             `;
@@ -2250,53 +2250,53 @@ async function fetchTargetsAdvisor(ticker) {
         const data = await res.json();
         
         container.innerHTML = `
-            <div class="bg-gradient-to-r from-emerald-50/60 to-slate-50 border border-emerald-200/80 rounded-2xl p-4 space-y-3 shadow-2xs">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-emerald-100/80">
+            <div class="bg-[#09090b] border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-zinc-800">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-xs font-bold shadow-xs">💡</span>
+                        <span class="w-7 h-7 rounded-xl bg-zinc-900 border border-zinc-800 text-[#ccff00] flex items-center justify-center text-xs font-bold">💡</span>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h4 class="text-xs font-bold text-slate-900">Smart Alert Advisor</h4>
-                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-emerald-100/80 text-emerald-800 rounded-full border border-emerald-200/60">Real NGX Findings</span>
+                                <h4 class="text-xs font-bold text-white">Smart Alert Advisor</h4>
+                                <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-zinc-900 text-[#ccff00] rounded-full border border-zinc-800">Real NGX Findings</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">
-                                Current Price: <strong class="font-mono text-slate-900 font-bold">₦${Number(data.current_price).toFixed(2)}</strong> 
+                            <p class="text-[11px] text-zinc-400 mt-0.5">
+                                Current Price: <strong class="font-mono text-white font-bold">₦${Number(data.current_price).toFixed(2)}</strong> 
                                 (${data.change >= 0 ? '+' : ''}${Number(data.change).toFixed(2)}%) • Support/Resistance based on real volatility bands
                             </p>
                         </div>
                     </div>
-                    <button type="button" id="apply-both-advisor-btn" class="self-start sm:self-auto text-xs font-bold text-white bg-[#0c1611] hover:bg-[#16241c] px-3.5 py-1.5 rounded-xl transition-all shadow-2xs flex items-center gap-1.5">
+                    <button type="button" id="apply-both-advisor-btn" class="self-start sm:self-auto text-xs font-black text-black bg-[#ccff00] hover:bg-[#d4ff1a] px-3.5 py-1.5 rounded-xl transition-all shadow-md shadow-[#ccff00]/20 flex items-center gap-1.5">
                         <span>⚡ Apply Both</span>
                     </button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <!-- Target Alert (Resistance / Fair Value) -->
-                    <button type="button" id="apply-target-advisor-btn" class="p-3 text-left rounded-xl bg-white border border-emerald-200 hover:border-emerald-500 hover:shadow-xs transition-all group flex items-start justify-between">
+                    <button type="button" id="apply-target-advisor-btn" class="p-3 text-left rounded-xl bg-[#121217] border border-zinc-800 hover:border-emerald-500/80 transition-all group flex items-start justify-between">
                         <div>
-                            <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">🎯 Suggested Target Above</span>
-                            <div class="text-base font-extrabold font-mono text-slate-900 group-hover:text-emerald-700 mt-0.5">
+                            <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">🎯 Suggested Target Above</span>
+                            <div class="text-base font-extrabold font-mono text-white group-hover:text-emerald-400 mt-0.5">
                                 ₦${Number(data.target_alert.price).toFixed(2)} 
-                                <span class="text-xs font-semibold text-emerald-600">(+${Number(data.target_alert.percent).toFixed(1)}%)</span>
+                                <span class="text-xs font-semibold text-emerald-400">(+${Number(data.target_alert.percent).toFixed(1)}%)</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1 leading-snug">${data.target_alert.reason}</p>
+                            <p class="text-[11px] text-zinc-400 mt-1 leading-snug">${data.target_alert.reason}</p>
                         </div>
-                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 group-hover:bg-emerald-600 group-hover:text-white transition-colors ml-2 flex-shrink-0">
+                        <span class="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-500/40 group-hover:bg-emerald-500 group-hover:text-black transition-colors ml-2 flex-shrink-0">
                             Apply
                         </span>
                     </button>
 
                     <!-- Dip Alert (Support / Pullback Entry) -->
-                    <button type="button" id="apply-dip-advisor-btn" class="p-3 text-left rounded-xl bg-white border border-rose-200 hover:border-rose-500 hover:shadow-xs transition-all group flex items-start justify-between">
+                    <button type="button" id="apply-dip-advisor-btn" class="p-3 text-left rounded-xl bg-[#121217] border border-zinc-800 hover:border-rose-500/80 transition-all group flex items-start justify-between">
                         <div>
-                            <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider block">📉 Suggested Dip Below</span>
-                            <div class="text-base font-extrabold font-mono text-slate-900 group-hover:text-rose-700 mt-0.5">
+                            <span class="text-[10px] font-bold text-rose-400 uppercase tracking-wider block">📉 Suggested Dip Below</span>
+                            <div class="text-base font-extrabold font-mono text-white group-hover:text-rose-400 mt-0.5">
                                 ₦${Number(data.dip_alert.price).toFixed(2)} 
-                                <span class="text-xs font-semibold text-rose-600">(${Number(data.dip_alert.percent).toFixed(1)}%)</span>
+                                <span class="text-xs font-semibold text-rose-400">(${Number(data.dip_alert.percent).toFixed(1)}%)</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1 leading-snug">${data.dip_alert.reason}</p>
+                            <p class="text-[11px] text-zinc-400 mt-1 leading-snug">${data.dip_alert.reason}</p>
                         </div>
-                        <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 group-hover:bg-rose-600 group-hover:text-white transition-colors ml-2 flex-shrink-0">
+                        <span class="text-[11px] font-bold text-rose-400 bg-rose-950/80 px-2.5 py-1 rounded-lg border border-rose-500/40 group-hover:bg-rose-500 group-hover:text-white transition-colors ml-2 flex-shrink-0">
                             Apply
                         </span>
                     </button>
@@ -2370,16 +2370,16 @@ async function loadWatchlist() {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="7" class="py-12 px-4 text-center">
-                        <div class="max-w-md mx-auto py-8 px-6 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-sm text-center">
-                            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-3 text-xl">
+                        <div class="max-w-md mx-auto py-8 px-6 rounded-2xl bg-[#09090b] border border-zinc-800 shadow-sm text-center">
+                            <div class="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-800 text-[#ccff00] flex items-center justify-center mx-auto mb-3 text-xl">
                                 ⭐
                             </div>
-                            <h3 class="text-base font-bold text-slate-800 mb-1.5">Sign In to Save Your Watchlist</h3>
-                            <p class="text-xs text-slate-600 mb-5 leading-relaxed">
+                            <h3 class="text-base font-bold text-white mb-1.5">Sign In to Save Your Watchlist</h3>
+                            <p class="text-xs text-zinc-400 mb-5 leading-relaxed">
                                 Set custom target high and dip buy alerts on your favorite NGX stocks. Your watchlist is securely saved to your personal account so you never miss an entry.
                             </p>
                             <button type="button" onclick="window.openAuthModal('Sign in or create a free account to save your watchlist.')" 
-                                class="px-5 py-2.5 bg-[#0c1611] hover:bg-[#16241c] text-white font-bold text-xs rounded-xl shadow-sm transition-all inline-flex items-center gap-2">
+                                class="px-5 py-2.5 bg-[#ccff00] hover:bg-[#d4ff1a] text-black font-black text-xs rounded-xl shadow-md shadow-[#ccff00]/20 transition-all inline-flex items-center gap-2">
                                 <span>🔑</span> Sign In / Create Free Account
                             </button>
                         </div>
@@ -2394,10 +2394,10 @@ async function loadWatchlist() {
             if (scrollWrapper) scrollWrapper.scrollLeft = 0;
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="py-12 px-4 text-center text-slate-400">
+                    <td colspan="7" class="py-12 px-4 text-center text-zinc-500">
                         <div class="max-w-md mx-auto">
-                            <p class="text-base font-bold text-slate-700 mb-1">Your watchlist is empty</p>
-                            <p class="text-xs text-slate-500">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
+                            <p class="text-base font-bold text-white mb-1">Your watchlist is empty</p>
+                            <p class="text-xs text-zinc-400">Track stocks and set target alerts using the form above or by clicking "Add to Watchlist" on any stock page.</p>
                         </div>
                     </td>
                 </tr>
@@ -2406,43 +2406,43 @@ async function loadWatchlist() {
         }
 
         tbody.innerHTML = list.map(item => {
-            let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tracking</span>`;
+            let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-900 text-zinc-300 border border-zinc-800">Tracking</span>`;
             if (item.alert_status === "ALERT_HIGH") {
-                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-300 animate-pulse">🎯 Target Hit!</span>`;
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-950/80 text-emerald-400 border border-emerald-500/50 animate-pulse">🎯 Target Hit!</span>`;
             } else if (item.alert_status === "ALERT_LOW") {
-                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-teal-700 border border-teal-300 animate-pulse">📉 Dip Reached!</span>`;
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-sky-950/80 text-sky-400 border border-sky-500/50 animate-pulse">📉 Dip Reached!</span>`;
             }
 
             return `
-                <tr class="hover:bg-slate-50/80 transition-colors">
+                <tr class="hover:bg-[#181820] transition-colors">
                     <td class="py-3.5 px-6">
-                        <a href="/stock/${item.ticker}" class="font-extrabold text-slate-900 hover:text-emerald-700 text-sm block">
+                        <a href="/stock/${item.ticker}" class="font-extrabold text-white hover:text-[#ccff00] text-sm block">
                             ${item.ticker}
                         </a>
-                        <span class="text-xs text-slate-500 font-medium truncate max-w-[200px] block">${item.name}</span>
+                        <span class="text-xs text-zinc-400 font-medium truncate max-w-[200px] block">${item.name}</span>
                     </td>
-                    <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm">
+                    <td class="py-3.5 px-4 text-right font-mono font-bold text-white text-sm">
                         ₦${Number(item.price).toFixed(2)}
                     </td>
                     <td class="py-3.5 px-4 text-right">
-                        <span class="text-xs font-bold ${item.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                        <span class="text-xs font-bold ${item.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
                             ${item.change >= 0 ? '+' : ''}${Number(item.change).toFixed(2)}%
                         </span>
                     </td>
-                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-slate-700">
+                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-zinc-300">
                         ${item.target_price_high ? `₦${Number(item.target_price_high).toFixed(2)}` : '—'}
                     </td>
-                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-slate-700">
+                    <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-zinc-300">
                         ${item.target_price_low ? `₦${Number(item.target_price_low).toFixed(2)}` : '—'}
                     </td>
                     <td class="py-3.5 px-4 text-center">
                         ${statusBadge}
                     </td>
                     <td class="py-3.5 px-4 text-center space-x-2">
-                        <a href="/stock/${item.ticker}" class="text-xs text-emerald-700 hover:text-emerald-800 font-bold">
+                        <a href="/stock/${item.ticker}" class="text-xs text-[#ccff00] hover:underline font-bold">
                             Analyze →
                         </a>
-                        <button class="delete-watchlist-btn text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition-colors border border-rose-200/80" data-ticker="${item.ticker}">
+                        <button class="delete-watchlist-btn text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/50 px-2 py-1 rounded transition-colors border border-rose-900/60" data-ticker="${item.ticker}">
                             ✕ Remove
                         </button>
                     </td>
@@ -2491,19 +2491,19 @@ function setupTickerAutocomplete(inputId, dropdownId, onSelect) {
                 if (!res.ok) return;
                 const items = await res.json();
                 if (!items || !items.length) {
-                    dropdown.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">No NGX stock matching "${query}"</div>`;
+                    dropdown.innerHTML = `<div class="p-3 text-xs text-zinc-500 text-center">No NGX stock matching "${query}"</div>`;
                     dropdown.classList.remove("hidden");
                     return;
                 }
 
                 dropdown.innerHTML = items.map(item => `
-                    <div class="p-3 hover:bg-slate-50 cursor-pointer flex justify-between items-center transition-colors select-none item-suggestion border-b border-slate-100 last:border-0" 
+                    <div class="p-3 hover:bg-[#181820] cursor-pointer flex justify-between items-center transition-colors select-none item-suggestion border-b border-zinc-800/80 last:border-0" 
                          data-ticker="${item.ticker}" data-name="${item.name || ''}" data-price="${item.price || ''}">
                         <div>
-                            <span class="font-bold text-slate-900 text-sm block">${item.ticker}</span>
-                            <span class="text-xs text-slate-500 block truncate max-w-[220px] font-medium">${item.name || ''}</span>
+                            <span class="font-bold text-white text-sm block">${item.ticker}</span>
+                            <span class="text-xs text-zinc-400 block truncate max-w-[220px] font-medium">${item.name || ''}</span>
                         </div>
-                        ${item.price ? `<span class="font-mono text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">₦${Number(item.price).toFixed(2)}</span>` : ''}
+                        ${item.price ? `<span class="font-mono text-xs font-semibold text-[#ccff00] bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800">₦${Number(item.price).toFixed(2)}</span>` : ''}
                     </div>
                 `).join("");
 
