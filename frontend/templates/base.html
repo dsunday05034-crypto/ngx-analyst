@@ -17,12 +17,12 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="NGX Analyst | AI Nigerian Stock Terminal">
     <meta name="twitter:description" content="Analyze Nigerian stocks with real-time AI valuation, portfolio tracking, and dividend analysis.">
-    <meta name="twitter:image" content="https://analyst.danielsunday.name.ng/static/logo.png?v=20261012_v2">
+    <meta name="twitter:image" content="https://analyst.danielsunday.name.ng/static/logo.png?v=20261012_v3">
 
-    <link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png?v=20261012_v2">
-    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon.png?v=20261012_v2">
-    <link rel="shortcut icon" href="/static/favicon.ico?v=20261012_v2">
-    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261012_v2">
+    <link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png?v=20261012_v3">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon.png?v=20261012_v3">
+    <link rel="shortcut icon" href="/static/favicon.ico?v=20261012_v3">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261012_v3">
     
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,7 +92,7 @@
                 <!-- Brand Logo & Name -->
                 <div class="flex items-center justify-between">
                     <a href="/" class="flex items-center gap-3 group">
-                        <img src="/static/logo.png?v=20261012_v2" alt="NGX Analyst" class="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 shadow-xs group-hover:scale-105 transition-transform bg-white">
+                        <img src="/static/logo.png?v=20261012_v3" alt="NGX Analyst" class="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 shadow-xs group-hover:scale-105 transition-transform bg-white">
                         <div>
                             <span class="font-extrabold text-base text-slate-900 tracking-tight block leading-tight">NGX Analyst</span>
                             <span class="text-[10px] text-slate-500 font-mono font-bold uppercase tracking-wider block">Quant Capital Engine</span>
@@ -202,31 +202,30 @@
         <div class="flex-1 bg-[#F4F6F9] flex flex-col min-w-0">
             
             <!-- TOP APP HEADER (Smart Auto-Reveal Header) -->
-            <header id="top-app-header" class="px-4 sm:px-8 py-3.5 sm:py-4 bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 flex items-center justify-between gap-3 transition-transform duration-300 ease-in-out shadow-2xs">
-                <div class="flex items-center gap-2.5 min-w-0">
+            <header id="top-app-header" class="px-3 sm:px-8 py-2.5 sm:py-4 bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 flex items-center justify-between gap-2.5 transition-transform duration-300 ease-in-out shadow-2xs">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                     <!-- Mobile Hamburger Button -->
-                    <button id="mobile-menu-btn" type="button" aria-label="Open Navigation Menu" class="lg:hidden p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors shrink-0">
+                    <button id="mobile-menu-btn" type="button" aria-label="Open Navigation Menu" class="lg:hidden p-1.5 -ml-1 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
                     
-                    <!-- Mobile Brand Logo & Name -->
-                    <a href="/" class="lg:hidden flex items-center gap-1.5 shrink-0" title="NGX Analyst Home">
-                        <img src="/static/logo.png?v=20261012_v2" alt="NGX Analyst" class="w-8 h-8 rounded-lg object-cover ring-1 ring-slate-200 bg-white">
-                        <span class="font-extrabold text-xs text-slate-900 tracking-tight whitespace-nowrap">NGX Analyst</span>
+                    <!-- Mobile Brand Logo -->
+                    <a href="/" class="lg:hidden flex items-center shrink-0" title="NGX Analyst Home">
+                        <img src="/static/logo.png?v=20261012_v3" alt="NGX Analyst" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover ring-1 ring-slate-200 bg-white">
                     </a>
 
-                    <!-- Dynamic Page Title (Prominently displayed on Desktop & Tablet) -->
-                    <div class="min-w-0 hidden sm:flex items-center">
-                        <h1 class="text-sm sm:text-base lg:text-lg font-black text-slate-900 tracking-tight whitespace-nowrap flex items-center gap-2">
+                    <!-- Dynamic Page Title (Always visible on all screens!) -->
+                    <div class="min-w-0 flex items-center">
+                        <h1 class="text-sm sm:text-base lg:text-lg font-black text-slate-900 tracking-tight truncate flex items-center gap-2">
                             {% block page_title %}Dashboard{% endblock %}
                         </h1>
                     </div>
                 </div>
 
                 <!-- Right Header Actions (Responsive buttons) -->
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <!-- Live NGX Market Status Indicator (Desktop & Tablet) -->
                     <div id="ngx-market-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 hover:border-slate-300 shadow-2xs select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT (Click for info)">
                         <span id="market-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -234,18 +233,20 @@
                     </div>
 
                     <!-- Mobile Market Status Badge -->
-                    <div id="ngx-market-status-pill-mobile" class="inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT">
+                    <div id="ngx-market-status-pill-mobile" class="inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-all cursor-help bg-slate-100 text-slate-600 border-slate-200 select-none" title="NGX Trading Session: Mon–Fri, 10:00 AM – 2:30 PM WAT">
                         <span id="market-status-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                         <span id="market-status-text-mobile" class="tracking-tight">Closed</span>
                     </div>
 
-                    <button type="button" class="open-guide-trigger inline-flex items-center justify-center w-8 h-8 md:w-auto md:h-auto px-0 md:px-3.5 py-0 md:py-1.5 rounded-full bg-slate-100 border border-slate-200 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold transition-all shadow-2xs" title="60-Sec Beginner's Guide">
+                    <!-- 60-Sec Beginner's Guide (Desktop / Tablet) -->
+                    <button type="button" class="open-guide-trigger hidden sm:inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold transition-all shadow-2xs" title="60-Sec Beginner's Guide">
                         <span class="text-sm">💡</span>
-                        <span class="hidden md:inline ml-1.5">60-Sec Guide</span>
+                        <span class="ml-1.5">60-Sec Guide</span>
                     </button>
 
+                    <!-- Trade on Bamboo -->
                     <a href="https://app.investbamboo.com" target="_blank" rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#1E293B] hover:bg-slate-900 text-white text-xs font-black transition-all shadow-xs">
+                        class="inline-flex items-center gap-1 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#1E293B] hover:bg-slate-900 text-white text-xs font-black transition-all shadow-xs">
                         <span>🌿</span>
                         <span class="hidden md:inline">Trade on Bamboo ↗</span>
                         <span class="inline md:hidden text-[11px]">Bamboo ↗</span>
@@ -292,7 +293,7 @@
             <button id="close-mobile-drawer-btn" aria-label="Close Menu" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 text-2xl font-bold p-1">&times;</button>
             <div class="space-y-6">
                 <div class="flex items-center gap-3 pt-1">
-                    <img src="/static/logo.png?v=20261012_v2" alt="NGX Analyst" class="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200 bg-white">
+                    <img src="/static/logo.png?v=20261012_v3" alt="NGX Analyst" class="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200 bg-white">
                     <div>
                         <span class="font-extrabold text-slate-900 text-base block leading-tight">NGX Analyst</span>
                         <span class="text-[10px] text-slate-500 font-mono font-bold uppercase tracking-wider block">Quant Capital Engine</span>
@@ -317,6 +318,9 @@
                     <a href="/watchlist" data-nav-path="/watchlist" class="mobile-nav-item mobile-drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all">
                         <span>⭐</span> <span>Watchlist & Radar</span>
                     </a>
+                    <button type="button" class="open-guide-trigger mobile-drawer-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all text-left" title="60-Sec Beginner's Guide">
+                        <span>💡</span> <span>60-Sec Beginner's Guide</span>
+                    </button>
                     <button type="button" class="open-feedback-trigger mobile-drawer-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all text-left">
                         <span>💬</span> <span>Support & Feedback</span>
                     </button>
@@ -1195,7 +1199,7 @@
                     const remText = remHours > 0 ? `${remHours}h ${remMins}m` : `${remMins}m`;
 
                     desktopLabel = `NGX Live • Closes in ${remText}`;
-                    mobileLabel = `Live (${remText})`;
+                    mobileLabel = `Live • ${remHours > 0 ? remHours + 'h' : remMins + 'm'}`;
                     titleDesc = "NGX is currently trading live! Continuous session closes at 2:30 PM WAT.";
                 } else if (isWeekday && totalMinutes >= 570 && totalMinutes < 600) {
                     state = "pre_open";
@@ -1207,13 +1211,13 @@
                     state = "closed";
                     if ((day === 5 && totalMinutes >= 870) || day === 6 || day === 0) {
                         desktopLabel = "NGX Closed • Opens Mon 10:00 AM";
-                        mobileLabel = "Closed (Mon 10am)";
+                        mobileLabel = "Closed";
                     } else if (isWeekday && totalMinutes < 570) {
                         desktopLabel = "NGX Closed • Opens 10:00 AM";
-                        mobileLabel = "Closed (10am)";
+                        mobileLabel = "Closed";
                     } else {
                         desktopLabel = "NGX Closed • Opens Tomorrow 10:00 AM";
-                        mobileLabel = "Closed (10am)";
+                        mobileLabel = "Closed";
                     }
                     titleDesc = "NGX trading floor is closed. Market quotes reflect the official previous close price.";
                 }
