@@ -596,26 +596,20 @@
             </div>
 
             <!-- Danger Zone / Delete Account -->
-            <div class="border border-rose-900/60 bg-rose-950/20 rounded-xl p-4 space-y-3">
-                <div class="flex items-start gap-2.5">
-                    <span class="text-rose-400 text-lg shrink-0">⚠️</span>
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
                     <div>
-                        <h4 class="text-sm font-bold text-rose-300">Delete Account</h4>
-                        <p class="text-[11px] text-zinc-300 mt-1 leading-relaxed">
-                            Deleting your account starts a <strong class="text-white">30-day grace period</strong>. Your portfolio and watchlists will be safely held for 30 days. You can cancel deletion anytime by simply logging back in.
-                        </p>
+                        <h4 class="text-xs font-bold text-zinc-300">Delete Account</h4>
+                        <p class="text-[11px] text-zinc-500">Includes a 30-day grace period before data purge</p>
                     </div>
-                </div>
-
-                <div class="pt-2">
-                    <button type="button" id="schedule-account-delete-btn" class="w-full py-2.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-md shadow-rose-950/40">
+                    <button type="button" id="schedule-account-delete-btn" class="px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-rose-950/40 border border-zinc-800 hover:border-rose-900/60 text-zinc-400 hover:text-rose-400 font-semibold text-xs transition-all flex items-center gap-1.5">
                         <span id="delete-btn-spinner" class="hidden animate-spin">🔄</span>
-                        <span>Request Account Deletion (30-Day Grace Period)</span>
+                        <span>Delete Account</span>
                     </button>
-                    <p class="text-[10px] text-zinc-400 text-center mt-2">
-                        After 30 days without restoration, all data is permanently purged.
-                    </p>
                 </div>
+                <p class="text-[10px] text-zinc-500 leading-relaxed border-t border-zinc-800/60 pt-2">
+                    Your portfolio and watchlists are retained for 30 days. You can cancel deletion anytime simply by signing back in.
+                </p>
             </div>
         </div>
     </div>
