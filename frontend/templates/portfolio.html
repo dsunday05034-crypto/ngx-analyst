@@ -30,37 +30,37 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between bento-card">
             <div>
-                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Total Current Value</p>
+                <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Total Current Value</p>
                 <div class="text-2xl font-black text-slate-900 font-mono" id="port-total-val">₦0.00</div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 border-t border-slate-100 pt-1.5">What your portfolio is worth today</p>
+            <p class="text-[11px] text-slate-500 mt-2 border-t border-slate-200 pt-1.5">What your portfolio is worth today</p>
         </div>
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between bento-card">
             <div>
-                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Total Invested (Cost)</p>
-                <div class="text-2xl font-bold text-slate-700 font-mono" id="port-cost-val">₦0.00</div>
+                <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Total Invested (Cost)</p>
+                <div class="text-2xl font-black text-slate-800 font-mono" id="port-cost-val">₦0.00</div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 border-t border-slate-100 pt-1.5">Total money spent buying shares</p>
+            <p class="text-[11px] text-slate-500 mt-2 border-t border-slate-200 pt-1.5">Total money spent buying shares</p>
         </div>
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between bento-card">
             <div>
-                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Total Profit / Loss</p>
+                <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Total Profit / Loss</p>
                 <div class="flex items-baseline gap-2">
                     <span class="text-2xl font-black font-mono text-slate-900" id="port-pnl-val">₦0.00</span>
                     <span class="text-xs font-bold px-2 py-0.5 rounded" id="port-pnl-pct">0.00%</span>
                 </div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 border-t border-slate-100 pt-1.5">Your gain or loss if sold today</p>
+            <p class="text-[11px] text-slate-500 mt-2 border-t border-slate-200 pt-1.5">Your gain or loss if sold today</p>
         </div>
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between bento-card">
             <div>
-                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Companies Owned</p>
+                <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Companies Owned</p>
                 <div class="text-2xl font-black text-slate-900 font-mono" id="port-holdings-count">0</div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 border-t border-slate-100 pt-1.5">Number of active stock positions</p>
+            <p class="text-[11px] text-slate-500 mt-2 border-t border-slate-200 pt-1.5">Number of active stock positions</p>
         </div>
     </div>
 
@@ -71,14 +71,14 @@
                 <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
                     <span class="text-slate-700">✨</span> AI Portfolio Health & Strategy
                 </h2>
-                <p class="text-xs text-slate-500 mt-1">Clear, plain-English breakdown of your safety score, dividend potential, and easy next steps</p>
+                <p class="text-xs text-slate-600 mt-1">Clear, plain-English breakdown of your safety score, dividend potential, and easy next steps</p>
             </div>
             <button id="run-ai-brief-btn" class="bg-[#1E293B] hover:bg-slate-900 text-white font-black text-xs py-2 px-4 rounded-xl transition-colors flex items-center gap-2 self-start sm:self-auto shadow-xs">
                 <span>⚡</span> Run AI Diagnosis
             </button>
         </div>
         <div class="p-6" id="ai-brief-container">
-            <p class="text-slate-500 text-sm">Click "Run AI Diagnosis" to see whether your money is safely spread across Nigerian sectors, how to protect your cash, and when to take profits.</p>
+            <p class="text-slate-600 text-sm">Click "Run AI Diagnosis" to see whether your money is safely spread across Nigerian sectors, how to protect your cash, and when to take profits.</p>
         </div>
     </div>
 
@@ -87,13 +87,13 @@
         <div class="p-5 border-b border-slate-200 flex items-center justify-between">
             <div>
                 <h2 class="text-base font-black text-slate-900">Your Stock Holdings</h2>
-                <span class="text-xs text-slate-400">Values update with live NGX prices <span class="sm:hidden text-[10px] text-slate-400">• swipe ↔</span></span>
+                <span class="text-xs text-slate-500 font-medium">Values update with live NGX prices <span class="sm:hidden text-[10px] text-slate-400">• swipe ↔</span></span>
             </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-slate-700 min-w-[560px]">
-                <thead class="text-xs uppercase bg-slate-50 text-slate-500 border-b border-slate-200 font-bold">
+            <table class="w-full text-left text-sm text-slate-800 min-w-[560px]">
+                <thead class="text-xs uppercase bg-slate-100/80 text-slate-700 border-b border-slate-300 font-bold tracking-wider">
                     <tr>
                         <th class="py-3.5 px-6">Holding</th>
                         <th class="py-3.5 px-4 text-right">Shares</th>
@@ -104,9 +104,9 @@
                         <th class="py-3.5 px-4 text-center">Action</th>
                     </tr>
                 </thead>
-                <tbody id="portfolio-table-body" class="divide-y divide-slate-100 text-xs">
+                <tbody id="portfolio-table-body" class="divide-y divide-slate-200 text-xs">
                     <tr>
-                        <td colspan="7" class="py-8 text-center text-slate-400">Loading holdings...</td>
+                        <td colspan="7" class="py-8 text-center text-slate-500">Loading holdings...</td>
                     </tr>
                 </tbody>
             </table>

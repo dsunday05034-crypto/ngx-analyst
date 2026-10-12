@@ -160,19 +160,19 @@
                 <!-- 1. SUMMARY METRIC RIBBON (4 Mini Bento Cards) -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Total Invested</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">Total Invested</span>
                         <div class="text-base sm:text-lg font-black font-mono text-slate-900 mt-1" id="res-total-invested">₦0.00</div>
                     </div>
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Cash Reserve</span>
-                        <div class="text-base sm:text-lg font-black font-mono text-slate-700 mt-1" id="res-cash-reserve">₦0.00</div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">Cash Reserve</span>
+                        <div class="text-base sm:text-lg font-black font-mono text-slate-800 mt-1" id="res-cash-reserve">₦0.00</div>
                     </div>
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Portfolio Div Yield</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">Portfolio Div Yield</span>
                         <div class="text-base sm:text-lg font-black font-mono text-[#246348] mt-1" id="res-portfolio-yield">0.0%</div>
                     </div>
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Est. Annual Cash Flow</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">Est. Annual Cash Flow</span>
                         <div class="text-base sm:text-lg font-black font-mono text-slate-900 mt-1" id="res-annual-dividend">₦0.00</div>
                     </div>
                 </div>
@@ -228,17 +228,17 @@
 
                     <div class="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
                         <table class="w-full text-left border-collapse min-w-[500px]">
-                            <thead>
-                                <tr class="border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                    <th class="pb-2.5 pl-1">Action & Ticker</th>
-                                    <th class="pb-2.5 px-2">Price</th>
-                                    <th class="pb-2.5 px-2">Shares to Buy</th>
-                                    <th class="pb-2.5 px-2">Total Outlay</th>
-                                    <th class="pb-2.5 px-2">Strategic Rationale</th>
-                                    <th class="pb-2.5 pr-1 text-right">Est. Dividend</th>
+                            <thead class="bg-slate-100/80 border-b border-slate-300 text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                                <tr>
+                                    <th class="py-2.5 px-3">Action & Ticker</th>
+                                    <th class="py-2.5 px-3">Price</th>
+                                    <th class="py-2.5 px-3">Shares to Buy</th>
+                                    <th class="py-2.5 px-3">Total Outlay</th>
+                                    <th class="py-2.5 px-3">Strategic Rationale</th>
+                                    <th class="py-2.5 px-3 text-right">Est. Dividend</th>
                                 </tr>
                             </thead>
-                            <tbody id="planner-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
+                            <tbody id="planner-table-body" class="divide-y divide-slate-200 text-xs text-slate-800">
                                 <!-- Dynamic Rows Injected -->
                             </tbody>
                         </table>
