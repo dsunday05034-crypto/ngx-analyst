@@ -2057,8 +2057,8 @@ async function runPortfolioAIDiagnosis() {
     btn.disabled = true;
     btn.innerHTML = `<span class="animate-spin inline-block">⏳</span> Analyzing...`;
     container.innerHTML = `
-        <div class="flex items-center gap-3 py-6 justify-center text-gray-400 text-sm">
-            <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-purple-500"></div>
+        <div class="flex items-center gap-3 py-6 justify-center text-slate-500 text-sm font-medium">
+            <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-[#1E293B]"></div>
             <span>Evaluating sector concentration and macroeconomic risks with AI Analyst...</span>
         </div>
     `;
@@ -2068,24 +2068,24 @@ async function runPortfolioAIDiagnosis() {
         if (!res.ok) throw new Error("Diagnosis failed");
         const brief = await res.json();
 
-        const riskBadgeColor = brief.risk_profile === "Conservative" ? "bg-emerald-900/60 text-emerald-400 border-emerald-800" :
-                              brief.risk_profile === "Moderate" ? "bg-teal-900/60 text-teal-400 border-teal-800" :
-                              "bg-amber-900/60 text-amber-400 border-amber-800";
+        const riskBadgeColor = brief.risk_profile === "Conservative" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                              brief.risk_profile === "Moderate" ? "bg-[#EBF5F0] text-[#246348] border-[#7BB69E]" :
+                              "bg-amber-50 text-amber-800 border-amber-200";
 
         container.innerHTML = `
             <div class="space-y-6">
                 <!-- Badges Row -->
-                <div class="flex flex-wrap items-center gap-4 pb-4 border-b border-slate-700/60">
+                <div class="flex flex-wrap items-center gap-4 pb-4 border-b border-slate-200">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs text-gray-400 uppercase font-semibold">Risk Classification:</span>
+                        <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Risk Classification:</span>
                         <span class="text-xs font-bold uppercase px-3 py-1 rounded-full border ${riskBadgeColor}">${brief.risk_profile}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="text-xs text-gray-400 uppercase font-semibold">Diversification Rating:</span>
+                        <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Diversification Rating:</span>
                         <div class="flex items-center gap-2">
-                            <span class="text-sm font-bold text-white font-mono">${brief.diversification_score}/100</span>
-                            <div class="w-24 bg-slate-900 rounded-full h-2 overflow-hidden">
-                                <div class="bg-purple-500 h-2 rounded-full" style="width: ${brief.diversification_score}%"></div>
+                            <span class="text-sm font-black text-slate-900 font-mono">${brief.diversification_score}/100</span>
+                            <div class="w-28 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                                <div class="bg-purple-600 h-2.5 rounded-full" style="width: ${brief.diversification_score}%"></div>
                             </div>
                         </div>
                     </div>
@@ -2093,29 +2093,29 @@ async function runPortfolioAIDiagnosis() {
 
                 <!-- Executive Summary -->
                 <div>
-                    <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Executive Summary</h3>
-                    <p class="text-sm text-gray-300 leading-relaxed whitespace-pre-line">${brief.executive_summary}</p>
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">Executive Summary</h3>
+                    <p class="text-sm text-slate-700 font-medium leading-relaxed whitespace-pre-line">${brief.executive_summary}</p>
                 </div>
 
                 <!-- Horizon & Capital Strategy Guidance -->
-                <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700/80">
-                    <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                        <span>⏳</span> How to Manage Your Money: Long-Term vs Short-Term
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 shadow-2xs">
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        <span class="text-emerald-700">⏳</span> How to Manage Your Money: Long-Term vs Short-Term
                     </h3>
-                    <p class="text-xs text-gray-300 leading-relaxed mb-3">
+                    <p class="text-xs text-slate-600 font-medium leading-relaxed mb-3">
                         Simple rules to grow your cash safely on Bamboo:
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <div class="p-3 rounded-lg bg-slate-800/80 border border-emerald-900/50">
-                            <span class="font-extrabold text-emerald-400 block mb-1">🏛️ Long-Term Core Stocks (1–3+ Years)</span>
-                            <p class="text-gray-300 text-[11px] leading-relaxed">
-                                Strong, profitable companies that pay dividends every year (e.g. GTCO, Zenith, MTNN, Dangote). <strong>Rule:</strong> Keep holding and collect your cash dividends. Whenever the market dips, buy in small bits to lower your average price.
+                        <div class="p-4 rounded-xl bg-white border border-emerald-200 shadow-xs">
+                            <span class="font-extrabold text-emerald-800 text-xs block mb-1">🏛️ Long-Term Core Stocks (1–3+ Years)</span>
+                            <p class="text-slate-700 text-xs leading-relaxed">
+                                Strong, profitable companies that pay dividends every year (e.g. GTCO, Zenith, MTNN, Dangote). <strong class="text-slate-900">Rule:</strong> Keep holding and collect your cash dividends. Whenever the market dips, buy in small bits to lower your average price.
                             </p>
                         </div>
-                        <div class="p-3 rounded-lg bg-slate-800/80 border border-purple-900/50">
-                            <span class="font-extrabold text-purple-400 block mb-1">⚡ Fast-Moving Growth Stocks (2–8 Weeks)</span>
-                            <p class="text-gray-300 text-[11px] leading-relaxed">
-                                Higher-risk or breakout stocks. <strong>Rule:</strong> Add price alerts to your Watchlist. When your profit hits 15%–25%, sell a portion to lock in real cash profits before prices drop back down.
+                        <div class="p-4 rounded-xl bg-white border border-purple-200 shadow-xs">
+                            <span class="font-extrabold text-purple-800 text-xs block mb-1">⚡ Fast-Moving Growth Stocks (2–8 Weeks)</span>
+                            <p class="text-slate-700 text-xs leading-relaxed">
+                                Higher-risk or breakout stocks. <strong class="text-slate-900">Rule:</strong> Add price alerts to your Watchlist. When your profit hits 15%–25%, sell a portion to lock in real cash profits before prices drop back down.
                             </p>
                         </div>
                     </div>
@@ -2123,16 +2123,16 @@ async function runPortfolioAIDiagnosis() {
 
                 <!-- Recommendations -->
                 <div>
-                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2.5">Recommended Action Steps</h3>
-                    <ul class="space-y-2 text-sm text-gray-300">
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider mb-2.5">Recommended Action Steps</h3>
+                    <ul class="space-y-2 text-sm text-slate-800">
                         ${(brief.top_recommendations || []).map(r => {
                             const isDanger = String(r).includes('🛑') || String(r).includes('Falling Knife') || String(r).includes('Capital Preservation Alert');
-                            const borderCls = isDanger ? 'bg-rose-950/40 border-rose-850/80 shadow-xs' : 'bg-slate-900/70 border-slate-800/80';
+                            const borderCls = isDanger ? 'bg-rose-50 border-rose-200 text-rose-900 shadow-2xs' : 'bg-slate-50 border-slate-200 text-slate-800 shadow-2xs';
                             const icon = isDanger ? '🛑' : '💡';
                             return `
                             <li class="flex items-start gap-2.5 p-3 rounded-xl border ${borderCls}">
                                 <span class="font-bold shrink-0 text-sm">${icon}</span>
-                                <span class="leading-relaxed text-xs sm:text-[13px] ${isDanger ? 'text-rose-200 font-semibold' : 'text-gray-200'}">${r}</span>
+                                <span class="leading-relaxed text-xs sm:text-[13px] ${isDanger ? 'text-rose-800 font-semibold' : 'text-slate-700 font-medium'}">${r}</span>
                             </li>
                             `;
                         }).join("")}
