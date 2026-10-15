@@ -3,6 +3,9 @@ import numpy as np
 import httpx
 import logging
 import time
+import asyncio
+import os
+import json
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional
 from ..config import settings
@@ -24,6 +27,35 @@ TICKER_ALIASES = {
 # Shared module-level in-memory cache with TTL to eliminate redundant external API hits
 _GLOBAL_COMPANY_CACHE: Dict[str, tuple[Dict[str, Any], float]] = {}
 _GLOBAL_CHART_CACHE: Dict[str, tuple[pd.DataFrame, float]] = {}
+_LAST_KNOWN_PRICES: Dict[str, Dict[str, Any]] = {}
+_LAST_KNOWN_COMPANIES: Dict[str, Dict[str, Any]] = {}
+_IN_FLIGHT_FETCHES: Dict[str, asyncio.Future] = {}
+
+CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "price_cache.json")
+
+def _load_disk_cache():
+    try:
+        if os.path.exists(CACHE_FILE):
+            with open(CACHE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data.get("prices"), dict):
+                    _LAST_KNOWN_PRICES.update(data["prices"])
+                if isinstance(data.get("companies"), dict):
+                    _LAST_KNOWN_COMPANIES.update(data["companies"])
+    except Exception as e:
+        logger.warning(f"Could not load disk price cache: {e}")
+
+def _save_disk_cache():
+    try:
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump({
+                "prices": _LAST_KNOWN_PRICES,
+                "companies": _LAST_KNOWN_COMPANIES
+            }, f, indent=2)
+    except Exception as e:
+        logger.warning(f"Could not save disk price cache: {e}")
+
+_load_disk_cache()
 
 class NGXDataService:
     def __init__(self, api_key: str = "", use_mock_data: bool = False):
@@ -46,6 +78,16 @@ class NGXDataService:
             "UBA": {"name": "United Bank for Africa Plc", "sector": "Financial Services", "price": 32.50, "change": 1.8, "market_cap": 1110000000000, "high_52wk": 38.0, "low_52wk": 19.0},
         }
 
+        # Seed initial known prices from mock baseline if not yet populated
+        for k, v in self.mock_stocks.items():
+            if k not in _LAST_KNOWN_PRICES:
+                _LAST_KNOWN_PRICES[k] = {
+                    "name": v["name"],
+                    "sector": v["sector"],
+                    "price": float(v["price"]),
+                    "change": float(v.get("change", 0.0))
+                }
+
     def _resolve_ticker(self, ticker: str) -> str:
         clean = ticker.strip().upper()
         return TICKER_ALIASES.get(clean, clean)
@@ -56,13 +98,46 @@ class NGXDataService:
             
         resolved = self._resolve_ticker(ticker)
         now = time.time()
+        
+        # 1. Fresh cache hit (< 180 seconds TTL)
         if resolved in _GLOBAL_COMPANY_CACHE:
             cached_data, cached_time = _GLOBAL_COMPANY_CACHE[resolved]
-            if now - cached_time < 60:
+            if now - cached_time < 180:
                 return cached_data
 
+        # 2. De-duplicate concurrent in-flight requests for the exact same ticker
+        if resolved in _IN_FLIGHT_FETCHES:
+            try:
+                res = await _IN_FLIGHT_FETCHES[resolved]
+                if res:
+                    return res
+            except Exception:
+                pass
+
+        # 3. Create a future so concurrent calls share the exact same network request
+        loop = asyncio.get_running_loop()
+        fut = loop.create_future()
+        _IN_FLIGHT_FETCHES[resolved] = fut
+
         try:
-            timeout_cfg = httpx.Timeout(4.0, connect=2.0)
+            matched = await self._do_network_fetch_company(resolved, ticker)
+            if not fut.done():
+                fut.set_result(matched)
+            return matched
+        except Exception as e:
+            if not fut.done():
+                fut.set_result(None)
+            logger.warning(f"Error fetching {ticker} from NGN Market API: {e}")
+            if resolved in _LAST_KNOWN_COMPANIES:
+                return _LAST_KNOWN_COMPANIES[resolved]
+            return None
+        finally:
+            _IN_FLIGHT_FETCHES.pop(resolved, None)
+
+    async def _do_network_fetch_company(self, resolved: str, ticker: str) -> Optional[Dict[str, Any]]:
+        now = time.time()
+        try:
+            timeout_cfg = httpx.Timeout(8.0, connect=5.0)
             async with httpx.AsyncClient(timeout=timeout_cfg) as client:
                 response = await client.get(
                     f"{self.base_url}/companies",
@@ -85,9 +160,26 @@ class NGXDataService:
 
                         if matched:
                             _GLOBAL_COMPANY_CACHE[resolved] = (matched, now)
+                            _LAST_KNOWN_COMPANIES[resolved] = matched
+                            if matched.get("price") is not None:
+                                p_val = float(matched.get("price", 0.0))
+                                chg_val = float(matched.get("price_change_percent", matched.get("change", 0.0)))
+                                _LAST_KNOWN_PRICES[resolved] = {
+                                    "name": matched.get("name"),
+                                    "sector": matched.get("sector"),
+                                    "price": p_val,
+                                    "change": chg_val
+                                }
+                            _save_disk_cache()
                             return matched
         except Exception as e:
             logger.warning(f"Failed to fetch {ticker} from NGN Market API: {e}")
+
+        # Fallback to last known company data if network stuttered or timed out
+        if resolved in _LAST_KNOWN_COMPANIES:
+            logger.info(f"Using last known company data for {resolved} after API failure/timeout")
+            return _LAST_KNOWN_COMPANIES[resolved]
+
         return None
 
     async def search_stocks(self, query: str) -> List[Dict[str, Any]]:
@@ -123,16 +215,40 @@ class NGXDataService:
         return results
 
     async def get_stock_price(self, ticker: str) -> Optional[Dict[str, Any]]:
+        resolved = self._resolve_ticker(ticker)
         company_data = await self._fetch_company_from_api(ticker)
         if company_data:
-            return {
+            p_val = float(company_data.get("price", 0.0))
+            chg_val = float(company_data.get("price_change_percent", company_data.get("change", 0.0)))
+            p_dict = {
                 "name": company_data.get("name"),
                 "sector": company_data.get("sector"),
-                "price": float(company_data.get("price", 0.0)),
-                "change": float(company_data.get("price_change_percent", company_data.get("change", 0.0)))
+                "price": p_val,
+                "change": chg_val
             }
+            if p_val > 0:
+                _LAST_KNOWN_PRICES[resolved] = p_dict
+            return p_dict
 
+        # Fallback 1: Last known recorded price from previous successful API calls
+        if resolved in _LAST_KNOWN_PRICES:
+            return _LAST_KNOWN_PRICES[resolved]
+        if ticker.upper() in _LAST_KNOWN_PRICES:
+            return _LAST_KNOWN_PRICES[ticker.upper()]
+
+        # Fallback 2: Mock stocks
+        if resolved in self.mock_stocks:
+            return self.mock_stocks[resolved]
+        if ticker.upper() in self.mock_stocks:
+            return self.mock_stocks[ticker.upper()]
+        return None
+
+    def get_last_known_price(self, ticker: str) -> Optional[Dict[str, Any]]:
         resolved = self._resolve_ticker(ticker)
+        if resolved in _LAST_KNOWN_PRICES:
+            return _LAST_KNOWN_PRICES[resolved]
+        if ticker.upper() in _LAST_KNOWN_PRICES:
+            return _LAST_KNOWN_PRICES[ticker.upper()]
         if resolved in self.mock_stocks:
             return self.mock_stocks[resolved]
         if ticker.upper() in self.mock_stocks:
@@ -181,7 +297,27 @@ class NGXDataService:
                 "dividend_yield": float(dividend_yield),
                 "market_cap": float(market_cap),
                 "52_week_high": float(company_data.get("high_52wk", price * 1.25)),
-                "52_week_low": float(company_data.get("low_52wk", price * 0.75))
+                "52_week_low": float(company_data.get("low_52wk", price * 0.75)),
+                "price": price,
+                "change": float(company_data.get("price_change_percent", company_data.get("change", 0.0)))
+            }
+
+        if resolved in _LAST_KNOWN_COMPANIES:
+            cached_c = _LAST_KNOWN_COMPANIES[resolved]
+            c_price = float(cached_c.get("price", 0.0))
+            return {
+                "ticker": cached_c.get("symbol", resolved),
+                "name": cached_c.get("name"),
+                "sector": cached_c.get("sector", "Unknown"),
+                "sub_sector": cached_c.get("sub_sector", ""),
+                "pe_ratio": float(cached_c.get("pe_ratio", 8.5)),
+                "eps": float(cached_c.get("eps", round(c_price / 8.5 if c_price > 0 else 5.0, 2))),
+                "dividend_yield": float(cached_c.get("dividend_yield", 5.0)),
+                "market_cap": float(cached_c.get("market_cap", 500e9)),
+                "52_week_high": float(cached_c.get("high_52wk", c_price * 1.25)),
+                "52_week_low": float(cached_c.get("low_52wk", c_price * 0.75)),
+                "price": c_price,
+                "change": float(cached_c.get("price_change_percent", cached_c.get("change", 0.0)))
             }
 
         if resolved in self.mock_stocks:
@@ -196,7 +332,9 @@ class NGXDataService:
                 "dividend_yield": 6.2,
                 "market_cap": float(data.get("market_cap", 500e9)),
                 "52_week_high": float(data.get("high_52wk", price * 1.2)),
-                "52_week_low": float(data.get("low_52wk", price * 0.8))
+                "52_week_low": float(data.get("low_52wk", price * 0.8)),
+                "price": price,
+                "change": float(data.get("change", 0.0))
             }
         return None
 
@@ -205,14 +343,14 @@ class NGXDataService:
         now = time.time()
         if resolved in _GLOBAL_CHART_CACHE:
             cached_df, cached_time = _GLOBAL_CHART_CACHE[resolved]
-            if now - cached_time < 120:
+            if now - cached_time < 180:
                 return cached_df.tail(period_days)
         
         # 1. Attempt to fetch real OHLCV chart from NGN Market API
         if not self.use_mock_data and self.api_key:
             try:
                 url = f"{self.base_url}/companies/{resolved}/chart"
-                timeout_cfg = httpx.Timeout(5.0, connect=2.0)
+                timeout_cfg = httpx.Timeout(8.0, connect=5.0)
                 async with httpx.AsyncClient(timeout=timeout_cfg) as client:
                     res = await client.get(url, params={"period": "1y"}, headers=self.headers)
                     if res.status_code == 200:

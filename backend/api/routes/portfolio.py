@@ -52,20 +52,22 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
     total_cost = 0.0
     total_value = 0.0
 
-    # High-Performance Concurrency: Pre-fetch all tickers' quotes and profiles in parallel
+    # High-Performance Concurrency: Pre-fetch all tickers' quotes and profiles with semaphore
     tickers = [t for t, lots in grouped.items() if sum(float(l.get("shares") or 0.0) for l in lots) > 0]
+    sem = asyncio.Semaphore(4)
     
     async def _fetch_single_holding_meta(t: str):
-        try:
-            p_task = data_service.get_stock_price(t)
-            c_task = data_service.get_company_info(t)
-            price_res, info_res = await asyncio.gather(p_task, c_task, return_exceptions=True)
-            p_val = price_res if isinstance(price_res, dict) else None
-            c_val = info_res if isinstance(info_res, dict) else {}
-            return t, p_val, c_val
-        except Exception as err:
-            logger.warning(f"Error fetching holding meta for {t}: {err}")
-            return t, None, {}
+        async with sem:
+            try:
+                # get_company_info and get_stock_price share deduplicated in-flight requests
+                c_val = await data_service.get_company_info(t)
+                p_val = await data_service.get_stock_price(t)
+                c_val = c_val if isinstance(c_val, dict) else {}
+                p_val = p_val if isinstance(p_val, dict) else None
+                return t, p_val, c_val
+            except Exception as err:
+                logger.warning(f"Error fetching holding meta for {t}: {err}")
+                return t, None, {}
 
     holding_metas = await asyncio.gather(*(_fetch_single_holding_meta(t) for t in tickers))
     meta_cache = {t: (p, c) for t, p, c in holding_metas}
@@ -82,8 +84,24 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
         # Retrieve pre-fetched live price & company metadata (0ms latency)
         live_info, comp_info = meta_cache.get(ticker, (None, {}))
         comp_info = comp_info or {}
-        current_price = float(live_info["price"]) if live_info and live_info.get("price") else weighted_avg_price
-        day_change = float(live_info.get("change", 0.0)) if live_info else 0.0
+
+        # Resilient price resolution:
+        # 1. Live price quote (if valid > 0)
+        # 2. Company profile price (if valid > 0)
+        # 3. Last known recorded price from memory/disk cache
+        # 4. Fallback to weighted_avg_price only if brand new holding with 0 API history
+        resolved_price = None
+        if live_info and live_info.get("price") and float(live_info["price"]) > 0:
+            resolved_price = float(live_info["price"])
+        elif comp_info and comp_info.get("price") and float(comp_info["price"]) > 0:
+            resolved_price = float(comp_info["price"])
+        else:
+            last_known = data_service.get_last_known_price(ticker)
+            if last_known and last_known.get("price") and float(last_known["price"]) > 0:
+                resolved_price = float(last_known["price"])
+
+        current_price = resolved_price if resolved_price is not None else weighted_avg_price
+        day_change = float(live_info.get("change", 0.0)) if live_info else float(comp_info.get("change", 0.0))
 
         val = total_shares * current_price
         total_value += val
