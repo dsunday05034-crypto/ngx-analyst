@@ -253,3 +253,10 @@ async def watchlist_page(request: Request):
 @app.get("/planner")
 async def planner_page(request: Request):
     return templates.TemplateResponse("planner.html", {"request": request})
+
+@app.get("/login")
+@app.get("/register")
+@app.get("/auth")
+async def login_page(request: Request):
+    return templates.TemplateResponse("login.html", {"request": request})
+
