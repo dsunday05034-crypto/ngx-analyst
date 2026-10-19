@@ -3183,16 +3183,23 @@ function initSupabaseAuth() {
     tabSignin?.addEventListener("click", () => setTab(false));
     tabSignup?.addEventListener("click", () => setTab(true));
 
-    openBtn?.addEventListener("click", (e) => {
-        e.preventDefault();
-        const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
-        window.location.href = `/login?return=${returnUrl}`;
+    openBtn?.addEventListener("click", () => {
+        resetModalViews();
+        setTab(false);
+        modal?.classList.remove("hidden");
+        emailInput?.focus();
     });
 
     window.openAuthModal = function(promptText = null, isSignup = false) {
-        const dest = isSignup ? "/register" : "/login";
-        const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
-        window.location.href = `${dest}?return=${returnUrl}`;
+        resetModalViews();
+        setTab(isSignup);
+        if (promptText && statusMsg) {
+            statusMsg.textContent = promptText;
+            statusMsg.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-950/80 border border-emerald-700/80 text-emerald-300 block mb-3 text-center";
+            statusMsg.classList.remove("hidden");
+        }
+        modal?.classList.remove("hidden");
+        emailInput?.focus();
     };
 
     closeBtn?.addEventListener("click", () => modal?.classList.add("hidden"));
