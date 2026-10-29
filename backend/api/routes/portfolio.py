@@ -52,25 +52,23 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
     total_cost = 0.0
     total_value = 0.0
 
-    # High-Performance Concurrency: Pre-fetch all tickers' quotes and profiles with semaphore
+    # Batch Quota Optimization: 1 single batch call for all holdings
     tickers = [t for t, lots in grouped.items() if sum(float(l.get("shares") or 0.0) for l in lots) > 0]
-    sem = asyncio.Semaphore(4)
     
-    async def _fetch_single_holding_meta(t: str):
-        async with sem:
-            try:
-                # get_company_info and get_stock_price share deduplicated in-flight requests
-                c_val = await data_service.get_company_info(t)
-                p_val = await data_service.get_stock_price(t)
-                c_val = c_val if isinstance(c_val, dict) else {}
-                p_val = p_val if isinstance(p_val, dict) else None
-                return t, p_val, c_val
-            except Exception as err:
-                logger.warning(f"Error fetching holding meta for {t}: {err}")
-                return t, None, {}
+    # Fetch live quotes via batch request
+    quotes_map, is_feed_live = await data_service.fetch_portfolio_quotes(tickers)
 
-    holding_metas = await asyncio.gather(*(_fetch_single_holding_meta(t) for t in tickers))
-    meta_cache = {t: (p, c) for t, p, c in holding_metas}
+    # Fetch company profile metadata (names, sectors, PE, dividend yields)
+    async def _fetch_holding_info(t: str):
+        try:
+            c_val = await data_service.get_company_info(t)
+            return t, (c_val if isinstance(c_val, dict) else {})
+        except Exception as err:
+            logger.warning(f"Error fetching company info for {t}: {err}")
+            return t, {}
+
+    holding_infos = await asyncio.gather(*(_fetch_holding_info(t) for t in tickers))
+    comp_cache = {t: c for t, c in holding_infos}
 
     for ticker, lots in grouped.items():
         total_shares = sum(float(l.get("shares") or 0.0) for l in lots)
@@ -81,85 +79,89 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
         weighted_avg_price = (company_cost / total_shares) if total_shares > 0 else 0.0
         total_cost += company_cost
 
-        # Retrieve pre-fetched live price & company metadata (0ms latency)
-        live_info, comp_info = meta_cache.get(ticker, (None, {}))
-        comp_info = comp_info or {}
+        comp_info = comp_cache.get(ticker, {})
+        quote = quotes_map.get(ticker) or quotes_map.get(data_service._resolve_ticker(ticker))
 
-        # Resilient price resolution:
-        # 1. Live price quote (if valid > 0)
-        # 2. Company profile price (if valid > 0)
-        # 3. Last known recorded price from memory/disk cache
-        # 4. Fallback to weighted_avg_price only if brand new holding with 0 API history
-        resolved_price = None
-        if live_info and live_info.get("price") and float(live_info["price"]) > 0:
-            resolved_price = float(live_info["price"])
-        elif comp_info and comp_info.get("price") and float(comp_info["price"]) > 0:
-            resolved_price = float(comp_info["price"])
+        # Uniform, honest pricing logic:
+        # If feed is live AND a valid real market price exists, use it.
+        # If feed is paused, quota exceeded, or quote unavailable, uniformly value at user's purchase price.
+        # This guarantees Total P/L is strictly 0.00 (0.00%) rather than showing artificial mock profits.
+        if is_feed_live and quote and quote.get("price") and float(quote["price"]) > 0:
+            current_price = float(quote["price"])
+            day_change = float(quote.get("change", 0.0))
+            val = total_shares * current_price
+            pnl = val - company_cost
+            pnl_pct = (pnl / company_cost * 100.0) if company_cost > 0 else 0.0
         else:
-            last_known = data_service.get_last_known_price(ticker)
-            if last_known and last_known.get("price") and float(last_known["price"]) > 0:
-                resolved_price = float(last_known["price"])
+            current_price = weighted_avg_price
+            day_change = 0.0
+            val = company_cost
+            pnl = 0.0
+            pnl_pct = 0.0
 
-        current_price = resolved_price if resolved_price is not None else weighted_avg_price
-        day_change = float(live_info.get("change", 0.0)) if live_info else float(comp_info.get("change", 0.0))
-
-        val = total_shares * current_price
         total_value += val
-        pnl = val - company_cost
-        pnl_pct = (pnl / company_cost * 100.0) if company_cost > 0 else 0.0
 
         # Determine holding investment horizon & strategy
         div_y = float(comp_info.get("dividend_yield", 0.0) or 0.0)
         pe_v = float(comp_info.get("pe_ratio", 0.0) or 0.0)
         eps_v = float(comp_info.get("eps", 0.0) or 0.0)
-        resolved_name = comp_info.get("name") or (live_info.get("name") if live_info else ticker) or lots[0].get("name") or ticker
-        sector_str = (comp_info.get("sector") or (live_info.get("sector", "") if live_info else "") or "").lower()
+        resolved_name = comp_info.get("name") or (quote.get("name") if quote else None) or lots[0].get("name") or ticker
+        sector_str = (comp_info.get("sector") or (quote.get("sector", "") if quote else "") or "").lower()
 
         is_long_compounder = (div_y >= 5.0) or (("bank" in sector_str or "financial" in sector_str or "telecom" in sector_str or "industrial" in sector_str) and (0 < pe_v <= 22))
 
-        # Golden Rule Dip & Range Context Evaluation via DipSafetyAnalyzer
-        p_snapshot = {"price": current_price, "change": day_change}
-        dip_eval = DipSafetyAnalyzer.evaluate(comp_info, p_snapshot)
-        dip_status = dip_eval.get("status", "NORMAL")
-        is_falling_knife = (dip_status == "FALLING_KNIFE") or (eps_v < 0)
-        knife_badge = dip_eval.get("badge", "")
-        dip_warning = dip_eval.get("action_plan", "")
-
-        if is_falling_knife:
-            h_type = "EXIT"
-            h_label = "🛑 Falling Knife"
-            h_strategy = "Compromised business earnings. Do not average down on Bamboo; enforce capital preservation or stop-loss."
-            h_badge_color = "bg-rose-50 text-rose-700 border-rose-300 animate-pulse"
-        elif pnl_pct >= 25.0:
-            h_type = "SHORT_TERM"
-            h_label = f"🎯 Profit Harvest ({pnl_pct:+.1f}%)"
-            h_strategy = f"Position is up {pnl_pct:+.1f}%. Consider harvesting partial profits (e.g. 15-20%) into cash reserves."
-            h_badge_color = "bg-amber-50 text-amber-700 border-amber-200"
-        elif dip_status == "MOMENTUM_EXPANSION":
-            h_type = "SHORT_TERM"
-            h_label = "🚀 Momentum Expansion"
-            h_strategy = "Bullish momentum in progress. Ride the trend with disciplined trailing stops on Bamboo."
-            h_badge_color = "bg-blue-50 text-blue-700 border-blue-200"
-        elif dip_status == "CONSOLIDATION_VALUE":
+        # Golden Rule Dip & Range Context Evaluation
+        if not is_feed_live:
             h_type = "LONG_TERM"
-            h_label = "📦 Value Consolidation"
-            h_strategy = "Consolidating near support. Safe to hold for cash dividends and accumulate in staged tranches."
-            h_badge_color = "bg-teal-50 text-teal-700 border-teal-200"
-        elif dip_status == "QUALITY_DIP":
-            h_type = "LONG_TERM"
-            h_label = "💎 Quality Pullback"
-            h_strategy = "High-quality dip opportunity. Profitable business on discount; safe to accumulate."
-            h_badge_color = "bg-emerald-50 text-emerald-700 border-emerald-200"
-        elif is_long_compounder:
-            h_type = "LONG_TERM"
-            h_label = "🏛️ Long-Term Core"
-            h_strategy = "Core wealth compounder. Keep holding for dividend payouts and multi-year organic growth on Bamboo."
-            h_badge_color = "bg-emerald-50 text-emerald-700 border-emerald-200"
-        else:
-            h_type = "LONG_TERM"
-            h_label = "🏛️ Long-Term Core Hold"
-            h_strategy = "Stable core holding. Keep and compound on Bamboo."
+            h_label = "🏛️ Cost Basis (Feed Paused)"
+            h_strategy = "Live market price updates are temporarily paused. Position is valued at your purchase cost basis."
             h_badge_color = "bg-slate-100 text-slate-700 border-slate-200"
+            is_falling_knife = False
+            knife_badge = ""
+            dip_warning = ""
+        else:
+            p_snapshot = {"price": current_price, "change": day_change}
+            dip_eval = DipSafetyAnalyzer.evaluate(comp_info, p_snapshot)
+            dip_status = dip_eval.get("status", "NORMAL")
+            is_falling_knife = (dip_status == "FALLING_KNIFE") or (eps_v < 0)
+            knife_badge = dip_eval.get("badge", "")
+            dip_warning = dip_eval.get("action_plan", "")
+
+            if is_falling_knife:
+                h_type = "EXIT"
+                h_label = "🛑 Falling Knife"
+                h_strategy = "Compromised business earnings. Do not average down on Bamboo; enforce capital preservation or stop-loss."
+                h_badge_color = "bg-rose-50 text-rose-700 border-rose-300 animate-pulse"
+            elif pnl_pct >= 25.0:
+                h_type = "SHORT_TERM"
+                h_label = f"🎯 Profit Harvest ({pnl_pct:+.1f}%)"
+                h_strategy = f"Position is up {pnl_pct:+.1f}%. Consider harvesting partial profits (e.g. 15-20%) into cash reserves."
+                h_badge_color = "bg-amber-50 text-amber-700 border-amber-200"
+            elif dip_status == "MOMENTUM_EXPANSION":
+                h_type = "SHORT_TERM"
+                h_label = "🚀 Momentum Expansion"
+                h_strategy = "Bullish momentum in progress. Ride the trend with disciplined trailing stops on Bamboo."
+                h_badge_color = "bg-blue-50 text-blue-700 border-blue-200"
+            elif dip_status == "CONSOLIDATION_VALUE":
+                h_type = "LONG_TERM"
+                h_label = "📦 Value Consolidation"
+                h_strategy = "Consolidating near support. Safe to hold for cash dividends and accumulate in staged tranches."
+                h_badge_color = "bg-teal-50 text-teal-700 border-teal-200"
+            elif dip_status == "QUALITY_DIP":
+                h_type = "LONG_TERM"
+                h_label = "💎 Quality Pullback"
+                h_strategy = "High-quality dip opportunity. Profitable business on discount; safe to accumulate."
+                h_badge_color = "bg-emerald-50 text-emerald-700 border-emerald-200"
+            elif is_long_compounder:
+                h_type = "LONG_TERM"
+                h_label = "🏛️ Long-Term Core"
+                h_strategy = "Core wealth compounder. Keep holding for dividend payouts and multi-year organic growth on Bamboo."
+                h_badge_color = "bg-emerald-50 text-emerald-700 border-emerald-200"
+            else:
+                h_type = "LONG_TERM"
+                h_label = "🏛️ Long-Term Core Hold"
+                h_strategy = "Stable core holding. Keep and compound on Bamboo."
+                h_badge_color = "bg-slate-100 text-slate-700 border-slate-200"
 
         # Construct lots breakdown
         lots_list = [
@@ -183,7 +185,7 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
             "lots": lots_list,
             "ticker": ticker,
             "name": resolved_name,
-            "sector": comp_info.get("sector") or (live_info.get("sector", "Unknown") if live_info else "Unknown"),
+            "sector": comp_info.get("sector") or (quote.get("sector", "Unknown") if quote else "Unknown"),
             "shares": total_shares,
             "buy_price": round(weighted_avg_price, 2),
             "current_price": round(current_price, 2),
@@ -206,16 +208,25 @@ async def fetch_user_portfolio_holdings(user_id: str, token: Optional[str] = Non
             "knife_badge": knife_badge
         })
 
-    total_pnl = total_value - total_cost
-    total_pnl_pct = (total_pnl / total_cost * 100.0) if total_cost > 0 else 0.0
+    if not is_feed_live:
+        total_pnl = 0.0
+        total_pnl_pct = 0.0
+        total_value = total_cost
+        feed_notice = data_service.get_quota_notice()
+    else:
+        total_pnl = total_value - total_cost
+        total_pnl_pct = (total_pnl / total_cost * 100.0) if total_cost > 0 else 0.0
+        feed_notice = None
 
     return {
         "summary": {
-            "total_value": total_value,
-            "total_cost": total_cost,
-            "total_pnl": total_pnl,
-            "total_pnl_percent": total_pnl_pct,
-            "holdings_count": len(enriched)
+            "total_value": round(total_value, 2),
+            "total_cost": round(total_cost, 2),
+            "total_pnl": round(total_pnl, 2),
+            "total_pnl_percent": round(total_pnl_pct, 2),
+            "holdings_count": len(enriched),
+            "is_feed_live": is_feed_live,
+            "feed_notice": feed_notice
         },
         "holdings": enriched
     }

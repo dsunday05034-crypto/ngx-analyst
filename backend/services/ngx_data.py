@@ -6,13 +6,55 @@ import time
 import asyncio
 import os
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any, Optional
 from ..config import settings
 
 logger = logging.getLogger(__name__)
 
 # Map common shorthand/aliases to actual NGX tickers
+# NGX Trading Session is Monday-Friday 10:00 - 14:30 WAT (UTC+1)
+WAT = timezone(timedelta(hours=1))
+
+def is_ngx_market_open() -> bool:
+    """Check whether Nigerian Exchange (NGX) is in active session (Mon-Fri 10:00 - 14:30 WAT)."""
+    now_wat = datetime.now(WAT)
+    if now_wat.weekday() >= 5:  # Saturday or Sunday
+        return False
+    hour = now_wat.hour
+    minute = now_wat.minute
+    if (hour > 10 or (hour == 10 and minute >= 0)) and (hour < 14 or (hour == 14 and minute <= 30)):
+        return True
+    return False
+
+def get_cache_ttl() -> float:
+    """
+    Dynamic cache TTL to aggressively conserve external API quota:
+    - Active trading session: 1,800s (30 minutes)
+    - Outside trading hours (evenings, nights, weekends): 43,200s (12 hours)
+    """
+    if is_ngx_market_open():
+        return 1800.0
+    return 43200.0
+
+# Circuit breaker state when monthly provider limit (HTTP 429) is encountered
+_QUOTA_BLOCKED_UNTIL: float = 0.0
+_QUOTA_NOTICE: str = ""
+
+def is_quota_blocked() -> bool:
+    global _QUOTA_BLOCKED_UNTIL
+    return time.time() < _QUOTA_BLOCKED_UNTIL
+
+def mark_quota_blocked(notice: str = ""):
+    global _QUOTA_BLOCKED_UNTIL, _QUOTA_NOTICE
+    _QUOTA_BLOCKED_UNTIL = time.time() + 3600.0  # Pause external calls for 1 hour
+    _QUOTA_NOTICE = notice or "Live NGX market feed temporarily paused (Monthly API limit reached — resets Nov 1st)."
+    logger.warning(f"NGX API Quota Exceeded. Circuit breaker active until {datetime.fromtimestamp(_QUOTA_BLOCKED_UNTIL).isoformat()}: {_QUOTA_NOTICE}")
+
+def get_quota_notice() -> str:
+    global _QUOTA_NOTICE
+    return _QUOTA_NOTICE or "Live NGX market feed temporarily paused (Monthly API limit reached — resets Nov 1st)."
+
 TICKER_ALIASES = {
     "MTN": "MTNN",
     "DANGOTE": "DANGCEM",
@@ -78,15 +120,22 @@ class NGXDataService:
             "UBA": {"name": "United Bank for Africa Plc", "sector": "Financial Services", "price": 32.50, "change": 1.8, "market_cap": 1110000000000, "high_52wk": 38.0, "low_52wk": 19.0},
         }
 
-        # Seed initial known prices from mock baseline if not yet populated
-        for k, v in self.mock_stocks.items():
-            if k not in _LAST_KNOWN_PRICES:
-                _LAST_KNOWN_PRICES[k] = {
-                    "name": v["name"],
-                    "sector": v["sector"],
-                    "price": float(v["price"]),
-                    "change": float(v.get("change", 0.0))
-                }
+        # Only seed initial prices if running in mock test mode so we do not pollute live cache
+        if self.use_mock_data:
+            for k, v in self.mock_stocks.items():
+                if k not in _LAST_KNOWN_PRICES:
+                    _LAST_KNOWN_PRICES[k] = {
+                        "name": v["name"],
+                        "sector": v["sector"],
+                        "price": float(v["price"]),
+                        "change": float(v.get("change", 0.0))
+                    }
+
+    def is_quota_blocked(self) -> bool:
+        return is_quota_blocked()
+
+    def get_quota_notice(self) -> str:
+        return get_quota_notice()
 
     def _resolve_ticker(self, ticker: str) -> str:
         clean = ticker.strip().upper()
@@ -95,14 +144,21 @@ class NGXDataService:
     async def _fetch_company_from_api(self, ticker: str) -> Optional[Dict[str, Any]]:
         if self.use_mock_data or not self.api_key:
             return None
-            
+
         resolved = self._resolve_ticker(ticker)
+
+        if is_quota_blocked():
+            if resolved in _LAST_KNOWN_COMPANIES:
+                return _LAST_KNOWN_COMPANIES[resolved]
+            return None
+
         now = time.time()
+        ttl = get_cache_ttl()
         
-        # 1. Fresh cache hit (< 180 seconds TTL)
+        # 1. Fresh cache hit (< dynamic market-hours TTL)
         if resolved in _GLOBAL_COMPANY_CACHE:
             cached_data, cached_time = _GLOBAL_COMPANY_CACHE[resolved]
-            if now - cached_time < 180:
+            if now - cached_time < ttl:
                 return cached_data
 
         # 2. De-duplicate concurrent in-flight requests for the exact same ticker
@@ -172,6 +228,16 @@ class NGXDataService:
                                 }
                             _save_disk_cache()
                             return matched
+                elif response.status_code == 429:
+                    try:
+                        err_body = response.json()
+                        err_msg = err_body.get("message", "Monthly call limit reached.")
+                    except Exception:
+                        err_msg = "Monthly call limit reached."
+                    mark_quota_blocked(f"Live NGX market feed temporarily paused ({err_msg})")
+                    if resolved in _LAST_KNOWN_COMPANIES:
+                        return _LAST_KNOWN_COMPANIES[resolved]
+                    return None
         except Exception as e:
             logger.warning(f"Failed to fetch {ticker} from NGN Market API: {e}")
 
@@ -181,6 +247,95 @@ class NGXDataService:
             return _LAST_KNOWN_COMPANIES[resolved]
 
         return None
+
+    async def fetch_portfolio_quotes(self, tickers: List[str]) -> tuple[Dict[str, Dict[str, Any]], bool]:
+        """
+        Batch fetches live prices for portfolio tickers in 1 single external call.
+        Returns:
+            (quotes_dict, is_feed_live)
+            quotes_dict maps ticker -> {"price": float, "change": float, "name": str, "sector": str}
+        """
+        if self.use_mock_data or not self.api_key:
+            return {}, False
+
+        if is_quota_blocked():
+            return {}, False
+
+        resolved_map = {t: self._resolve_ticker(t) for t in tickers}
+        all_resolved = list(set(resolved_map.values()))
+        now = time.time()
+        ttl = get_cache_ttl()
+
+        # Check if all tickers are already fresh in memory cache
+        cached_quotes = {}
+        all_cached = True
+        for sym in all_resolved:
+            if sym in _GLOBAL_COMPANY_CACHE:
+                c_data, c_time = _GLOBAL_COMPANY_CACHE[sym]
+                if now - c_time < ttl and c_data.get("price"):
+                    cached_quotes[sym] = {
+                        "price": float(c_data["price"]),
+                        "change": float(c_data.get("price_change_percent", c_data.get("change", 0.0))),
+                        "name": c_data.get("name", sym),
+                        "sector": c_data.get("sector", "Unknown")
+                    }
+                    continue
+            all_cached = False
+            break
+
+        if all_cached and len(cached_quotes) == len(all_resolved):
+            return cached_quotes, True
+
+        # Perform 1 single batch request (limit=100) to retrieve all major active companies at once
+        try:
+            timeout_cfg = httpx.Timeout(10.0, connect=5.0)
+            async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+                res = await client.get(
+                    f"{self.base_url}/companies",
+                    params={"limit": 100},
+                    headers=self.headers
+                )
+                if res.status_code == 200:
+                    data = res.json().get("data", {}).get("data", [])
+                    for item in data:
+                        sym = (item.get("symbol") or "").upper()
+                        if sym:
+                            _GLOBAL_COMPANY_CACHE[sym] = (item, now)
+                            _LAST_KNOWN_COMPANIES[sym] = item
+                            if item.get("price") is not None:
+                                _LAST_KNOWN_PRICES[sym] = {
+                                    "name": item.get("name"),
+                                    "sector": item.get("sector"),
+                                    "price": float(item.get("price", 0.0)),
+                                    "change": float(item.get("price_change_percent", item.get("change", 0.0)))
+                                }
+                    _save_disk_cache()
+
+                    quotes = {}
+                    for orig, sym in resolved_map.items():
+                        c_entry = _GLOBAL_COMPANY_CACHE.get(sym) or _GLOBAL_COMPANY_CACHE.get(orig)
+                        if c_entry and c_entry[0].get("price"):
+                            c_data = c_entry[0]
+                            quotes[orig] = {
+                                "price": float(c_data["price"]),
+                                "change": float(c_data.get("price_change_percent", c_data.get("change", 0.0))),
+                                "name": c_data.get("name", orig),
+                                "sector": c_data.get("sector", "Unknown")
+                            }
+                            quotes[sym] = quotes[orig]
+                    return quotes, True
+                elif res.status_code == 429:
+                    try:
+                        err_body = res.json()
+                        err_msg = err_body.get("message", "Monthly quota exceeded.")
+                    except Exception:
+                        err_msg = "Monthly call limit reached."
+                    mark_quota_blocked(f"Live NGX market feed temporarily paused ({err_msg})")
+                    return {}, False
+        except Exception as e:
+            logger.warning(f"Batch portfolio quote fetch error: {e}")
+
+        return {}, False
 
     async def search_stocks(self, query: str) -> List[Dict[str, Any]]:
         query_upper = query.strip().upper()
@@ -341,9 +496,10 @@ class NGXDataService:
     async def get_historical_data(self, ticker: str, period_days: int = 200, base_price: Optional[float] = None) -> pd.DataFrame:
         resolved = self._resolve_ticker(ticker)
         now = time.time()
+        ttl = get_cache_ttl()
         if resolved in _GLOBAL_CHART_CACHE:
             cached_df, cached_time = _GLOBAL_CHART_CACHE[resolved]
-            if now - cached_time < 180:
+            if now - cached_time < ttl:
                 return cached_df.tail(period_days)
         
         # 1. Attempt to fetch real OHLCV chart from NGN Market API
@@ -420,10 +576,14 @@ class NGXDataService:
     async def get_market_overview(self) -> Dict[str, Any]:
         """Fetch NGX daily snapshot, top gainers, top losers, and top market cap stocks."""
         now = time.time()
+        ttl = get_cache_ttl()
         if hasattr(self, "_market_overview_cache"):
             cached_res, cached_t = self._market_overview_cache
-            if now - cached_t < 60:
+            if now - cached_t < ttl:
                 return cached_res
+
+        if is_quota_blocked() and hasattr(self, "_market_overview_cache"):
+            return self._market_overview_cache[0]
 
         snapshot = {
             "asi": 252971.56,

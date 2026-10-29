@@ -1857,15 +1857,30 @@ async function loadPortfolio() {
         const pnl = s.total_pnl || 0;
         const pnlPct = s.total_pnl_percent || 0;
 
-        pnlEl.textContent = `${pnl >= 0 ? '+ ' : '- '}${formatNaira(Math.abs(pnl))}`;
-        pnlEl.className = `text-2xl font-black font-mono ${pnl >= 0 ? 'text-[#246348]' : 'text-[#A84248]'}`;
+        const isNeutral = Math.abs(pnl) < 0.001;
+        pnlEl.textContent = `${isNeutral ? '' : pnl > 0 ? '+ ' : '- '}${formatNaira(Math.abs(pnl))}`;
+        pnlEl.className = `text-2xl font-black font-mono ${isNeutral ? 'text-slate-800' : pnl > 0 ? 'text-[#246348]' : 'text-[#A84248]'}`;
 
-        pnlPctEl.textContent = `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`;
-        pnlPctEl.className = `text-xs font-bold px-2 py-0.5 rounded border ${pnl >= 0 ? 'bg-[#EBF5F0] text-[#246348] border-[#7BB69E]' : 'bg-[#FDF2F3] text-[#A84248] border-[#E5989B]'}`;
+        pnlPctEl.textContent = `${isNeutral ? '' : pnlPct > 0 ? '+' : ''}${pnlPct.toFixed(2)}%`;
+        pnlPctEl.className = `text-xs font-bold px-2 py-0.5 rounded border ${isNeutral ? 'bg-slate-100 text-slate-700 border-slate-200' : pnl > 0 ? 'bg-[#EBF5F0] text-[#246348] border-[#7BB69E]' : 'bg-[#FDF2F3] text-[#A84248] border-[#E5989B]'}`;
 
         document.getElementById("port-holdings-count").textContent = s.holdings_count || 0;
 
         const holdings = data.holdings || [];
+
+        // Market Feed Status Banner
+        const feedAlert = document.getElementById("port-feed-alert");
+        const feedAlertDesc = document.getElementById("port-feed-alert-desc");
+        if (feedAlert) {
+            if (s.is_feed_live === false && isAuthenticated && holdings.length > 0) {
+                feedAlert.classList.remove("hidden");
+                if (s.feed_notice && feedAlertDesc) {
+                    feedAlertDesc.textContent = s.feed_notice;
+                }
+            } else {
+                feedAlert.classList.add("hidden");
+            }
+        }
 
         if (!isAuthenticated) {
             const scrollWrapper = tbody.closest('.overflow-x-auto');
@@ -1947,15 +1962,15 @@ async function loadPortfolio() {
                 <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-700 text-sm" title="Volume-Weighted Average Price">₦${Number(h.buy_price).toFixed(2)}</td>
                 <td class="py-3.5 px-4 text-right">
                     <span class="font-mono text-slate-900 font-bold block text-sm">₦${Number(h.current_price).toFixed(2)}</span>
-                    <span class="text-[11px] font-bold ${h.day_change >= 0 ? 'text-[#246348]' : 'text-[#A84248]'}">${h.day_change >= 0 ? '+' : ''}${Number(h.day_change).toFixed(2)}%</span>
+                    <span class="text-[11px] font-bold ${Math.abs(h.day_change) < 0.001 ? 'text-slate-500' : h.day_change > 0 ? 'text-[#246348]' : 'text-[#A84248]'}">${Math.abs(h.day_change) < 0.001 ? '' : h.day_change > 0 ? '+' : ''}${Number(h.day_change).toFixed(2)}%</span>
                 </td>
                 <td class="py-3.5 px-4 text-right font-mono font-black text-slate-900 text-sm">${formatNaira(h.current_value)}</td>
                 <td class="py-3.5 px-4 text-right">
-                    <span class="font-mono font-black text-sm block ${h.pnl >= 0 ? 'text-[#246348]' : 'text-[#A84248]'}">
-                        ${h.pnl >= 0 ? '+ ' : '- '}${formatNaira(Math.abs(h.pnl))}
+                    <span class="font-mono font-black text-sm block ${Math.abs(h.pnl) < 0.001 ? 'text-slate-800' : h.pnl > 0 ? 'text-[#246348]' : 'text-[#A84248]'}">
+                        ${Math.abs(h.pnl) < 0.001 ? '' : h.pnl > 0 ? '+ ' : '- '}${formatNaira(Math.abs(h.pnl))}
                     </span>
-                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full inline-block mt-0.5 ${h.pnl >= 0 ? 'bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]' : 'bg-[#FDF2F3] text-[#A84248] border border-[#E5989B]'}">
-                        ${h.pnl >= 0 ? '+' : ''}${Number(h.pnl_percent).toFixed(2)}%
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full inline-block mt-0.5 ${Math.abs(h.pnl) < 0.001 ? 'bg-slate-100 text-slate-700 border border-slate-200' : h.pnl > 0 ? 'bg-[#EBF5F0] text-[#246348] border border-[#7BB69E]' : 'bg-[#FDF2F3] text-[#A84248] border border-[#E5989B]'}">
+                        ${Math.abs(h.pnl) < 0.001 ? '' : h.pnl > 0 ? '+' : ''}${Number(h.pnl_percent).toFixed(2)}%
                     </span>
                 </td>
                 <td class="py-3.5 px-4 text-center">

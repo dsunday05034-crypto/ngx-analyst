@@ -26,6 +26,15 @@
         </div>
     </div>
 
+    <!-- Market Feed Status Alert (Displayed when live market quotes are paused or on cost basis) -->
+    <div id="port-feed-alert" class="hidden bg-amber-50/90 border border-amber-200/90 rounded-2xl p-4 flex items-start gap-3 shadow-2xs">
+        <span class="text-base leading-none mt-0.5">ℹ️</span>
+        <div class="flex-1 text-xs text-amber-900 leading-relaxed">
+            <span class="font-extrabold block mb-0.5" id="port-feed-alert-title">Live Market Feed Temporarily Paused</span>
+            <span id="port-feed-alert-desc" class="text-amber-800">Monthly NGX market data provider quota reached (resets Nov 1st). All holdings are currently valued at your exact purchase cost basis with Total P/L of ₦0.00 until the live feed resets.</span>
+        </div>
+    </div>
+
     <!-- Portfolio Summary Metrics Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between bento-card">
