@@ -21,7 +21,7 @@ class OpportunityScanner:
         """Autonomously scan NGX companies to uncover breakout momentum and high-potential setups."""
         candidates = []
 
-        if not self.data_service.use_mock_data and self.data_service.api_key:
+        if not self.data_service.use_mock_data and self.data_service.api_key and not self.data_service.is_quota_blocked():
             try:
                 async with httpx.AsyncClient(timeout=8.0) as client:
                     res = await client.get(
@@ -31,6 +31,10 @@ class OpportunityScanner:
                     )
                     if res.status_code == 200:
                         all_comps = res.json().get("data", {}).get("data", [])
+                    elif res.status_code == 429:
+                        from .ngx_data import mark_quota_blocked
+                        mark_quota_blocked("Opportunity scanner quota limit reached.")
+                        all_comps = []
                         for c in all_comps:
                             price = float(c.get("price") or 0.0)
                             if price <= 0:

@@ -166,8 +166,10 @@ async def trigger_cron_digest(request: Request, secret: Optional[str] = Query(No
     if settings.CRON_SECRET and auth_secret != settings.CRON_SECRET:
         raise HTTPException(status_code=403, detail="Unauthorized cron trigger")
 
-    result = await _dispatch_daily_digest_batch(trigger_source="external_cron_endpoint")
-    return result
+    # Run dispatch in background task so cron-job.org receives an immediate 200 OK (<50ms)
+    # and never times out or disables the job
+    asyncio.create_task(_dispatch_daily_digest_batch(trigger_source="external_cron_endpoint"))
+    return {"status": "accepted", "message": "Daily digest dispatch initiated in background"}
 
 # 1-Click Unsubscribe Endpoint
 @app.get("/unsubscribe", response_class=HTMLResponse)
