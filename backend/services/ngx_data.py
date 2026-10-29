@@ -339,7 +339,7 @@ class NGXDataService:
 
     async def search_stocks(self, query: str) -> List[Dict[str, Any]]:
         query_upper = query.strip().upper()
-        if not self.use_mock_data and self.api_key:
+        if not self.use_mock_data and self.api_key and not is_quota_blocked():
             try:
                 async with httpx.AsyncClient(timeout=10.0) as client:
                     response = await client.get(
@@ -503,7 +503,7 @@ class NGXDataService:
                 return cached_df.tail(period_days)
         
         # 1. Attempt to fetch real OHLCV chart from NGN Market API
-        if not self.use_mock_data and self.api_key:
+        if not self.use_mock_data and self.api_key and not is_quota_blocked():
             try:
                 url = f"{self.base_url}/companies/{resolved}/chart"
                 timeout_cfg = httpx.Timeout(8.0, connect=5.0)
@@ -602,7 +602,7 @@ class NGXDataService:
         top_caps = []
         popular_stocks = {}
 
-        if not self.use_mock_data and self.api_key:
+        if not self.use_mock_data and self.api_key and not is_quota_blocked():
             try:
                 async with httpx.AsyncClient(timeout=10.0) as client:
                     # 1. Snapshot
