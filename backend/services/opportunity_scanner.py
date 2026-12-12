@@ -23,6 +23,7 @@ class OpportunityScanner:
 
         if not self.data_service.use_mock_data and self.data_service.api_key and not self.data_service.is_quota_blocked():
             try:
+                all_comps = []
                 async with httpx.AsyncClient(timeout=8.0) as client:
                     res = await client.get(
                         f"{self.data_service.base_url}/companies",
@@ -30,63 +31,64 @@ class OpportunityScanner:
                         headers=self.data_service.headers
                     )
                     if res.status_code == 200:
-                        all_comps = res.json().get("data", {}).get("data", [])
+                        all_comps = res.json().get("data", {}).get("data", []) or []
                     elif res.status_code == 429:
                         from .ngx_data import mark_quota_blocked
                         mark_quota_blocked("Opportunity scanner quota limit reached.")
-                        all_comps = []
-                        for c in all_comps:
-                            price = float(c.get("price") or 0.0)
-                            if price <= 0:
-                                continue
-                            
-                            day_chg = float(c.get("price_change_percent") or 0.0)
-                            chg_7d = float(c.get("change_7d_percent") or 0.0)
-                            high_52 = float(c.get("high_52wk") or (price * 1.3))
-                            low_52 = float(c.get("low_52wk") or (price * 0.7))
-                            mcap = float(c.get("market_cap") or 0.0)
 
-                            score = 0
-                            reasons = []
-                            pattern = "Consolidation"
+                for c in all_comps:
+                    sym = (c.get("symbol") or "").strip().upper()
+                    price = float(c.get("price") or 0.0)
+                    if not sym or price <= 0:
+                        continue
 
-                            # 1. Breakout Momentum
-                            if day_chg >= 2.0 or chg_7d >= 4.0:
-                                score += 35
-                                pattern = "Breakout Momentum"
-                                reasons.append(f"Strong upward velocity ({day_chg:+.2f}% 24h, {chg_7d:+.2f}% 7d)")
+                    day_chg = float(c.get("price_change_percent") or 0.0)
+                    chg_7d = float(c.get("change_7d_percent") or 0.0)
+                    high_52 = float(c.get("high_52wk") or (price * 1.3))
+                    low_52 = float(c.get("low_52wk") or (price * 0.7))
+                    mcap = float(c.get("market_cap") or 0.0)
 
-                            # 2. Near 52-week High
-                            if high_52 > 0 and price >= (high_52 * 0.88):
-                                score += 25
-                                reasons.append("Trading within 12% of 52-week high (Bullish Range)")
+                    score = 0
+                    reasons = []
+                    pattern = "Consolidation"
 
-                            # 3. Value Dip Rebound
-                            if low_52 > 0 and price <= (low_52 * 1.25) and mcap > 500e9:
-                                score += 30
-                                pattern = "Value Dip Reversal"
-                                reasons.append("Attractive entry tier near 52-week support with multi-billion market cap")
+                    # 1. Breakout Momentum
+                    if day_chg >= 2.0 or chg_7d >= 4.0:
+                        score += 35
+                        pattern = "Breakout Momentum"
+                        reasons.append(f"Strong upward velocity ({day_chg:+.2f}% 24h, {chg_7d:+.2f}% 7d)")
 
-                            # 4. Large Cap Liquidity
-                            if mcap >= 1e12:
-                                score += 15
-                                reasons.append("Tier-1 Blue Chip liquidity on the exchange")
+                    # 2. Near 52-week High
+                    if high_52 > 0 and price >= (high_52 * 0.88):
+                        score += 25
+                        reasons.append("Trading within 12% of 52-week high (Bullish Range)")
 
-                            if score >= 40:
-                                candidates.append({
-                                    "ticker": c.get("symbol"),
-                                    "name": c.get("name"),
-                                    "sector": c.get("sector", "Unknown"),
-                                    "price": price,
-                                    "day_change": day_chg,
-                                    "change_7d": chg_7d,
-                                    "high_52wk": high_52,
-                                    "low_52wk": low_52,
-                                    "market_cap": mcap,
-                                    "scanner_score": score,
-                                    "pattern": pattern,
-                                    "reasons": reasons
-                                })
+                    # 3. Value Dip Rebound
+                    if low_52 > 0 and price <= (low_52 * 1.25) and mcap > 500e9:
+                        score += 30
+                        pattern = "Value Dip Reversal"
+                        reasons.append("Attractive entry tier near 52-week support with multi-billion market cap")
+
+                    # 4. Large Cap Liquidity
+                    if mcap >= 1e12:
+                        score += 15
+                        reasons.append("Tier-1 Blue Chip liquidity on the exchange")
+
+                    if score >= 40:
+                        candidates.append({
+                            "ticker": sym,
+                            "name": c.get("name") or sym,
+                            "sector": c.get("sector", "Unknown"),
+                            "price": price,
+                            "day_change": day_chg,
+                            "change_7d": chg_7d,
+                            "high_52wk": high_52,
+                            "low_52wk": low_52,
+                            "market_cap": mcap,
+                            "scanner_score": score,
+                            "pattern": pattern,
+                            "reasons": reasons
+                        })
             except Exception as e:
                 logger.warning(f"Error scanning live companies: {e}")
 
@@ -211,7 +213,7 @@ class OpportunityScanner:
             return fallback
 
         cand_text = "\n".join([
-            f"- {o['ticker']} ({o['name']}): Price ₦{o['price']}, 24h: {o['day_change']:+.2f}%, 7d: {o.get('change_7d', 0):+.2f}%, Market Cap: ₦{o.get('market_cap', 0)/1e9:.1f}B, Category: {o.get('pattern')}"
+            f"- {o['ticker']} ({o['name']}): Price ₦{o['price']}, 24h: {o['day_change']:+.2f}%, 7d: {o.get('change_7d', 0):+.2f}%, Market Cap: ₦{(o.get('market_cap') or 0)/1e9:.1f}B, Category: {o.get('pattern')}"
             for o in opportunities
         ])
 

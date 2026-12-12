@@ -95,6 +95,26 @@ def reconcile_recommendation(
 
     return ai_verdict
 
+def _build_chart_data(hist_data) -> Dict[str, Any]:
+    dates = [d.strftime("%Y-%m-%d") for d in hist_data.index]
+    closes = [round(float(c), 2) for c in hist_data["close"]]
+    volumes = [int(v) for v in hist_data["volume"]]
+
+    sma20_series = hist_data["close"].rolling(20).mean()
+    sma50_series = hist_data["close"].rolling(50).mean()
+
+    sma20_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma20_series]
+    sma50_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma50_series]
+
+    return {
+        "dates": dates,
+        "prices": closes,
+        "volumes": volumes,
+        "sma20": sma20_vals,
+        "sma50": sma50_vals,
+        "is_simulated": bool(getattr(hist_data, "attrs", {}).get("is_simulated", False))
+    }
+
 @router.get("/{ticker}")
 async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
     ticker_clean = ticker.strip().upper()
@@ -182,46 +202,11 @@ async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
                 "used": quota["used"],
                 "remaining": quota["remaining"]
             }
-
-            # 7. Extract structured chart data for Chart.js
-            dates = [d.strftime("%Y-%m-%d") for d in hist_data.index]
-            closes = [round(float(c), 2) for c in hist_data["close"]]
-            volumes = [int(v) for v in hist_data["volume"]]
-            
-            sma20_series = hist_data["close"].rolling(20).mean()
-            sma50_series = hist_data["close"].rolling(50).mean()
-            
-            sma20_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma20_series]
-            sma50_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma50_series]
-
-            chart_data = {
-                "dates": dates,
-                "prices": closes,
-                "volumes": volumes,
-                "sma20": sma20_vals,
-                "sma50": sma50_vals
-            }
+            chart_data = _build_chart_data(hist_data)
 
     if user:
         is_locked = False
-        # 7. Extract structured chart data for Chart.js
-        dates = [d.strftime("%Y-%m-%d") for d in hist_data.index]
-        closes = [round(float(c), 2) for c in hist_data["close"]]
-        volumes = [int(v) for v in hist_data["volume"]]
-        
-        sma20_series = hist_data["close"].rolling(20).mean()
-        sma50_series = hist_data["close"].rolling(50).mean()
-        
-        sma20_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma20_series]
-        sma50_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma50_series]
-
-        chart_data = {
-            "dates": dates,
-            "prices": closes,
-            "volumes": volumes,
-            "sma20": sma20_vals,
-            "sma50": sma50_vals
-        }
+        chart_data = _build_chart_data(hist_data)
 
     return {
         "ticker": ticker_clean,
@@ -232,5 +217,7 @@ async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
         "ai_recommendation": ai_verdict,
         "dip_safety": dip_safety,
         "chart_data": chart_data,
+        "is_simulated_chart": bool(chart_data and chart_data.get("is_simulated")),
+        "is_estimated_fundamentals": bool(company_info.get("is_estimated_fundamentals", False)),
         "is_locked": is_locked
     }

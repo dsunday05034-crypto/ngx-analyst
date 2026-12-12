@@ -438,9 +438,14 @@ class NGXDataService:
             else:
                 base_pe, base_yield = 9.5, 5.0
 
-            pe_ratio = float(company_data.get("pe_ratio") or base_pe)
-            eps = float(company_data.get("eps") or round(price / pe_ratio if pe_ratio > 0 else 5.0, 2))
-            dividend_yield = float(company_data.get("dividend_yield") or base_yield)
+            pe_raw = company_data.get("pe_ratio")
+            eps_raw = company_data.get("eps")
+            div_raw = company_data.get("dividend_yield")
+            is_estimated = not (pe_raw is not None and eps_raw is not None)
+
+            pe_ratio = float(pe_raw or base_pe)
+            eps = float(eps_raw or round(price / pe_ratio if pe_ratio > 0 else 5.0, 2))
+            dividend_yield = float(div_raw or base_yield)
 
             return {
                 "ticker": company_data.get("symbol", resolved),
@@ -450,6 +455,7 @@ class NGXDataService:
                 "pe_ratio": float(pe_ratio),
                 "eps": float(eps),
                 "dividend_yield": float(dividend_yield),
+                "is_estimated_fundamentals": is_estimated,
                 "market_cap": float(market_cap),
                 "52_week_high": float(company_data.get("high_52wk", price * 1.25)),
                 "52_week_low": float(company_data.get("low_52wk", price * 0.75)),
@@ -460,6 +466,7 @@ class NGXDataService:
         if resolved in _LAST_KNOWN_COMPANIES:
             cached_c = _LAST_KNOWN_COMPANIES[resolved]
             c_price = float(cached_c.get("price", 0.0))
+            is_estimated = not (cached_c.get("pe_ratio") is not None and cached_c.get("eps") is not None)
             return {
                 "ticker": cached_c.get("symbol", resolved),
                 "name": cached_c.get("name"),
@@ -468,6 +475,7 @@ class NGXDataService:
                 "pe_ratio": float(cached_c.get("pe_ratio", 8.5)),
                 "eps": float(cached_c.get("eps", round(c_price / 8.5 if c_price > 0 else 5.0, 2))),
                 "dividend_yield": float(cached_c.get("dividend_yield", 5.0)),
+                "is_estimated_fundamentals": is_estimated,
                 "market_cap": float(cached_c.get("market_cap", 500e9)),
                 "52_week_high": float(cached_c.get("high_52wk", c_price * 1.25)),
                 "52_week_low": float(cached_c.get("low_52wk", c_price * 0.75)),
@@ -485,6 +493,7 @@ class NGXDataService:
                 "pe_ratio": 8.5,
                 "eps": round(price / 8.5, 2),
                 "dividend_yield": 6.2,
+                "is_estimated_fundamentals": True,
                 "market_cap": float(data.get("market_cap", 500e9)),
                 "52_week_high": float(data.get("high_52wk", price * 1.2)),
                 "52_week_low": float(data.get("low_52wk", price * 0.8)),

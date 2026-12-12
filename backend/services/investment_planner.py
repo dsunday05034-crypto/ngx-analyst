@@ -51,7 +51,9 @@ class InvestmentPlanner:
                     "DANGCEM": 4.8,
                     "SEPLAT": 5.9,
                     "WAPCO": 6.2,
-                    "TRANSCOHP": 2.5,
+                    "TRANSCOHOT": 2.5,
+                    "NESTLE": 4.0,
+                    "BUAFOODS": 3.5,
                     "GEREGU": 3.8,
                     "OANDO": 1.8,
                 }
@@ -81,6 +83,24 @@ class InvestmentPlanner:
             }
             self._price_cache[ticker] = fallback
             return fallback
+
+    @staticmethod
+    def _normalize_sector(sector: str) -> str:
+        """Canonicalize NGX sector names so portfolio holdings and candidate pools match reliably."""
+        s = (sector or "Other").strip().lower()
+        if any(k in s for k in ("ict", "telecom")):
+            return "ICT / Telecommunications"
+        if any(k in s for k in ("bank", "financial", "insurance")):
+            return "Financial Services"
+        if any(k in s for k in ("industrial", "cement", "building")):
+            return "Industrial Goods"
+        if any(k in s for k in ("oil", "gas", "petroleum", "energy")):
+            return "Oil & Gas"
+        if any(k in s for k in ("consumer", "food", "beverage")):
+            return "Consumer Goods"
+        if any(k in s for k in ("service", "hospitality", "hotel")):
+            return "Services"
+        return (sector or "Other").strip() or "Other"
 
     def _select_portfolio_candidates(self, amount: float, strategy: str) -> List[Dict[str, Any]]:
         """
@@ -314,10 +334,10 @@ class InvestmentPlanner:
         existing_total_value = sum(float(h.get("current_value") or 0.0) for h in existing_holdings)
         combined_wealth = existing_total_value + amount
 
-        # 1. Existing Sector Breakdown
+        # 1. Existing Sector Breakdown (normalized so e.g. 'ICT' matches 'Telecommunications')
         existing_sectors: Dict[str, float] = {}
         for h in existing_holdings:
-            sec = (h.get("sector") or "Other").strip()
+            sec = self._normalize_sector(h.get("sector") or "Other")
             val = float(h.get("current_value") or 0.0)
             existing_sectors[sec] = existing_sectors.get(sec, 0.0) + val
 
@@ -336,7 +356,7 @@ class InvestmentPlanner:
             eps = float(h.get("eps") or 0.0)
             div_yield = float(h.get("dividend_yield") or 0.0)
             val = float(h.get("current_value") or 0.0)
-            sector = (h.get("sector") or "Other").strip()
+            sector = self._normalize_sector(h.get("sector") or "Other")
 
             stock_weight_pct = (val / existing_total_value * 100.0) if existing_total_value > 0 else 0.0
             sector_weight_pct = (existing_sectors.get(sector, 0.0) / existing_total_value * 100.0) if existing_total_value > 0 else 0.0
@@ -387,7 +407,7 @@ class InvestmentPlanner:
         # 3. Evaluate candidate universe for "Fresh Buy" (Sector Diversification)
         # Universe of premier blue-chip picks across core NGX sectors
         sector_bluechips = {
-            "Telecommunications": [
+            "ICT / Telecommunications": [
                 {"ticker": "MTNN", "role": "Defensive Telecom & 5G Cash Engine"}
             ],
             "Financial Services": [
@@ -404,11 +424,20 @@ class InvestmentPlanner:
                 {"ticker": "SEPLAT", "role": "Offshore Energy Transition Leader"}
             ],
             "Consumer Goods": [
-                {"ticker": "TRANSCOHP", "role": "Diversified Power & Hospitality Conglomerate"}
+                {"ticker": "BUAFOODS", "role": "Leading Packaged Food & Sugar Producer"},
+                {"ticker": "NESTLE", "role": "Defensive Consumer Staples Franchise"}
+            ],
+            "Services": [
+                {"ticker": "TRANSCOHOT", "role": "Premier Nigerian Hospitality & Tourism Leader"}
             ]
         }
 
-        existing_tickers = { (h.get("ticker") or "").strip().upper() for h in existing_holdings }
+        existing_tickers = set()
+        for h in existing_holdings:
+            raw_t = (h.get("ticker") or "").strip().upper()
+            if raw_t:
+                existing_tickers.add(raw_t)
+                existing_tickers.add(self.data_service._resolve_ticker(raw_t))
 
         fresh_candidates: List[Dict[str, Any]] = []
         for sec_name, candidates in sector_bluechips.items():
@@ -790,7 +819,10 @@ Return a valid JSON object (and nothing else) with these exact keys:
 """
 
         try:
-            response = await asyncio.to_thread(self.ai_analyst.model.generate_content, prompt)
+            response = await asyncio.wait_for(
+                self.ai_analyst.model.generate_content_async(prompt),
+                timeout=15.0
+            )
             text = response.text.strip()
             if text.startswith("```json"):
                 text = text[7:]
