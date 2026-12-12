@@ -51,6 +51,131 @@ class SupabaseDB:
             return False
 
     # ==========================================
+    # PRICE HISTORY (daily snapshot accumulation)
+    # ==========================================
+    _TICKER_RE = re.compile(r"^[A-Z0-9][A-Z0-9._-]{0,19}$")
+    _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+    async def get_price_history(self, ticker: str, limit: int = 400) -> List[Dict[str, Any]]:
+        """
+        Returns stored daily bars for a ticker in chronological order.
+        Empty list when the table has not been created yet or on any error.
+        """
+        if not settings.HAS_SUPABASE or not ticker:
+            return []
+
+        clean_ticker = str(ticker).strip().upper()
+        if not self._TICKER_RE.fullmatch(clean_ticker):
+            return []
+
+        try:
+            safe_limit = max(1, min(int(limit), 2000))
+        except (TypeError, ValueError):
+            safe_limit = 400
+
+        url = f"{self.rest_url}/price_history"
+        params = {
+            "ticker": f"eq.{clean_ticker}",
+            "select": "trade_date,open,high,low,close,volume",
+            "order": "trade_date.desc",
+            "limit": str(safe_limit),
+        }
+        try:
+            async with httpx.AsyncClient(timeout=6.0) as client:
+                res = await client.get(url, params=params, headers=self._admin_headers())
+                if res.status_code in (200, 206):
+                    rows = res.json()
+                    return list(reversed(rows)) if isinstance(rows, list) else []
+                if res.status_code == 404:
+                    logger.debug("Supabase price_history table is not available yet; run supabase_price_history.sql.")
+                else:
+                    logger.warning(f"Supabase get_price_history failed: {res.status_code} {res.text[:200]}")
+        except Exception as e:
+            logger.warning(f"Supabase get_price_history network error: {e}")
+        return []
+
+    async def upsert_price_history(self, rows: List[Dict[str, Any]]) -> int:
+        """
+        Idempotently stores daily bars keyed by (ticker, trade_date).
+        Returns the number of rows accepted for upsert (0 on failure).
+        """
+        if not settings.HAS_SUPABASE or not rows:
+            return 0
+
+        clean_by_key: Dict[tuple, Dict[str, Any]] = {}
+
+        def _num(value, fallback):
+            try:
+                parsed = float(value)
+                return parsed if parsed > 0 else fallback
+            except (TypeError, ValueError):
+                return fallback
+
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+
+            ticker = str(row.get("ticker") or "").strip().upper()
+            trade_date = str(row.get("trade_date") or "").strip()[:10]
+            if not self._TICKER_RE.fullmatch(ticker) or not self._DATE_RE.fullmatch(trade_date):
+                continue
+
+            try:
+                close = float(row.get("close"))
+            except (TypeError, ValueError):
+                continue
+            if close <= 0:
+                continue
+
+            open_p = _num(row.get("open"), close)
+            high_p = _num(row.get("high"), max(open_p, close))
+            low_p = _num(row.get("low"), min(open_p, close))
+            # Guard against inverted OHLC values from upstream feeds.
+            high_p = max(high_p, open_p, close, low_p)
+            low_p = min(low_p, open_p, close, high_p)
+
+            try:
+                volume = max(0, int(float(row.get("volume") or 0)))
+            except (TypeError, ValueError):
+                volume = 0
+
+            clean_by_key[(ticker, trade_date)] = {
+                "ticker": ticker,
+                "trade_date": trade_date,
+                "open": round(open_p, 4),
+                "high": round(high_p, 4),
+                "low": round(low_p, 4),
+                "close": round(close, 4),
+                "volume": volume,
+                "source": "ngnmarket_snapshot",
+            }
+
+        if not clean_by_key:
+            return 0
+
+        url = f"{self.rest_url}/price_history"
+        headers = self._admin_headers()
+        headers["Prefer"] = "resolution=merge-duplicates,return=minimal"
+        payload = list(clean_by_key.values())
+        try:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                res = await client.post(
+                    url,
+                    params={"on_conflict": "ticker,trade_date"},
+                    json=payload,
+                    headers=headers,
+                )
+                if res.status_code in (200, 201, 204):
+                    return len(payload)
+                if res.status_code == 404:
+                    logger.warning("Supabase price_history table missing; run supabase_price_history.sql.")
+                else:
+                    logger.warning(f"Supabase upsert_price_history failed: {res.status_code} {res.text[:300]}")
+        except Exception as e:
+            logger.error(f"Supabase upsert_price_history network error: {e}")
+        return 0
+
+    # ==========================================
     # PORTFOLIO
     # ==========================================
     async def get_portfolio_items(self, user_id: Optional[str] = None, user_token: Optional[str] = None) -> List[Dict[str, Any]]:

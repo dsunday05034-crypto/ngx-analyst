@@ -106,13 +106,22 @@ def _build_chart_data(hist_data) -> Dict[str, Any]:
     sma20_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma20_series]
     sma50_vals = [round(float(v), 2) if not np.isnan(v) else None for v in sma50_series]
 
+    is_simulated = bool(getattr(hist_data, "attrs", {}).get("is_simulated", False))
+    source = str(
+        getattr(hist_data, "attrs", {}).get(
+            "source", "simulated" if is_simulated else "live_api"
+        )
+    )
+
     return {
         "dates": dates,
         "prices": closes,
         "volumes": volumes,
         "sma20": sma20_vals,
         "sma50": sma50_vals,
-        "is_simulated": bool(getattr(hist_data, "attrs", {}).get("is_simulated", False))
+        "is_simulated": is_simulated,
+        "source": source,
+        "bars": len(dates),
     }
 
 @router.get("/{ticker}")
@@ -218,6 +227,8 @@ async def analyze_stock(ticker: str, request: Request) -> Dict[str, Any]:
         "dip_safety": dip_safety,
         "chart_data": chart_data,
         "is_simulated_chart": bool(chart_data and chart_data.get("is_simulated")),
+        "chart_source": (chart_data or {}).get("source"),
+        "chart_bars": (chart_data or {}).get("bars"),
         "is_estimated_fundamentals": bool(company_info.get("is_estimated_fundamentals", False)),
         "is_locked": is_locked
     }

@@ -6,7 +6,7 @@ import time
 import asyncio
 import os
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, date
 from typing import Dict, List, Any, Optional
 from ..config import settings
 
@@ -54,6 +54,46 @@ def mark_quota_blocked(notice: str = ""):
 def get_quota_notice() -> str:
     global _QUOTA_NOTICE
     return _QUOTA_NOTICE or "Live NGX market feed temporarily paused (Monthly API limit reached — resets Nov 1st)."
+
+# The historical chart endpoint is plan-gated on the free NGN Market tier and
+# returns HTTP 403 PLAN_REQUIRED. Remember that for a day so we stop spending
+# quota on a call that cannot succeed.
+_CHART_GATED_UNTIL: float = 0.0
+
+def is_chart_gated() -> bool:
+    return time.time() < _CHART_GATED_UNTIL
+
+def mark_chart_gated(notice: str = ""):
+    global _CHART_GATED_UNTIL
+    _CHART_GATED_UNTIL = time.time() + 86400.0  # Re-check once per day
+    notice = notice or (
+        "Historical chart endpoint requires a paid NGN Market plan; "
+        "using accumulated daily price history instead."
+    )
+    logger.warning(
+        f"NGN Market chart endpoint is plan-gated until "
+        f"{datetime.fromtimestamp(_CHART_GATED_UNTIL).isoformat()}: {notice}"
+    )
+
+def _safe_float(value: Any, fallback: float) -> float:
+    try:
+        parsed = float(value)
+        return parsed if parsed > 0 else fallback
+    except (TypeError, ValueError):
+        return fallback
+
+def _wat_date_from_timestamp(value: Any) -> Optional[date]:
+    """Normalises an ISO timestamp from the feed to its West Africa Time trade date."""
+    if not value:
+        return None
+    try:
+        raw = str(value).strip().replace("Z", "+00:00")
+        parsed = datetime.fromisoformat(raw)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(WAT).date()
+    except (TypeError, ValueError):
+        return None
 
 TICKER_ALIASES = {
     "MTN": "MTNN",
@@ -510,9 +550,14 @@ class NGXDataService:
             cached_df, cached_time = _GLOBAL_CHART_CACHE[resolved]
             if now - cached_time < ttl:
                 return cached_df.tail(period_days)
-        
+
         # 1. Attempt to fetch real OHLCV chart from NGN Market API
-        if not self.use_mock_data and self.api_key and not is_quota_blocked():
+        if (
+            not self.use_mock_data
+            and self.api_key
+            and not is_quota_blocked()
+            and not is_chart_gated()
+        ):
             try:
                 url = f"{self.base_url}/companies/{resolved}/chart"
                 timeout_cfg = httpx.Timeout(8.0, connect=5.0)
@@ -524,27 +569,88 @@ class NGXDataService:
                         if isinstance(candles, list) and len(candles) >= 15:
                             records = []
                             for c in candles:
-                                close_val = float(c.get("close", 0.0) or 0.0)
+                                try:
+                                    close_val = float(c.get("close", 0.0) or 0.0)
+                                except (TypeError, ValueError):
+                                    continue
                                 if close_val <= 0:
                                     continue  # Drop missing/zero candles to prevent RSI/MACD corruption
-                                records.append({
-                                    "date": pd.to_datetime(c.get("date") or c.get("timestamp")),
-                                    "open": float(c.get("open") or close_val),
-                                    "high": float(c.get("high") or close_val),
-                                    "low": float(c.get("low") or close_val),
-                                    "close": close_val,
-                                    "volume": float(c.get("volume") or 0.0)
-                                })
+                                try:
+                                    records.append({
+                                        "date": pd.to_datetime(c.get("date") or c.get("timestamp")),
+                                        "open": _safe_float(c.get("open"), close_val),
+                                        "high": _safe_float(c.get("high"), close_val),
+                                        "low": _safe_float(c.get("low"), close_val),
+                                        "close": close_val,
+                                        "volume": _safe_float(c.get("volume"), 0.0)
+                                    })
+                                except (TypeError, ValueError):
+                                    continue
                             if len(records) >= 15:
                                 df = pd.DataFrame(records).sort_values("date")
                                 df.set_index("date", inplace=True)
                                 df.attrs["is_simulated"] = False
+                                df.attrs["source"] = "live_api"
                                 _GLOBAL_CHART_CACHE[resolved] = (df, now)
                                 return df.tail(period_days)
+                    elif res.status_code == 403:
+                        notice = "Historical chart endpoint requires a paid NGN Market plan."
+                        try:
+                            err = res.json()
+                            code = str((err.get("error") or {}).get("code") or err.get("code") or "")
+                            if code:
+                                notice = f"{notice} ({code})"
+                        except Exception:
+                            pass
+                        mark_chart_gated(notice)
+                    elif res.status_code == 429:
+                        mark_quota_blocked("Historical chart request hit the monthly API limit.")
             except Exception as e:
-                logger.info(f"API chart fetch for {resolved} skipped ({e}). Using deterministic anchor.")
+                logger.info(f"API chart fetch for {resolved} skipped ({e}). Using stored/simulated history.")
 
-        # 2. Deterministic anchor using real live metrics (Zero random shuffling across restarts)
+        # 2. Real history accumulated by our own daily snapshot job
+        if not self.use_mock_data and settings.HAS_SUPABASE:
+            try:
+                from ..models.supabase_db import supabase_db
+
+                min_bars = max(5, int(getattr(settings, "PRICE_HISTORY_MIN_BARS", 30) or 30))
+                limit = max(period_days, min_bars)
+                stored_rows = await supabase_db.get_price_history(resolved, limit=limit)
+                if len(stored_rows) >= min_bars:
+                    records = []
+                    for bar in stored_rows:
+                        try:
+                            close_val = float(bar.get("close") or 0.0)
+                        except (TypeError, ValueError):
+                            continue
+                        if close_val <= 0:
+                            continue
+                        open_val = _safe_float(bar.get("open"), close_val)
+                        high_val = _safe_float(bar.get("high"), max(open_val, close_val))
+                        low_val = _safe_float(bar.get("low"), min(open_val, close_val))
+                        records.append({
+                            "date": pd.to_datetime(bar.get("trade_date")),
+                            "open": open_val,
+                            "high": max(high_val, open_val, close_val),
+                            "low": min(low_val, open_val, close_val),
+                            "close": close_val,
+                            "volume": _safe_float(bar.get("volume"), 0.0)
+                        })
+                    if len(records) >= min_bars:
+                        df = pd.DataFrame(records).sort_values("date")
+                        df.set_index("date", inplace=True)
+                        df.attrs["is_simulated"] = False
+                        df.attrs["source"] = "snapshot_history"
+                        _GLOBAL_CHART_CACHE[resolved] = (df, now)
+                        logger.info(
+                            f"Using {len(df)} accumulated daily bars for {resolved} "
+                            f"(chart API {'gated' if is_chart_gated() else 'unavailable'})."
+                        )
+                        return df.tail(period_days)
+            except Exception as e:
+                logger.warning(f"Stored price history lookup for {resolved} skipped: {e}")
+
+        # 3. Deterministic anchor using real live metrics (Zero random shuffling across restarts)
         if base_price is None:
             price_info = await self.get_stock_price(ticker)
             base_price = price_info["price"] if price_info else 100.0
@@ -580,7 +686,73 @@ class NGXDataService:
         })
         df.set_index("date", inplace=True)
         df.attrs["is_simulated"] = True
+        df.attrs["source"] = "simulated"
         return df
+
+    async def fetch_daily_snapshot_rows(self, limit: int = 500) -> List[Dict[str, Any]]:
+        """
+        One-call market-wide snapshot mapped to daily OHLCV rows for price_history.
+        The trade date comes from the feed's last_updated timestamp so a stale
+        afternoon feed is stored under the session it actually belongs to.
+        """
+        if self.use_mock_data or not self.api_key or is_quota_blocked():
+            return []
+
+        try:
+            timeout_cfg = httpx.Timeout(12.0, connect=5.0)
+            async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+                res = await client.get(
+                    f"{self.base_url}/companies",
+                    params={"limit": limit},
+                    headers=self.headers,
+                )
+        except Exception as e:
+            logger.warning(f"Daily price snapshot fetch failed: {e}")
+            return []
+
+        if res.status_code == 429:
+            mark_quota_blocked("Daily price snapshot hit the monthly API limit.")
+            return []
+        if res.status_code != 200:
+            logger.warning(f"Daily price snapshot returned HTTP {res.status_code}")
+            return []
+
+        try:
+            items = res.json().get("data", {}).get("data", []) or []
+        except Exception as e:
+            logger.warning(f"Daily price snapshot returned invalid JSON: {e}")
+            return []
+
+        today_wat = datetime.now(WAT).date()
+        rows: List[Dict[str, Any]] = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            symbol = str(item.get("symbol") or "").strip().upper()
+            if not symbol:
+                continue
+            close = _safe_float(item.get("price"), 0.0)
+            if close <= 0:
+                continue
+
+            trade_date = _wat_date_from_timestamp(item.get("last_updated")) or today_wat
+            if trade_date > today_wat:
+                trade_date = today_wat
+
+            open_p = _safe_float(item.get("prev_close"), close)
+            high_p = _safe_float(item.get("day_high"), max(open_p, close))
+            low_p = _safe_float(item.get("day_low"), min(open_p, close))
+            rows.append({
+                "ticker": symbol,
+                "trade_date": trade_date.isoformat(),
+                "open": round(open_p, 4),
+                "high": round(max(high_p, open_p, close), 4),
+                "low": round(min(low_p, open_p, close), 4),
+                "close": round(close, 4),
+                "volume": max(0, int(_safe_float(item.get("volume"), 0.0))),
+            })
+
+        return rows
 
     async def get_market_overview(self) -> Dict[str, Any]:
         """Fetch NGX daily snapshot, top gainers, top losers, and top market cap stocks."""

@@ -16,6 +16,7 @@ from .api.routes import stocks, analysis, portfolio, watchlist, email, planner, 
 from .config import settings
 from .services.opportunity_scanner import opportunity_scanner
 from .services.email_notifier import email_notifier
+from .services.price_history import record_daily_price_snapshot
 from .models.supabase_db import supabase_db
 
 logger = logging.getLogger(__name__)
@@ -106,15 +107,42 @@ async def _autonomous_daily_digest_worker():
 
         await asyncio.sleep(120)
 
+async def _autonomous_price_snapshot_worker():
+    """
+    Records one daily close snapshot after the NGX session closes.
+
+    Runs at/after 17:10 WAT on trading days and also catches up immediately if
+    the process starts later in the evening. Idempotent upserts make reruns safe.
+    """
+    logger.info("Autonomous price snapshot scheduler active (Target: 17:10 WAT, Monday - Friday).")
+    _last_run_date = None
+
+    while True:
+        try:
+            lagos_now = datetime.now(WAT)
+            today_str = lagos_now.strftime("%Y-%m-%d")
+            after_close = lagos_now.hour > 17 or (lagos_now.hour == 17 and lagos_now.minute >= 10)
+
+            if lagos_now.weekday() < 5 and after_close and _last_run_date != today_str:
+                _last_run_date = today_str
+                await record_daily_price_snapshot(trigger_source="scheduler")
+        except Exception as err:
+            logger.error(f"Error in autonomous price snapshot loop: {err}")
+
+        await asyncio.sleep(120)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    worker_task = asyncio.create_task(_autonomous_daily_digest_worker())
+    digest_task = asyncio.create_task(_autonomous_daily_digest_worker())
+    snapshot_task = asyncio.create_task(_autonomous_price_snapshot_worker())
     yield
-    worker_task.cancel()
-    try:
-        await worker_task
-    except asyncio.CancelledError:
-        pass
+    for task in (digest_task, snapshot_task):
+        task.cancel()
+    for task in (digest_task, snapshot_task):
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
 
 app = FastAPI(title="NGX Stock Analysis Bot", lifespan=lifespan)
 
@@ -172,6 +200,17 @@ async def trigger_cron_digest(request: Request, secret: Optional[str] = Query(No
     # and never times out or disables the job
     asyncio.create_task(_dispatch_daily_digest_batch(trigger_source="external_cron_endpoint"))
     return {"status": "accepted", "message": "Daily digest dispatch initiated in background"}
+
+# External Cron Trigger for the daily price-history snapshot (no emails sent)
+@app.post("/api/cron/snapshot-prices")
+@app.get("/api/cron/snapshot-prices")
+async def trigger_cron_price_snapshot(request: Request, secret: Optional[str] = Query(None)):
+    auth_secret = secret or request.headers.get("X-Cron-Secret") or request.headers.get("X-Cron-Key")
+    if not settings.CRON_SECRET or not auth_secret or not hmac.compare_digest(auth_secret, settings.CRON_SECRET):
+        raise HTTPException(status_code=403, detail="Unauthorized cron trigger")
+
+    asyncio.create_task(record_daily_price_snapshot(trigger_source="external_cron_endpoint"))
+    return {"status": "accepted", "message": "Daily price snapshot initiated in background"}
 
 # 1-Click Unsubscribe Endpoint
 @app.get("/unsubscribe", response_class=HTMLResponse)

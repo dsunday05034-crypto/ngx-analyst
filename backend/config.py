@@ -35,6 +35,10 @@ class Settings:
     # Guest AI Quota Limit (Free tier distinct stocks per day)
     GUEST_DAILY_AI_LIMIT: int = int(os.getenv("GUEST_DAILY_AI_LIMIT", "3"))
 
+    # Historical price accumulation (free-plan substitute for gated chart API)
+    ENABLE_PRICE_SNAPSHOTS: bool = os.getenv("ENABLE_PRICE_SNAPSHOTS", "true").strip().lower() not in ("0", "false", "no")
+    PRICE_HISTORY_MIN_BARS: int = int(os.getenv("PRICE_HISTORY_MIN_BARS", "30"))
+
     # Allowed CORS Origins
     ALLOWED_ORIGINS: List[str] = [
         "https://analyst.danielsunday.name.ng",
