@@ -46,6 +46,25 @@ class TestSecurityAndRoutes(unittest.TestCase):
             run_coro(main_mod.trigger_cron_digest(req, secret=None))
         self.assertEqual(ctx.exception.status_code, 403)
 
+    def test_cron_price_snapshot_requires_secret_and_dispatches(self):
+        with self.assertRaises(HTTPException) as ctx:
+            run_coro(main_mod.trigger_cron_price_snapshot(_make_request({}), secret=None))
+        self.assertEqual(ctx.exception.status_code, 403)
+
+        req_ok = _make_request({"X-Cron-Secret": "unit-test-cron-secret"})
+
+        def consume_task(coro):
+            coro.close()
+            return MagicMock()
+
+        with patch.object(main_mod, "record_daily_price_snapshot", new=AsyncMock(return_value={"status": "completed"})) as mock_snapshot, \
+             patch.object(main_mod.asyncio, "create_task", side_effect=consume_task) as mock_task:
+            res = run_coro(main_mod.trigger_cron_price_snapshot(req_ok, secret=None))
+
+        self.assertEqual(res["status"], "accepted")
+        mock_snapshot.assert_called_once_with(trigger_source="external_cron_endpoint")
+        mock_task.assert_called_once()
+
     def test_unsubscribe_requires_valid_hmac_and_escapes_html(self):
         email = "user+<script>@example.com"
         with self.assertRaises(HTTPException) as ctx_missing:

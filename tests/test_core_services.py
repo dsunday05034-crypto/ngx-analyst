@@ -1,17 +1,29 @@
 import asyncio
+import time
 import unittest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
 from tests._test_env import ensure_test_dependencies, run_coro
 
 ensure_test_dependencies()
 
 from backend.api.routes.analysis import reconcile_recommendation
+from backend.config import settings
+from backend.models.supabase_db import SupabaseDB, supabase_db
 from backend.services import ngx_data
 from backend.services.dip_safety import DipSafetyAnalyzer
 from backend.services.investment_planner import InvestmentPlanner
 from backend.services.ngx_data import NGXDataService
 from backend.services.opportunity_scanner import OpportunityScanner
+
+try:
+    import pandas as _pandas
+
+    _HAS_REAL_PANDAS = getattr(_pandas, "__spec__", None) is not None and not isinstance(
+        getattr(_pandas, "DataFrame", None), MagicMock
+    )
+except Exception:
+    _HAS_REAL_PANDAS = False
 
 
 class TestCoreServices(unittest.TestCase):
@@ -191,6 +203,126 @@ class TestCoreServices(unittest.TestCase):
             {"price": 99.0},
         )
         self.assertEqual(extended_verdict["verdict"], "HOLD / WATCHLIST")
+
+    @unittest.skipUnless(_HAS_REAL_PANDAS, "pandas is stubbed in this environment")
+    def test_chart_403_opens_plan_gate_and_is_not_retried(self):
+        ngx_data._QUOTA_BLOCKED_UNTIL = 0.0
+        ngx_data._CHART_GATED_UNTIL = 0.0
+        ngx_data._GLOBAL_CHART_CACHE.clear()
+        self.addCleanup(setattr, ngx_data, "_CHART_GATED_UNTIL", 0.0)
+        self.addCleanup(ngx_data._GLOBAL_CHART_CACHE.clear)
+
+        svc = NGXDataService(api_key="test_key", use_mock_data=False)
+        resp = MagicMock(status_code=403)
+        resp.json.return_value = {"error": {"code": "PLAN_REQUIRED"}}
+
+        fake_client = MagicMock()
+        fake_client.__aenter__ = AsyncMock(return_value=fake_client)
+        fake_client.__aexit__ = AsyncMock(return_value=False)
+        fake_client.get = AsyncMock(return_value=resp)
+
+        with patch("backend.services.ngx_data.httpx.AsyncClient", return_value=fake_client), \
+             patch.object(type(settings), "HAS_SUPABASE", new_callable=PropertyMock, return_value=False), \
+             patch.object(svc, "get_stock_price", new=AsyncMock(return_value={"price": 100.0})):
+            df_first = run_coro(svc.get_historical_data("DANGCEM"))
+            df_second = run_coro(svc.get_historical_data("DANGCEM"))
+
+        self.assertTrue(df_first.attrs["is_simulated"])
+        self.assertEqual(df_first.attrs["source"], "simulated")
+        self.assertTrue(ngx_data.is_chart_gated())
+        self.assertEqual(fake_client.get.await_count, 1)
+        self.assertTrue(df_second.attrs["is_simulated"])
+
+    @unittest.skipUnless(_HAS_REAL_PANDAS, "pandas is stubbed in this environment")
+    def test_stored_history_is_used_when_chart_api_is_unavailable(self):
+        ngx_data._QUOTA_BLOCKED_UNTIL = 0.0
+        ngx_data._CHART_GATED_UNTIL = time.time() + 3600
+        ngx_data._GLOBAL_CHART_CACHE.clear()
+        self.addCleanup(setattr, ngx_data, "_CHART_GATED_UNTIL", 0.0)
+        self.addCleanup(ngx_data._GLOBAL_CHART_CACHE.clear)
+
+        svc = NGXDataService(api_key="test_key", use_mock_data=False)
+        stored = [
+            {
+                "trade_date": f"2026-11-{day:02d}",
+                "open": 100.0 + day,
+                "high": 102.0 + day,
+                "low": 99.0 + day,
+                "close": 101.0 + day,
+                "volume": 1000 + day,
+            }
+            for day in range(1, 31)
+        ]
+
+        with patch.object(type(settings), "HAS_SUPABASE", new_callable=PropertyMock, return_value=True), \
+             patch.object(supabase_db, "get_price_history", new=AsyncMock(return_value=stored)):
+            df = run_coro(svc.get_historical_data("DANGCEM", period_days=200))
+
+        self.assertFalse(df.attrs["is_simulated"])
+        self.assertEqual(df.attrs["source"], "snapshot_history")
+        self.assertEqual(len(df), 30)
+        self.assertAlmostEqual(float(df["close"].iloc[-1]), 131.0)
+
+    def test_snapshot_rows_follow_feed_trade_date_and_skip_bad_prices(self):
+        svc = NGXDataService(api_key="test_key", use_mock_data=False)
+        resp = MagicMock(status_code=200)
+        resp.json.return_value = {
+            "data": {
+                "data": [
+                    {
+                        "symbol": "DANGCEM",
+                        "price": 1190.7,
+                        "prev_close": 1180.0,
+                        "day_high": 1195.0,
+                        "day_low": 1175.0,
+                        "volume": 271102,
+                        "last_updated": "2026-12-11T16:00:09.000Z",
+                    },
+                    {"symbol": "ZERO", "price": 0, "last_updated": "2026-12-11T16:00:09.000Z"},
+                    {"symbol": "", "price": 5.0},
+                ]
+            }
+        }
+        fake_client = MagicMock()
+        fake_client.__aenter__ = AsyncMock(return_value=fake_client)
+        fake_client.__aexit__ = AsyncMock(return_value=False)
+        fake_client.get = AsyncMock(return_value=resp)
+
+        with patch("backend.services.ngx_data.httpx.AsyncClient", return_value=fake_client):
+            rows = run_coro(svc.fetch_daily_snapshot_rows())
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["ticker"], "DANGCEM")
+        self.assertEqual(rows[0]["trade_date"], "2026-12-11")
+        self.assertGreaterEqual(rows[0]["high"], rows[0]["close"])
+        self.assertLessEqual(rows[0]["low"], rows[0]["close"])
+
+    def test_price_history_upsert_validates_and_dedupes(self):
+        db = SupabaseDB()
+        resp = MagicMock(status_code=201)
+        fake_client = MagicMock()
+        fake_client.__aenter__ = AsyncMock(return_value=fake_client)
+        fake_client.__aexit__ = AsyncMock(return_value=False)
+        fake_client.post = AsyncMock(return_value=resp)
+
+        rows = [
+            {"ticker": "DANGCEM", "trade_date": "2026-12-11", "open": 1180, "high": 1195, "low": 1175, "close": 1190.7, "volume": 100},
+            {"ticker": "DANGCEM", "trade_date": "2026-12-11", "close": 1191.0, "volume": 200},
+            {"ticker": "BAD),x", "trade_date": "2026-12-11", "close": 10},
+            {"ticker": "GTCO", "trade_date": "not-a-date", "close": 50},
+            {"ticker": "ZERO", "trade_date": "2026-12-11", "close": 0},
+        ]
+
+        with patch.object(type(settings), "HAS_SUPABASE", new_callable=PropertyMock, return_value=True), \
+             patch("backend.models.supabase_db.httpx.AsyncClient", return_value=fake_client):
+            saved = run_coro(db.upsert_price_history(rows))
+
+        self.assertEqual(saved, 1)
+        payload = fake_client.post.await_args.kwargs["json"]
+        self.assertEqual(len(payload), 1)
+        self.assertEqual(payload[0]["ticker"], "DANGCEM")
+        self.assertEqual(payload[0]["close"], 1191.0)
+        self.assertEqual(fake_client.post.await_args.kwargs["params"], {"on_conflict": "ticker,trade_date"})
 
 
 if __name__ == "__main__":
