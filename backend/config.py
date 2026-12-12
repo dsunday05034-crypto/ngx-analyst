@@ -54,5 +54,21 @@ class Settings:
         return bool(self.SUPABASE_URL and self.SUPABASE_ANON_KEY)
 
 settings = Settings()
-if settings.SECRET_KEY == _DEFAULT_SECRET_KEY:
-    logger.warning("SECRET_KEY is using the built-in default; set a strong SECRET_KEY in your environment.")
+
+# Render sets RENDER_EXTERNAL_URL only on public web services, so this guard
+# fails the app fast in production without affecting cron jobs or local dev.
+_IS_HOSTED_WEB = bool(os.getenv("RENDER_EXTERNAL_URL")) or (
+    os.getenv("ENVIRONMENT", "").strip().lower() == "production"
+)
+_INSECURE_SECRET = settings.SECRET_KEY in ("", _DEFAULT_SECRET_KEY) or len(settings.SECRET_KEY) < 32
+
+if _INSECURE_SECRET:
+    if _IS_HOSTED_WEB:
+        raise RuntimeError(
+            "SECRET_KEY must be set to a strong, unique value (>= 32 chars) in production; "
+            "refusing to start with a missing, default, or weak SECRET_KEY."
+        )
+    logger.warning(
+        "SECRET_KEY is using the built-in default or is too short; "
+        "set a strong SECRET_KEY (>= 32 chars) in your environment."
+    )
