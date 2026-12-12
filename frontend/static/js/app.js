@@ -1127,23 +1127,32 @@ function populateUI(data) {
     if (techGrid) techGrid.classList.remove('hidden');
     if (techLocked) techLocked.classList.add('hidden');
 
-    // Data transparency badges (live OHLCV vs simulated model; live vs sector-estimated fundamentals)
+    // Data transparency badges (live OHLCV vs accumulated history vs simulated model; live vs sector-estimated fundamentals)
     const chartBadge = document.getElementById('chart-source-badge');
     const chartSub = document.getElementById('chart-source-subtitle');
     const isSimulatedChart = Boolean(data.is_simulated_chart || data.chart_data?.is_simulated);
+    const chartSource = String(data.chart_source || data.chart_data?.source || (isSimulatedChart ? 'simulated' : 'live_api'));
+    const chartBars = Number(data.chart_bars || data.chart_data?.bars || data.chart_data?.dates?.length || 0);
     if (chartBadge) {
         if (isSimulatedChart) {
             chartBadge.textContent = "Simulated Trend Model";
             chartBadge.className = "text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800";
+        } else if (chartSource === "snapshot_history") {
+            chartBadge.textContent = "Accumulated Real Prices";
+            chartBadge.className = "text-[10px] font-black px-2 py-0.5 rounded-full bg-[#EBF5F0] border border-[#7BB69E]/40 text-[#246348]";
         } else {
             chartBadge.textContent = "Live OHLCV History";
             chartBadge.className = "text-[10px] font-black px-2 py-0.5 rounded-full bg-[#EBF5F0] border border-[#7BB69E]/40 text-[#246348]";
         }
     }
     if (chartSub) {
-        chartSub.textContent = isSimulatedChart
-            ? "Historical OHLCV candles unavailable; showing live-price-anchored simulated model"
-            : "Daily closing price with SMA overlays and volume trend • Verified NGX candle history";
+        if (isSimulatedChart) {
+            chartSub.textContent = "Historical OHLCV candles unavailable; showing live-price-anchored simulated model";
+        } else if (chartSource === "snapshot_history") {
+            chartSub.textContent = `Real daily NGX closes recorded by NGX Analyst since launch (${chartBars} sessions). This series grows every trading day; premium live history is not on the current data plan.`;
+        } else {
+            chartSub.textContent = "Daily closing price with SMA overlays and volume trend • Verified NGX candle history";
+        }
     }
 
     const fundSub = document.getElementById('fund-source-subtitle');
