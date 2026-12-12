@@ -1,8 +1,12 @@
+import logging
 import os
 from typing import List
 from dotenv import load_dotenv
 
 load_dotenv()
+
+_DEFAULT_SECRET_KEY = "ngx-analyst-secure-token-secret-2026"
+logger = logging.getLogger(__name__)
 
 class Settings:
     NGN_MARKET_API_KEY: str = os.getenv("NGN_MARKET_API_KEY", "")
@@ -19,7 +23,7 @@ class Settings:
     SUPABASE_SERVICE_ROLE_KEY: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     
     # Security & Tokens
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "ngx-analyst-secure-token-secret-2026")
+    SECRET_KEY: str = os.getenv("SECRET_KEY", _DEFAULT_SECRET_KEY)
     
     # Cloudflare Turnstile Bot Protection
     TURNSTILE_SITE_KEY: str = os.getenv("TURNSTILE_SITE_KEY", "0x4AAAAAAFOQdTKRfgecCPmA")
@@ -50,3 +54,5 @@ class Settings:
         return bool(self.SUPABASE_URL and self.SUPABASE_ANON_KEY)
 
 settings = Settings()
+if settings.SECRET_KEY == _DEFAULT_SECRET_KEY:
+    logger.warning("SECRET_KEY is using the built-in default; set a strong SECRET_KEY in your environment.")

@@ -10,6 +10,7 @@ import asyncio
 import os
 import hmac
 import hashlib
+import html
 import logging
 from .api.routes import stocks, analysis, portfolio, watchlist, email, planner, account
 from .config import settings
@@ -150,6 +151,7 @@ templates = Jinja2Templates(directory=templates_dir)
 templates.env.globals["supabase_url"] = settings.SUPABASE_URL
 templates.env.globals["supabase_anon_key"] = settings.SUPABASE_ANON_KEY
 templates.env.globals["support_email"] = settings.SUPPORT_EMAIL
+templates.env.globals["turnstile_site_key"] = settings.TURNSTILE_SITE_KEY
 
 # Healthcheck & DB Keep-Alive
 @app.get("/healthz")
@@ -162,8 +164,8 @@ async def health_check():
 @app.post("/api/cron/dispatch-digest")
 @app.get("/api/cron/dispatch-digest")
 async def trigger_cron_digest(request: Request, secret: Optional[str] = Query(None)):
-    auth_secret = secret or request.headers.get("X-Cron-Secret")
-    if settings.CRON_SECRET and auth_secret != settings.CRON_SECRET:
+    auth_secret = secret or request.headers.get("X-Cron-Secret") or request.headers.get("X-Cron-Key")
+    if not settings.CRON_SECRET or not auth_secret or not hmac.compare_digest(auth_secret, settings.CRON_SECRET):
         raise HTTPException(status_code=403, detail="Unauthorized cron trigger")
 
     # Run dispatch in background task so cron-job.org receives an immediate 200 OK (<50ms)
@@ -176,17 +178,18 @@ async def trigger_cron_digest(request: Request, secret: Optional[str] = Query(No
 async def unsubscribe_page(email: str = Query(...), token: Optional[str] = Query(None)):
     clean_email = email.strip().lower()
 
-    # Verify HMAC token
+    # Verify required HMAC token
     expected_token = hmac.new(
         settings.SECRET_KEY.encode(),
         clean_email.encode(),
         hashlib.sha256
     ).hexdigest()[:16]
 
-    if token and token != expected_token:
-        raise HTTPException(status_code=400, detail="Invalid unsubscribe token")
+    if not token or not hmac.compare_digest(token.strip(), expected_token):
+        raise HTTPException(status_code=403, detail="Invalid or missing unsubscribe token")
 
-    success = await supabase_db.unsubscribe(clean_email)
+    await supabase_db.unsubscribe(clean_email)
+    safe_email = html.escape(clean_email)
 
     return f"""
     <!DOCTYPE html>
@@ -195,18 +198,18 @@ async def unsubscribe_page(email: str = Query(...), token: Optional[str] = Query
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Unsubscribed | NGX Analyst</title>
-        <link rel="stylesheet" href="/static/css/styles.css">
+        <link rel="stylesheet" href="/static/css/custom.css">
     </head>
-    <body class="bg-[#0c1611] text-white flex items-center justify-center min-h-screen p-4 font-sans">
-        <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center shadow-2xl">
-            <div class="w-14 h-14 rounded-full bg-emerald-950 border border-emerald-700/60 flex items-center justify-center mx-auto mb-4 text-2xl">
+    <body style="margin:0;min-height:100vh;background:#0c1611;color:#ffffff;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+        <div style="max-width:420px;width:100%;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:32px;text-align:center;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
+            <div style="width:56px;height:56px;border-radius:9999px;background:#022c22;border:1px solid rgba(4,120,87,0.6);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px;">
                 🛡️
             </div>
-            <h1 class="text-xl font-bold mb-2">Unsubscribed Successfully</h1>
-            <p class="text-sm text-gray-400 mb-6">
-                <strong>{clean_email}</strong> has been removed from all automated daily market digests and opportunity radar emails.
+            <h1 style="font-size:20px;font-weight:700;margin:0 0 8px;">Unsubscribed Successfully</h1>
+            <p style="font-size:14px;color:#94a3b8;line-height:1.5;margin:0 0 24px;">
+                <strong style="color:#f8fafc;">{safe_email}</strong> has been removed from all automated daily market digests and opportunity radar emails.
             </p>
-            <a href="/" class="inline-block px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all">
+            <a href="/" style="display:inline-block;padding:10px 20px;background:#059669;color:#ffffff;font-weight:700;font-size:12px;border-radius:12px;text-decoration:none;">
                 Return to Homepage
             </a>
         </div>

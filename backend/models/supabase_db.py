@@ -1,5 +1,6 @@
 import httpx
 import logging
+import re
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 from ..config import settings
@@ -94,19 +95,26 @@ class SupabaseDB:
             raise e
 
     async def delete_portfolio_item(self, item_id: str, user_id: Optional[str] = None, user_token: Optional[str] = None) -> bool:
-        if not settings.HAS_SUPABASE or not user_id:
+        if not settings.HAS_SUPABASE or not user_id or not item_id:
+            return False
+
+        raw_ids = [part.strip() for part in item_id.split(",") if part.strip()]
+        if not raw_ids or any(not re.fullmatch(r"[A-Za-z0-9_-]+", part) for part in raw_ids):
             return False
 
         url = f"{self.rest_url}/portfolio_items"
-        clean_ids = item_id.strip()
-        if "," in clean_ids:
+        clean_ids = ",".join(raw_ids)
+        if len(raw_ids) > 1:
             params = {"id": f"in.({clean_ids})", "user_id": f"eq.{user_id}"}
         else:
             params = {"id": f"eq.{clean_ids}", "user_id": f"eq.{user_id}"}
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
                 res = await client.delete(url, params=params, headers=self._headers(user_token))
-                return res.status_code in (200, 204)
+                if res.status_code == 200:
+                    data = res.json()
+                    return isinstance(data, list) and len(data) > 0
+                return res.status_code == 204
         except Exception as e:
             logger.error(f"Supabase delete_portfolio error: {e}")
             return False
@@ -153,15 +161,18 @@ class SupabaseDB:
             return False
 
     async def delete_watchlist_item(self, ticker: str, user_id: Optional[str] = None, user_token: Optional[str] = None) -> bool:
-        if not settings.HAS_SUPABASE or not user_id:
+        if not settings.HAS_SUPABASE or not user_id or not ticker:
             return False
 
         url = f"{self.rest_url}/watchlist_items"
-        params = {"ticker": f"eq.{ticker.upper()}", "user_id": f"eq.{user_id}"}
+        params = {"ticker": f"eq.{ticker.strip().upper()}", "user_id": f"eq.{user_id}"}
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
                 res = await client.delete(url, params=params, headers=self._headers(user_token))
-                return res.status_code in (200, 204)
+                if res.status_code == 200:
+                    data = res.json()
+                    return isinstance(data, list) and len(data) > 0
+                return res.status_code == 204
         except Exception as e:
             logger.error(f"Supabase delete_watchlist error: {e}")
             return False
@@ -169,22 +180,50 @@ class SupabaseDB:
     # ==========================================
     # EMAIL SUBSCRIBERS
     # ==========================================
-    async def save_subscriber(self, email: str, frequency: str = "daily", user_id: Optional[str] = None) -> bool:
+    async def save_subscriber(self, email: str, frequency: Optional[str] = None, user_id: Optional[str] = None) -> bool:
         if not settings.HAS_SUPABASE:
             return False
 
+        clean_email = email.strip().lower()
         url = f"{self.rest_url}/email_subscribers"
-        payload = {
-            "email": email.strip().lower(),
-            "frequency": frequency,
-            "user_id": user_id,
-            "is_active": True
+        base_payload: Dict[str, Any] = {
+            "email": clean_email,
+            "is_active": True,
         }
+        if frequency is not None:
+            base_payload["frequency"] = frequency
         headers = self._admin_headers()
-        headers["Prefer"] = "resolution=merge-duplicates"
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
-                res = await client.post(url, json=payload, headers=headers)
+                # Explicit upsert by email. PostgREST's merge-duplicates only
+                # resolves on the primary key, so without a UNIQUE(email)
+                # constraint a re-subscribe would insert a duplicate row. Look
+                # the address up first to keep subscriber records unique and to
+                # avoid depending on a DB constraint for correctness.
+                existing = await client.get(
+                    url,
+                    params={"email": f"eq.{clean_email}", "select": "id", "limit": "1"},
+                    headers=headers,
+                )
+                if existing.status_code == 200 and existing.json():
+                    # Only update the owner/frequency when we actually have a
+                    # value. A guest re-subscribing an existing address must not
+                    # null out the link to the registered account or reset a
+                    # weekly subscriber back to the daily default.
+                    patch_payload = dict(base_payload)
+                    if user_id is not None:
+                        patch_payload["user_id"] = user_id
+                    res = await client.patch(
+                        url,
+                        params={"email": f"eq.{clean_email}"},
+                        json=patch_payload,
+                        headers=headers,
+                    )
+                else:
+                    insert_payload = dict(base_payload)
+                    insert_payload.setdefault("frequency", "daily")
+                    insert_payload["user_id"] = user_id
+                    res = await client.post(url, json=insert_payload, headers=headers)
                 return res.status_code in (200, 201, 204)
         except Exception as e:
             logger.error(f"Supabase save_subscriber error: {e}")

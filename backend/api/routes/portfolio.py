@@ -19,11 +19,11 @@ data_service = NGXDataService(api_key=settings.NGN_MARKET_API_KEY, use_mock_data
 ai_analyst = AIAnalyst()
 
 class PortfolioItemCreate(BaseModel):
-    ticker: str = Field(..., example="MTN")
-    shares: float = Field(..., gt=0, example=500)
-    buy_price: float = Field(..., gt=0, example=820.0)
-    buy_date: Optional[str] = Field(default=None, example="2026-08-15")
-    notes: Optional[str] = Field(default="", example="Long-term dividend hold via Bamboo")
+    ticker: str = Field(..., min_length=1, max_length=20, example="MTN")
+    shares: float = Field(..., gt=0, lt=1e9, example=500)
+    buy_price: float = Field(..., gt=0, lt=1e7, example=820.0)
+    buy_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", example="2026-08-15")
+    notes: Optional[str] = Field(default="", max_length=300, example="Long-term dividend hold via Bamboo")
 
 def _extract_token(request: Request) -> Optional[str]:
     auth = request.headers.get("Authorization")

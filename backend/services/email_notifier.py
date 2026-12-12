@@ -36,7 +36,9 @@ class EmailNotifier:
             clean_email.encode(),
             hashlib.sha256
         ).hexdigest()[:16]
-        unsub_url = f"https://analyst.danielsunday.name.ng/unsubscribe?email={clean_email}&token={token}"
+        from urllib.parse import quote
+        unsub_url = f"https://analyst.danielsunday.name.ng/unsubscribe?email={quote(clean_email)}&token={token}"
+        safe_email = html.escape(clean_email)
 
         footer_html = f"""
         <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #1e293b; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; line-height: 1.6; color: #64748b;">
@@ -44,7 +46,7 @@ class EmailNotifier:
                 <strong>Regulatory Disclaimer:</strong> NGX Analyst is an automated financial research and algorithmic analysis tool designed strictly for informational and educational purposes. It does not constitute financial, investment, or trading advice under the Nigerian Investments and Securities Act (ISA) or SEC regulations. Market data may be delayed.
             </p>
             <p style="margin-bottom: 8px;">
-                You received this email because you subscribed to daily market updates for <strong>{clean_email}</strong>.
+                You received this email because you subscribed to daily market updates for <strong>{safe_email}</strong>.
             </p>
             <p style="margin-top: 12px;">
                 <a href="{unsub_url}" style="color: #10b981; text-decoration: underline; font-weight: bold;">Unsubscribe from daily digests</a> &bull; 

@@ -61,14 +61,10 @@ DROP POLICY IF EXISTS "Allow anon insertion of email subscribers" ON public.emai
 DROP POLICY IF EXISTS "Allow service role full access to email subscribers" ON public.email_subscribers;
 DROP POLICY IF EXISTS "Enable read access for all users" ON public.email_subscribers;
 
--- Allow public / anon to subscribe (INSERT only with valid email format)
-CREATE POLICY "Allow anon insertion of email subscribers"
-ON public.email_subscribers FOR INSERT
-WITH CHECK (
-    email IS NOT NULL AND 
-    length(email) <= 120 AND 
-    email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
-);
+-- SECURITY: No anon / public INSERT policy.
+-- Subscription writes go through the backend (service_role) after Turnstile
+-- validation, so the public anon key must NOT be able to insert here directly.
+-- The DROP statements above remove any previously-created anon insert policy.
 
 -- CRITICAL: Anon / public is NOT granted SELECT access.
 -- Only authenticated users (or the service_role) can view or manage rows.

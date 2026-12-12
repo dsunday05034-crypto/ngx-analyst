@@ -8,6 +8,8 @@ from ...services.opportunity_scanner import opportunity_scanner
 from ...services.turnstile import verify_turnstile_token
 from ...config import settings
 from ..auth import get_current_user_optional
+import hashlib
+import hmac
 import re
 
 router = APIRouter()
@@ -23,6 +25,19 @@ def get_client_ip(request: Request) -> Optional[str]:
     if x_forwarded:
         return x_forwarded.split(",")[0].strip()
     return request.client.host if request.client else None
+
+def _verify_cron_secret(request: Request, key: Optional[str] = None) -> bool:
+    provided = key or request.headers.get("X-Cron-Key") or request.headers.get("X-Cron-Secret")
+    return bool(settings.CRON_SECRET and provided and hmac.compare_digest(provided, settings.CRON_SECRET))
+
+async def _enforce_guest_turnstile(user: Optional[Dict[str, Any]], token: Optional[str], request: Request) -> None:
+    if not user:
+        is_human = await verify_turnstile_token(token, remote_ip=get_client_ip(request))
+        if not is_human:
+            raise HTTPException(
+                status_code=403,
+                detail="Cloudflare bot verification failed. Please complete the verification challenge or sign in."
+            )
 
 class SubscribePayload(BaseModel):
     email: str = Field(..., example="investor@gmail.com")
@@ -53,13 +68,7 @@ async def subscribe_user(request: Request, payload: SubscribePayload) -> Dict[st
     user_id = user["id"] if user else None
 
     # Cloudflare Turnstile Bot Verification for guests / unauthenticated users
-    if not user:
-        is_human = await verify_turnstile_token(payload.turnstile_token, remote_ip=get_client_ip(request))
-        if not is_human:
-            raise HTTPException(
-                status_code=403,
-                detail="Cloudflare bot verification failed. Please complete the verification challenge or sign in."
-            )
+    await _enforce_guest_turnstile(user, payload.turnstile_token, request)
 
     await supabase_db.save_subscriber(payload.email, payload.frequency, user_id=user_id)
     return {
@@ -83,7 +92,9 @@ async def get_subscription_status(request: Request, email: Optional[str] = None)
     return {"is_subscribed": subscribed, "email": target_email}
 
 @router.get("/subscribers")
-async def get_subscribers_list() -> Dict[str, Any]:
+async def get_subscribers_list(request: Request, key: Optional[str] = None) -> Dict[str, Any]:
+    if not _verify_cron_secret(request, key):
+        raise HTTPException(status_code=403, detail="Unauthorized access to subscriber list.")
     subscribers = await supabase_db.get_subscribers()
     return {"subscribers": subscribers, "count": len(subscribers)}
 
@@ -96,13 +107,7 @@ async def send_brief(request: Request, payload: SendBriefPayload) -> Dict[str, A
     user_id = user["id"] if user else None
 
     # Cloudflare Turnstile Bot Verification for guests / unauthenticated users
-    if not user:
-        is_human = await verify_turnstile_token(payload.turnstile_token, remote_ip=get_client_ip(request))
-        if not is_human:
-            raise HTTPException(
-                status_code=403,
-                detail="Cloudflare bot verification failed. Please complete the verification challenge or sign in."
-            )
+    await _enforce_guest_turnstile(user, payload.turnstile_token, request)
 
     await supabase_db.save_subscriber(payload.email, user_id=user_id)
     result = await email_notifier.send_investment_brief(payload.email)
@@ -124,13 +129,7 @@ async def send_opportunity_alert(request: Request, payload: OpportunityAlertPayl
     user_id = user["id"] if user else None
 
     # Cloudflare Turnstile Bot Verification for guests / unauthenticated users
-    if not user:
-        is_human = await verify_turnstile_token(payload.turnstile_token, remote_ip=get_client_ip(request))
-        if not is_human:
-            raise HTTPException(
-                status_code=403,
-                detail="Cloudflare bot verification failed. Please complete the verification challenge or sign in."
-            )
+    await _enforce_guest_turnstile(user, payload.turnstile_token, request)
 
     await supabase_db.save_subscriber(payload.email, user_id=user_id)
     result = await email_notifier.send_opportunity_radar_alert(payload.email)
@@ -141,8 +140,7 @@ async def send_opportunity_alert(request: Request, payload: OpportunityAlertPayl
 @router.get("/cron-scan-and-alert")
 async def cron_scan_and_alert(request: Request, key: Optional[str] = None) -> Dict[str, Any]:
     """Autonomous 24/7 Cloud Trigger: Scans NGX and dispatches breakout alerts to all active subscribers."""
-    provided_key = request.headers.get("X-Cron-Key") or key
-    if not settings.CRON_SECRET or provided_key != settings.CRON_SECRET:
+    if not _verify_cron_secret(request, key):
         raise HTTPException(status_code=403, detail="Unauthorized cron trigger. Provide valid X-Cron-Key.")
 
     # 1. Scan market
@@ -193,9 +191,28 @@ async def cron_scan_and_alert(request: Request, key: Optional[str] = None) -> Di
     }
 
 @router.delete("/unsubscribe")
-async def unsubscribe_user(email: str) -> Dict[str, Any]:
-    deleted = await supabase_db.remove_subscriber(email) if hasattr(supabase_db, 'remove_subscriber') else False
-    return {"success": deleted, "email": email}
+async def unsubscribe_user(request: Request, email: Optional[str] = None, token: Optional[str] = None) -> Dict[str, Any]:
+    clean_email = email.strip().lower() if email else None
+    if token and clean_email:
+        expected_token = hmac.new(
+            settings.SECRET_KEY.encode(),
+            clean_email.encode(),
+            hashlib.sha256
+        ).hexdigest()[:16]
+        if not hmac.compare_digest(token.strip(), expected_token):
+            raise HTTPException(status_code=403, detail="Invalid unsubscribe token")
+        target_email = clean_email
+    else:
+        user = await get_current_user_optional(request)
+        if not user or not user.get("email"):
+            raise HTTPException(status_code=401, detail="Authentication or valid unsubscribe token required.")
+        user_email = user["email"].strip().lower()
+        if clean_email and clean_email != user_email:
+            raise HTTPException(status_code=403, detail="Cannot unsubscribe a different email address.")
+        target_email = user_email
+
+    deleted = await supabase_db.unsubscribe(target_email)
+    return {"success": deleted, "email": target_email}
 
 @router.post("/feedback")
 async def submit_user_feedback(request: Request, payload: FeedbackPayload) -> Dict[str, Any]:
@@ -209,14 +226,8 @@ async def submit_user_feedback(request: Request, payload: FeedbackPayload) -> Di
     user = await get_current_user_optional(request)
     client_ip = get_client_ip(request)
 
-    # Cloudflare Turnstile Bot Verification for unauthenticated users if token provided
-    if not user and payload.turnstile_token:
-        is_human = await verify_turnstile_token(payload.turnstile_token, remote_ip=client_ip)
-        if not is_human:
-            raise HTTPException(
-                status_code=403,
-                detail="Bot verification challenge failed. Please refresh and try again."
-            )
+    # Cloudflare Turnstile Bot Verification for all unauthenticated users
+    await _enforce_guest_turnstile(user, payload.turnstile_token, request)
 
     meta = {
         "page_url": payload.page_url or request.headers.get("referer", "App Terminal"),

@@ -8,4 +8,5 @@ env/
 data/*.db
 data/
 scratch/
+SECRETS_AND_CONFIG_REFERENCE.md
 
