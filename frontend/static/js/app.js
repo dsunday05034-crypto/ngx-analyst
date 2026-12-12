@@ -3111,6 +3111,10 @@ window.triggerBreakoutEmailModal = function(ticker) {
     const modal = document.getElementById("email-alerts-modal");
     const input = document.getElementById("alert-email-input");
     if (modal) modal.classList.remove("hidden");
+    if (modal && typeof TurnstileManager !== "undefined") {
+        // Render only after the modal is visible: Turnstile cannot render inside display:none.
+        TurnstileManager.renderWidget("email-turnstile-container");
+    }
     if (input) {
         if (!input.value && window.currentUser && window.currentUser.email) {
             input.value = window.currentUser.email;
