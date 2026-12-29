@@ -1,12 +1,43 @@
+# Env files
 .env
+.env.*
+!.env.example
+!env.example
+*.local
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
 venv/
 .venv/
 env/
-.env/
-data/*.db
+
+# Frontend / Node (if applicable)
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Local data & scratch
 data/
 scratch/
+*.db
+*.sqlite3
+*.log
 SECRETS_AND_CONFIG_REFERENCE.md
 
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp

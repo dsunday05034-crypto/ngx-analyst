@@ -87,7 +87,7 @@ class SupabaseDB:
                     rows = res.json()
                     return list(reversed(rows)) if isinstance(rows, list) else []
                 if res.status_code == 404:
-                    logger.debug("Supabase price_history table is not available yet; run supabase_price_history.sql.")
+                    logger.debug("Supabase price_history table is not available yet; run supabase/supabase_price_history.sql.")
                 else:
                     logger.warning(f"Supabase get_price_history failed: {res.status_code} {res.text[:200]}")
         except Exception as e:
@@ -168,7 +168,7 @@ class SupabaseDB:
                 if res.status_code in (200, 201, 204):
                     return len(payload)
                 if res.status_code == 404:
-                    logger.warning("Supabase price_history table missing; run supabase_price_history.sql.")
+                    logger.warning("Supabase price_history table missing; run supabase/supabase_price_history.sql.")
                 else:
                     logger.warning(f"Supabase upsert_price_history failed: {res.status_code} {res.text[:300]}")
         except Exception as e:

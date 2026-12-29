@@ -42,7 +42,7 @@ RESEND_FROM_EMAIL=onboarding@resend.dev
 ```
 
 ### 3. Apply the Supabase migrations
-Run `supabase_rls_setup.sql`, then `supabase_price_history.sql`, in the Supabase SQL Editor. The second table stores the daily closes that power real (short) price history while the market-data provider's historical chart endpoint remains plan-gated.
+Run `supabase/supabase_rls_setup.sql`, then `supabase/supabase_price_history.sql`, in the Supabase SQL Editor. The second table stores the daily closes that power real (short) price history while the market-data provider's historical chart endpoint remains plan-gated.
 
 Optional tuning:
 ```env

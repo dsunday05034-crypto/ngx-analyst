@@ -41,7 +41,7 @@ async def record_daily_price_snapshot(trigger_source: str = "scheduler") -> Dict
     else:
         logger.warning(
             f"[{trigger_source}] Fetched {len(rows)} bars but could not persist them. "
-            "Confirm public.price_history exists (supabase_price_history.sql)."
+            "Confirm public.price_history exists (supabase/supabase_price_history.sql)."
         )
 
     return {
